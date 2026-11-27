@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="res_config_settings_view_form_meeting_minutes_twm" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.meeting.minutes.twm</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="dobtor_meeting_minutes.res_config_settings_view_form_meeting_minutes"/>
+        <field name="arch" type="xml">
+            <xpath expr="//setting[@id='meeting_transcription_language_setting']" position="before">
+                <setting id="meeting_twm_account_setting"
+                         string="Taiwan Mobile Account"
+                         help="Account used for Taiwan Mobile speech recognition and summary."
+                         invisible="transcription_provider != 'twm' and summary_provider != 'twm'">
+                    <field name="twm_account_id"/>
+                    <div class="text-muted mt-1">
+                        Manage accounts in Settings &gt; Technical &gt; Taiwan Mobile Speech Accounts.
+                    </div>
+                </setting>
+                <setting id="meeting_twm_asr_options_setting"
+                         string="Taiwan Mobile ASR Options"
+                         invisible="transcription_provider != 'twm'">
+                    <div class="row mt-2">
+                        <label for="twm_asr_model_name" class="col-lg-4 o_light_label"/>
+                        <field name="twm_asr_model_name" placeholder="bronci-e-model-taigi-20260301"
+                               required="transcription_provider == 'twm'"/>
+                    </div>
+                    <div class="row">
+                        <label for="twm_convert_audio" class="col-lg-4 o_light_label"/>
+                        <field name="twm_convert_audio"/>
+                    </div>
+                </setting>
+            </xpath>
+            <xpath expr="//setting[@id='meeting_summary_provider_setting']" position="after">
+                <setting id="meeting_twm_summary_model_setting"
+                         string="Taiwan Mobile Summary Model"
+                         help="Use the account's &quot;List Models&quot; button to see available models."
+                         invisible="summary_provider != 'twm'">
+                    <div class="row mt-2">
+                        <label for="twm_summary_model_provider" class="col-lg-4 o_light_label"/>
+                        <field name="twm_summary_model_provider" placeholder="twm"/>
+                    </div>
+                    <div class="row">
+                        <label for="twm_summary_model" class="col-lg-4 o_light_label"/>
+                        <field name="twm_summary_model"/>
+                    </div>
+                    <div class="text-warning small mt-1">
+                        <i class="fa fa-exclamation-triangle me-1" title="Warning"/>
+                        The Taiwan Mobile developer API (V3.4) and the POC server do not include the summary API.
+                        Ask Taiwan Mobile to enable it first; until then use another summary provider (e.g. AI Hub).
+                    </div>
+                </setting>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>
