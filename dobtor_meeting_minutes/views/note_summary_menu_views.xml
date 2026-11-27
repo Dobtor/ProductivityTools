@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ============================================================ -->
+    <!-- AI Summary menus (under the Meeting Minutes / Notebook root)  -->
+    <!-- 摘要範本與摘要日誌選單，掛回核心模組的 Notebook 根選單             -->
+    <!-- ============================================================ -->
+    <menuitem id="menu_meeting_minutes_summary_templates"
+              name="Summary Templates"
+              parent="menu_notebook_root"
+              action="action_note_summary_template"
+              groups="dobtor_mail_activity.group_activity_manager"
+              sequence="91"/>
+
+    <menuitem id="menu_meeting_minutes_summary_logs"
+              name="Summary Logs"
+              parent="menu_notebook_root"
+              action="action_note_summary_log"
+              groups="dobtor_mail_activity.group_activity_manager"
+              sequence="92"/>
+
+</odoo>

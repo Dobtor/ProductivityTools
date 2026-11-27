@@ -7,6 +7,7 @@ import requests
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
+from ..utils.constants import API_KEY_PARAMS, TRANSCRIPTION_PROVIDER_SELECTION
 from ..utils.security import redact_display_key
 from ..utils.crypto import (
     encrypt as crypto_encrypt,
@@ -18,7 +19,13 @@ from ..utils.crypto import (
 
 _logger = logging.getLogger(__name__)
 
-API_KEY_PARAM = 'dobtor_meeting_minutes.transcription_api_key'
+API_KEY_PARAM = API_KEY_PARAMS['assemblyai']
+OPENAI_KEY_PARAM = API_KEY_PARAMS['api']
+# 設定頁欄位 → 對應的 ir.config_parameter（每家服務商一把，加密存放）
+_KEY_FIELDS = {
+    'transcription_api_key': API_KEY_PARAM,
+    'transcription_openai_api_key': OPENAI_KEY_PARAM,
+}
 # UI 顯示用：當使用者在 UI 看到的字串包含此字元（●）時，視為「未變更」
 _MASK_CHAR = '●'
 
@@ -26,26 +33,26 @@ _MASK_CHAR = '●'
 class ResCompany(models.Model):
     """公司擴展 -- 會議記錄設定
 
-    新增語音辨識設定。AI 摘要設定由選用的 bridge 模組
-    dobtor_ai_chatbot_meeting_minutes 提供，核心不依賴 ai.chatbot。
+    語音辨識與會議摘要都是「可切換服務商」：
+    - transcription_provider：核心內建 AssemblyAI / OpenAI Whisper / whisperX，
+      其他服務商由外掛模組 selection_add（例：dobtor_meeting_minutes_twm）。
+    - summary_provider：核心不內建任何摘要服務商，由外掛模組 selection_add
+      （例：dobtor_meeting_minutes_twm、dobtor_ai_bridge_meeting_minutes）。
     """
     _inherit = 'res.company'
 
     # ===== 語音辨識設定 =====
-    transcription_provider = fields.Selection([
-        ('assemblyai', 'AssemblyAI (Recommended)'),
-        ('api', 'OpenAI Whisper API'),
-        ('remote', 'Remote whisperX Service'),
-    ], string='Transcription Provider', default='assemblyai',
-       help='AssemblyAI: cloud API with built-in speaker diarization, no deployment needed.\n'
-            'OpenAI Whisper: cloud API, no speaker diarization.\n'
-            'Remote whisperX: self-hosted Docker service with GPU.')
+    transcription_provider = fields.Selection(
+        TRANSCRIPTION_PROVIDER_SELECTION,
+        string='Transcription Provider', default='assemblyai',
+        help='AssemblyAI: cloud API with built-in speaker diarization, no deployment needed.\n'
+             'OpenAI Whisper: cloud API, no speaker diarization.\n'
+             'Remote whisperX: self-hosted Docker service with GPU.')
     transcription_service_url = fields.Char(
         string='Transcription Service URL',
         help='URL of the whisperX transcription service (e.g. http://gpu-server:8765)',
     )
-    # transcription_api_key 存於 ir.config_parameter
-    # key: dobtor_meeting_minutes.transcription_api_key
+    # API key 存於 ir.config_parameter（加密），每家服務商一把，見 API_KEY_PARAMS
     transcription_model_size = fields.Selection([
         ('base', 'Base (Fast)'),
         ('medium', 'Medium (Balanced)'),
@@ -57,6 +64,37 @@ class ResCompany(models.Model):
         default='zh',
         help='Language code for transcription (e.g. zh, en, ja)',
     )
+
+    # ===== 會議摘要設定 =====
+    summary_provider = fields.Selection(
+        selection=[],
+        string='Summary Provider',
+        help='Service used to generate meeting summaries from the transcript. '
+             'Empty = summary disabled. Options are added by provider modules '
+             '(e.g. Taiwan Mobile ASR, AI Hub).',
+    )
+    summary_prompt_preset = fields.Selection([
+        ('formal', 'Formal Meeting Minutes'),
+        ('brainstorm', 'Brainstorming Session'),
+        ('standup', 'Daily Standup / Sprint Review'),
+        ('project', 'Project Status Meeting'),
+    ], string='Prompt Preset', default='formal',
+       help='Fallback preset — used when no custom template is selected.')
+    summary_prompt_template_id = fields.Many2one(
+        'note.summary.template',
+        string='Custom Summary Template',
+        help='Override the preset with a custom template. '
+             'Managers can add/edit templates under Meeting Minutes > Summary Templates.',
+        domain="[('active', '=', True)]",
+    )
+
+    def _transcription_test_connection(self, provider):
+        """外掛服務商的連線測試擴充點：實作 `_transcription_test_<code>()` 即可。"""
+        self.ensure_one()
+        handler = getattr(self, f'_transcription_test_{provider}', None)
+        if not handler:
+            raise UserError(_('Unknown provider: %s', provider))
+        handler()
 
 
 class ResConfigSettings(models.TransientModel):
@@ -70,6 +108,7 @@ class ResConfigSettings(models.TransientModel):
         對 AssemblyAI：呼叫 /v2/transcript/LIST?limit=1（驗 key）
         對 OpenAI：呼叫 /v1/models（驗 key）
         對 Remote：呼叫 /health 或根路徑（驗 URL 可連）
+        其他（外掛）服務商：呼叫 res.company._transcription_test_<code>()
         """
         self.ensure_one()
         self.execute()  # 保存當前設定
@@ -78,9 +117,9 @@ class ResConfigSettings(models.TransientModel):
         if not provider:
             raise UserError(_('Please configure a transcription provider first.'))
 
-        api_key = self.env['ir.config_parameter'].sudo().get_param(
-            'dobtor_meeting_minutes.transcription_api_key',
-        )
+        param = API_KEY_PARAMS.get(provider)
+        raw_key = self.env['ir.config_parameter'].sudo().get_param(param) if param else ''
+        api_key = crypto_decrypt(raw_key, env=self.env) if raw_key else ''
 
         try:
             if provider == 'assemblyai':
@@ -111,7 +150,7 @@ class ResConfigSettings(models.TransientModel):
                     resp = requests.get(url.rstrip('/'), timeout=10)
                 self._assert_ok(resp, 'whisperX')
             else:
-                raise UserError(_('Unknown provider: %s', provider))
+                company._transcription_test_connection(provider)
         except requests.exceptions.Timeout:
             raise UserError(_('Connection test timed out.'))
         except requests.exceptions.ConnectionError as e:
@@ -148,63 +187,97 @@ class ResConfigSettings(models.TransientModel):
         readonly=False,
     )
     transcription_api_key = fields.Char(
-        string='Transcription API Key',
+        string='AssemblyAI API Key',
         config_parameter=API_KEY_PARAM,
-        help='API key for AssemblyAI or OpenAI. '
+        help='API key for AssemblyAI. '
              'Once saved, only the last 4 characters are shown. '
              'Leave unchanged (●●●●) to keep the existing key.',
     )
     transcription_api_key_is_set = fields.Boolean(
         compute='_compute_transcription_api_key_is_set',
-        help='True when an API key is already configured.',
+        help='True when an AssemblyAI API key is already configured.',
+    )
+    transcription_openai_api_key = fields.Char(
+        string='OpenAI API Key',
+        config_parameter=OPENAI_KEY_PARAM,
+        help='API key for OpenAI Whisper. '
+             'Once saved, only the last 4 characters are shown. '
+             'Leave unchanged (●●●●) to keep the existing key.',
+    )
+    transcription_openai_api_key_is_set = fields.Boolean(
+        compute='_compute_transcription_api_key_is_set',
+        help='True when an OpenAI API key is already configured.',
+    )
+    transcription_model_size = fields.Selection(
+        related='company_id.transcription_model_size',
+        readonly=False,
+    )
+    transcription_language = fields.Char(
+        related='company_id.transcription_language',
+        readonly=False,
     )
 
-    @api.depends('transcription_api_key')
+    # ===== 會議摘要設定 =====
+    summary_provider = fields.Selection(
+        related='company_id.summary_provider',
+        readonly=False,
+    )
+    summary_prompt_preset = fields.Selection(
+        related='company_id.summary_prompt_preset',
+        readonly=False,
+    )
+    summary_prompt_template_id = fields.Many2one(
+        related='company_id.summary_prompt_template_id',
+        readonly=False,
+    )
+
+    @api.depends('transcription_api_key', 'transcription_openai_api_key')
     def _compute_transcription_api_key_is_set(self):
-        """Computed for UI hints — indicates whether key is already set."""
-        stored = self.env['ir.config_parameter'].sudo().get_param(API_KEY_PARAM, '')
+        """Computed for UI hints — indicates whether each key is already set."""
+        ICP = self.env['ir.config_parameter'].sudo()
+        assemblyai_set = bool(ICP.get_param(API_KEY_PARAM, ''))
+        openai_set = bool(ICP.get_param(OPENAI_KEY_PARAM, ''))
         for rec in self:
-            rec.transcription_api_key_is_set = bool(stored)
+            rec.transcription_api_key_is_set = assemblyai_set
+            rec.transcription_openai_api_key_is_set = openai_set
 
     @api.model
     def get_values(self):
         """讀設定時解密 + 遮蔽顯示"""
         res = super().get_values()
-        stored = res.get('transcription_api_key') or ''
-        if stored:
+        for field_name in _KEY_FIELDS:
+            stored = res.get(field_name) or ''
+            if not stored:
+                continue
             try:
                 real_key = crypto_decrypt(stored, env=self.env)
             except Exception:
-                _logger.exception('[security] Failed to decrypt API key — showing redacted placeholder')
+                _logger.exception('[security] Failed to decrypt %s — showing redacted placeholder', field_name)
                 real_key = stored
-            res['transcription_api_key'] = redact_display_key(real_key, visible_tail=4)
+            res[field_name] = redact_display_key(real_key, visible_tail=4)
         return res
 
     def set_values(self):
-        """寫設定時：
+        """寫設定時（每把金鑰各自判斷）：
         - 若顯示仍是遮蔽值（含 ●）或空值但舊值存在 → 不覆寫（保留既有加密值）
         - 若真實值變更 → 加密後寫入 + 審計
         """
         ICP = self.env['ir.config_parameter'].sudo()
-        stored = ICP.get_param(API_KEY_PARAM, '')
-        new_value = self.transcription_api_key or ''
-
-        # 以解密後的純文字作為比對基準
-        current_plain = crypto_decrypt(stored, env=self.env) if stored else ''
-        key_unchanged_display = bool(stored) and (_MASK_CHAR in new_value or not new_value)
-
-        if key_unchanged_display:
-            # 恢復已加密的原值，讓 super().set_values() 寫回同一筆加密值
-            self.transcription_api_key = stored
-            super().set_values()
-            return
-
-        if new_value and new_value != current_plain:
-            # 真實變更 — 先記錄稽核，然後加密寫入
-            self._audit_api_key_change(current_plain, new_value)
-            encrypted = crypto_encrypt(new_value, env=self.env)
-            self.transcription_api_key = encrypted
-
+        for field_name, param in _KEY_FIELDS.items():
+            stored = ICP.get_param(param, '')
+            new_value = self[field_name] or ''
+            if bool(stored) and (_MASK_CHAR in new_value or not new_value):
+                # 恢復已加密的原值，讓 super().set_values() 寫回同一筆加密值
+                self[field_name] = stored
+                continue
+            # 以解密後的純文字作為比對基準
+            current_plain = crypto_decrypt(stored, env=self.env) if stored else ''
+            if new_value and new_value != current_plain:
+                # 真實變更 — 先記錄稽核，然後加密寫入
+                self._audit_api_key_change(
+                    current_plain, new_value, label=self._fields[field_name].string,
+                )
+                self[field_name] = crypto_encrypt(new_value, env=self.env)
         super().set_values()
 
     def action_rotate_transcription_api_key(self):
@@ -234,27 +307,27 @@ class ResConfigSettings(models.TransientModel):
         """Re-encrypt all ir.config_parameter API keys that are older than current version"""
         ICP = self.env['ir.config_parameter'].sudo()
         current_version = int(ICP.get_param('dobtor_meeting_minutes.fernet_key_version', '1'))
-        raw = ICP.get_param(API_KEY_PARAM, '')
-        if not raw or not is_encrypted(raw):
-            return
-        stored_version = get_ciphertext_version(raw)
-        if stored_version == current_version:
-            return
-        plaintext = crypto_decrypt(raw, env=self.env)
-        if plaintext:
-            re_enc = crypto_encrypt(plaintext, env=self.env)
-            ICP.set_param(API_KEY_PARAM, re_enc)
-            _logger.warning(
-                '[security] Re-encrypted %s from v%s to v%s',
-                API_KEY_PARAM, stored_version, current_version,
-            )
+        for param in _KEY_FIELDS.values():
+            raw = ICP.get_param(param, '')
+            if not raw or not is_encrypted(raw):
+                continue
+            stored_version = get_ciphertext_version(raw)
+            if stored_version == current_version:
+                continue
+            plaintext = crypto_decrypt(raw, env=self.env)
+            if plaintext:
+                ICP.set_param(param, crypto_encrypt(plaintext, env=self.env))
+                _logger.warning(
+                    '[security] Re-encrypted %s from v%s to v%s',
+                    param, stored_version, current_version,
+                )
 
     @api.model
     def _cron_reencrypt_api_keys(self):
         """Cron: 確保所有加密值使用最新 key version"""
         self._reencrypt_api_keys()
 
-    def _audit_api_key_change(self, old_key, new_key):
+    def _audit_api_key_change(self, old_key, new_key, label='Transcription API key'):
         """記錄 API key 變更供稽核
 
         寫入：
@@ -266,7 +339,7 @@ class ResConfigSettings(models.TransientModel):
         old_disp = redact_display_key(old_key) if old_key else '(empty)'
         new_disp = redact_display_key(new_key) if new_key else '(empty)'
         msg = (
-            f'Transcription API key changed by {user.login} '
+            f'{label} changed by {user.login} '
             f'({user.name}, id={user.id}) '
             f'from {old_disp} to {new_disp}'
         )
@@ -295,11 +368,3 @@ class ResConfigSettings(models.TransientModel):
                 )
         except Exception:
             _logger.exception('message_post audit failed')
-    transcription_model_size = fields.Selection(
-        related='company_id.transcription_model_size',
-        readonly=False,
-    )
-    transcription_language = fields.Char(
-        related='company_id.transcription_language',
-        readonly=False,
-    )

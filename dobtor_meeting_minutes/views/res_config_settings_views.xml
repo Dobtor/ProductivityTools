@@ -20,9 +20,9 @@
                         <field name="transcription_provider"/>
                     </setting>
                     <setting id="meeting_transcription_api_key_setting"
-                             string="API Key"
-                             help="API key for AssemblyAI or OpenAI."
-                             invisible="transcription_provider not in ('assemblyai', 'api')">
+                             string="AssemblyAI API Key"
+                             help="Each provider keeps its own key, so switching providers never loses a key."
+                             invisible="transcription_provider != 'assemblyai'">
                         <field name="transcription_api_key"
                                password="True"
                                placeholder="Enter new key or leave the ●●●● to keep existing"/>
@@ -32,9 +32,22 @@
                             <i class="fa fa-shield me-1"/>
                             Key is stored masked. Changing this field will overwrite the current key — all changes are audited.
                         </div>
-                        <div class="text-muted mt-1"
-                             invisible="transcription_provider != 'assemblyai'">
+                        <div class="text-muted mt-1">
                             Get your API key at <a href="https://www.assemblyai.com/" target="_blank">assemblyai.com</a>
+                        </div>
+                    </setting>
+                    <setting id="meeting_transcription_openai_api_key_setting"
+                             string="OpenAI API Key"
+                             help="Each provider keeps its own key, so switching providers never loses a key."
+                             invisible="transcription_provider != 'api'">
+                        <field name="transcription_openai_api_key"
+                               password="True"
+                               placeholder="Enter new key or leave the ●●●● to keep existing"/>
+                        <field name="transcription_openai_api_key_is_set" invisible="1"/>
+                        <div class="text-warning small mt-1"
+                             invisible="not transcription_openai_api_key_is_set">
+                            <i class="fa fa-shield me-1"/>
+                            Key is stored masked. Changing this field will overwrite the current key — all changes are audited.
                         </div>
                     </setting>
                     <setting id="meeting_transcription_service_url_setting"
@@ -61,6 +74,23 @@
                         <button name="action_test_transcription_connection"
                                 type="object" string="Run Test" class="btn-secondary"
                                 icon="fa-plug"/>
+                    </setting>
+                </block>
+                <block title="Meeting Summary Settings" name="meeting_summary_settings">
+                    <setting id="meeting_summary_provider_setting"
+                             string="Summary Provider"
+                             help="Service that turns the transcript into a meeting summary. Leave empty to disable. Options come from installed provider modules.">
+                        <field name="summary_provider"/>
+                    </setting>
+                    <setting id="meeting_summary_prompt_preset_setting"
+                             string="Prompt Preset"
+                             help="Default preset. Override with a custom template below.">
+                        <field name="summary_prompt_preset"/>
+                    </setting>
+                    <setting id="meeting_summary_prompt_template_setting"
+                             string="Custom Template"
+                             help="Optional: pick or create a custom template. Overrides the preset.">
+                        <field name="summary_prompt_template_id"/>
                     </setting>
                 </block>
             </xpath>

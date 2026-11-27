@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ============================================================ -->
+    <!-- note.note Form — AI Summary tab                              -->
+    <!-- 在會議記錄表單注入摘要狀態欄位與 Summary 分頁                    -->
+    <!-- ============================================================ -->
+    <record id="view_note_note_form_meeting_summary" model="ir.ui.view">
+        <field name="name">note.note.form.meeting.summary</field>
+        <field name="model">note.note</field>
+        <field name="inherit_id" ref="view_note_note_form_meeting"/>
+        <field name="arch" type="xml">
+
+            <!-- 隱藏狀態欄位（供 Summary 分頁與按鈕的 invisible 判斷） -->
+            <xpath expr="//field[@name='transcript_state']" position="after">
+                <field name="summary_state" invisible="1"/>
+            </xpath>
+
+            <!-- Summary 分頁：放在 Signatures 分頁之前（維持原順序） -->
+            <xpath expr="//page[@name='signatures']" position="before">
+                <page string="Summary" name="summary"
+                      invisible="note_type != 'meeting' or (transcript_state != 'done' and summary_state == 'none')">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <div>
+                            <span class="badge text-bg-warning"
+                                  invisible="summary_state != 'processing'">
+                                <i class="fa fa-spinner fa-spin me-1"/>Generating...
+                            </span>
+                            <span class="badge text-bg-success"
+                                  invisible="summary_state != 'done'">
+                                <i class="fa fa-check me-1"/>Summary Ready
+                            </span>
+                            <span class="badge text-bg-danger"
+                                  invisible="summary_state != 'error'">
+                                <i class="fa fa-exclamation-triangle me-1"/>Error
+                            </span>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <button name="action_generate_summary" type="object"
+                                    string="Generate Summary" class="btn-primary btn-sm"
+                                    icon="fa-magic"
+                                    invisible="summary_state == 'processing'"/>
+                            <button name="action_apply_summary_to_memo" type="object"
+                                    string="Apply to Content" class="btn-secondary btn-sm"
+                                    icon="fa-arrow-up"
+                                    invisible="summary_state != 'done' or is_locked"
+                                    confirm="This will append the summary to the meeting content. Continue?"/>
+                        </div>
+                    </div>
+                    <field name="meeting_summary"
+                           placeholder="Click 'Generate Summary' to create a meeting summary from the transcript..."
+                           readonly="summary_state == 'processing'"/>
+                </page>
+            </xpath>
+
+        </field>
+    </record>
+
+</odoo>

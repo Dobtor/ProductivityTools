@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- PDF report: inject 會議摘要 between 會議內容 and 逐字稿 -->
+    <template id="report_meeting_minutes_summary"
+              inherit_id="report_meeting_minutes">
+        <xpath expr="//div[@t-if='doc.transcript_ids']" position="before">
+            <div t-if="doc.meeting_summary" class="mb-4">
+                <h5>會議摘要</h5>
+                <hr class="mt-1 mb-2"/>
+                <div t-field="doc.meeting_summary"/>
+            </div>
+        </xpath>
+    </template>
+
+    <!-- Portal/shared content: inject 會議摘要 before the transcript section -->
+    <template id="report_meeting_minutes_content_summary"
+              inherit_id="report_meeting_minutes_content">
+        <xpath expr="//section[@id='meeting_transcript']" position="before">
+            <section t-if="note.meeting_summary" id="meeting_summary" class="mb-4">
+                <h5 class="mb-1">會議摘要</h5>
+                <hr class="mt-1 mb-2"/>
+                <div t-field="note.meeting_summary"/>
+            </section>
+        </xpath>
+    </template>
+
+</odoo>

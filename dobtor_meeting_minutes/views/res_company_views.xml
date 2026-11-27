@@ -28,6 +28,13 @@
                                 </div>
                             </group>
                         </group>
+                        <group string="Summary Settings">
+                            <group>
+                                <field name="summary_provider"/>
+                                <field name="summary_prompt_preset"/>
+                                <field name="summary_prompt_template_id"/>
+                            </group>
+                        </group>
                     </page>
                 </notebook>
             </xpath>

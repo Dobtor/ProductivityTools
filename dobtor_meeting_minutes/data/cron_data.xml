@@ -43,6 +43,17 @@
             <field name="active">False</field>
         </record>
 
+        <!-- 非同步摘要服務商（送出後要查詢結果，例：AI Hub） -->
+        <record id="ir_cron_poll_pending_summaries" model="ir.cron">
+            <field name="name">Poll Pending Meeting Summaries</field>
+            <field name="model_id" ref="model_note_note"/>
+            <field name="state">code</field>
+            <field name="code">model._cron_poll_pending_summaries()</field>
+            <field name="interval_number">1</field>
+            <field name="interval_type">minutes</field>
+            <field name="active">True</field>
+        </record>
+
         <!-- Q1 Job Queue crons -->
         <record id="ir_cron_reclaim_stale_jobs" model="ir.cron">
             <field name="name">Reclaim Stale Transcribe Jobs</field>

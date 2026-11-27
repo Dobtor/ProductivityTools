@@ -4,7 +4,6 @@ from odoo import api, fields, models, _
 from odoo.exceptions import UserError
 
 from ..utils.constants import (
-    TRANSCRIPTION_PROVIDER_SELECTION,
     TRANSCRIBE_LOG_STATE_SELECTION,
     RETRIABLE_ERROR_CODES,
 )
@@ -40,7 +39,12 @@ class NoteTranscribeLog(models.Model):
         index=True,
     )
 
-    provider = fields.Selection(selection=TRANSCRIPTION_PROVIDER_SELECTION)
+    provider = fields.Selection(selection='_selection_transcription_provider')
+
+    @api.model
+    def _selection_transcription_provider(self):
+        # ★ 選項跟著公司設定欄位走：外掛服務商只要 selection_add 那一處
+        return self.env['res.company']._fields['transcription_provider']._description_selection(self.env)
 
     attempt_no = fields.Integer(
         string='Attempt #',

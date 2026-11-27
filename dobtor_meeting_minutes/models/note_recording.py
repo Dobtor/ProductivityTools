@@ -24,6 +24,7 @@ from ..utils.constants import (
     VALID_TRANSCRIBE_ERROR_CODES,
     HTTP_TIMEOUT_UPLOAD, HTTP_TIMEOUT_SUBMIT, HTTP_TIMEOUT_POLL, HTTP_TIMEOUT_FULL,
     MAX_POLL_WAIT, POLL_INTERVAL,
+    API_KEY_PARAMS,
 )
 from ..utils.security import mask_secrets
 from ..utils.crypto import decrypt as crypto_decrypt
@@ -92,6 +93,15 @@ class NoteRecording(models.Model):
         store=True,
     )
 
+    # ★ 送出辨識當下記下服務商：之後的執行、重試、錯誤紀錄都只看這個欄位，
+    #   不看公司目前的設定 —— 否則處理中途切換服務商，會拿 A 家的任務去問 B 家。
+    transcription_provider = fields.Selection(
+        selection='_selection_transcription_provider',
+        string='Transcription Provider',
+        readonly=True,
+        help='Provider used for the latest transcription request of this recording.',
+    )
+
     # Worker 偵測（T1）— 讓 cleanup cron 能快速識別死 thread
     worker_pid = fields.Integer(
         string='Worker PID',
@@ -117,6 +127,25 @@ class NoteRecording(models.Model):
         compute='_compute_latest_log',
         help='True when state=error and latest log is retriable and under max attempts.',
     )
+
+    @api.model
+    def _selection_transcription_provider(self):
+        return self.env['res.company']._fields['transcription_provider']._description_selection(self.env)
+
+    def _get_transcription_company(self):
+        """取轉錄設定來源公司 — 優先用 note.company_id，fallback env.company
+
+        這樣在 cron/thread 執行時（env.company 可能是 admin 的 company），
+        仍能讀到建立 note 當下的正確公司設定。
+        """
+        self.ensure_one()
+        note_company = self.note_id.company_id if 'company_id' in self.note_id._fields else False
+        return note_company or self.env.company
+
+    def _effective_transcription_provider(self):
+        """這筆錄音實際要用的服務商：已記下的優先，否則取所屬公司目前的設定。"""
+        self.ensure_one()
+        return self.transcription_provider or self._get_transcription_company().transcription_provider or False
 
     @api.depends('record_start')
     def _compute_name(self):
@@ -269,7 +298,14 @@ class NoteRecording(models.Model):
         self.env['note.transcribe.job'].create_for_recordings(self)
 
         for rec in self:
-            rec.write({'state': 'processing', 'error_message': False})
+            provider = rec._get_transcription_company().transcription_provider
+            if not provider:
+                raise UserError(_('Please configure a transcription provider in Settings.'))
+            rec.write({
+                'state': 'processing',
+                'error_message': False,
+                'transcription_provider': provider,
+            })
 
         for note in self.mapped('note_id'):
             note.write({'transcript_state': 'processing'})
@@ -321,7 +357,7 @@ class NoteRecording(models.Model):
                 raise UserError(_('Only processing recordings can be cancelled.'))
         self.env['note.transcribe.log'].create([{
             'recording_id': rec.id,
-            'provider': self.env.company.transcription_provider or False,
+            'provider': rec._effective_transcription_provider(),
             'attempt_no': rec._next_attempt_no(),
             'state': 'stale_worker',
             'error_message': _('Cancelled by user.'),
@@ -404,9 +440,7 @@ class NoteRecording(models.Model):
         self.ensure_one()
         rec = self
         Log = env['note.transcribe.log']
-        # 優先讀 note 所屬公司（multi-company 情境下，thread env.company 可能不對）
-        provider_company = rec.note_id.company_id or env.company
-        provider = provider_company.transcription_provider or False
+        provider = rec._effective_transcription_provider()
         attempt_no = rec._next_attempt_no()
         started_at = fields.Datetime.now()
         t0 = time.monotonic()
@@ -597,7 +631,7 @@ class NoteRecording(models.Model):
     def _process_transcription(self):
         """執行語音辨識處理（由 handler 決定 provider 實作）"""
         self.ensure_one()
-        provider = self.env.company.transcription_provider
+        provider = self._effective_transcription_provider()
         if not provider:
             raise TranscribeError('config_error', _('Please configure a transcription provider in Settings.'))
 
@@ -665,28 +699,20 @@ class NoteRecording(models.Model):
         self.ensure_one()
         return self.attachment_id.raw or b''
 
-    def _get_transcription_api_key(self):
-        """Read and decrypt API key from ir.config_parameter."""
-        raw = self.env['ir.config_parameter'].sudo().get_param(
-            'dobtor_meeting_minutes.transcription_api_key'
-        )
+    def _get_transcription_api_key(self, provider=None):
+        """讀取並解密該服務商的 API key（每家服務商各自一把）。"""
+        provider = provider or self._effective_transcription_provider()
+        param = API_KEY_PARAMS.get(provider)
+        if not param:
+            return ''
+        raw = self.env['ir.config_parameter'].sudo().get_param(param)
         return crypto_decrypt(raw, env=self.env) if raw else ''
-
-    def _get_transcription_company(self):
-        """取轉錄設定來源公司 — 優先用 note.company_id，fallback env.company
-
-        這樣在 cron/thread 執行時（env.company 可能是 admin 的 company），
-        仍能讀到建立 note 當下的正確公司設定。
-        """
-        self.ensure_one()
-        note_company = self.note_id.company_id if hasattr(self.note_id, 'company_id') else False
-        return note_company or self.env.company
 
     def _transcribe_assemblyai(self):
         """AssemblyAI 模式 -- 內建 STT + 說話者辨識"""
         self.ensure_one()
         company = self._get_transcription_company()
-        api_key = self._get_transcription_api_key()
+        api_key = self._get_transcription_api_key('assemblyai')
         if not api_key:
             raise TranscribeError(
                 'config_error',
@@ -825,7 +851,7 @@ class NoteRecording(models.Model):
         """OpenAI Whisper API 模式"""
         self.ensure_one()
         company = self._get_transcription_company()
-        api_key = self._get_transcription_api_key()
+        api_key = self._get_transcription_api_key('api')
         if not api_key:
             raise TranscribeError('config_error', _('Please configure the OpenAI API key in Settings.'))
 
@@ -955,7 +981,7 @@ class NoteRecording(models.Model):
             Log = self.env['note.transcribe.log']
             Log.create([{
                 'recording_id': rec.id,
-                'provider': self.env.company.transcription_provider or False,
+                'provider': rec._effective_transcription_provider(),
                 'attempt_no': rec._next_attempt_no(),
                 'state': 'stale_worker',
                 'error_message': _(
@@ -975,6 +1001,9 @@ class NoteRecording(models.Model):
             })
             for note in stale_recordings.mapped('note_id'):
                 note._recompute_transcript_state()
+
+        # 摘要的 stale 清理與轉錄共用同一支 cron
+        self.env['note.note']._cleanup_stale_summaries()
 
     @api.model
     def _cron_auto_retry_transcription(self):

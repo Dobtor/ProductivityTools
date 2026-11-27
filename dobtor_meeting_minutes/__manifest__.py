@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'Meeting Minutes',
-    'version': '18.0.3.0.1',
+    'version': '18.0.4.0.0',
     'category': 'Productivity',
-    'summary': 'Notes and meeting minutes: personal notes, recording, transcription and signatures',
+    'summary': 'Notes and meeting minutes: personal notes, recording, transcription, AI summary and signatures',
     'description': """
 Notes & Meeting Minutes
 =======================
@@ -12,18 +12,24 @@ complete meeting minutes management. Integrates with dobtor_mail_activity:
 source note / referenced notes on activities, related notes in chatter,
 to-do lists inside notes, weekly schedule notes.
 
-* Recording & Transcription
+* Recording & Transcription (switchable provider)
   - Browser-based audio recording
-  - Speech-to-text with speaker diarization (AssemblyAI / OpenAI Whisper / whisperX)
+  - Speech-to-text with speaker diarization: AssemblyAI / OpenAI Whisper /
+    whisperX built in; more providers via add-on modules
+    (e.g. *dobtor_meeting_minutes_twm* for Taiwan Mobile ASR)
+  - The provider is recorded on each recording when submitted, so switching
+    providers never breaks work in progress; each provider keeps its own key
   - Multi-segment recording with automatic time offset merging
   - Inline audio player and transcript editing
 
+* AI Meeting Summary (switchable provider)
+  - Prompt templates (formal / brainstorm / standup / project presets)
+  - Per-attempt summary log; synchronous and asynchronous providers
+  - No provider built in: install *dobtor_meeting_minutes_twm* (Taiwan Mobile)
+    or *dobtor_ai_bridge_meeting_minutes* (AI Hub)
+
 * Transcript Export
   - Export transcript as TXT or SRT
-
-  Note: AI meeting summary (via the AI Chatbot platform) is provided by the
-  optional bridge module *dobtor_ai_chatbot_meeting_minutes*, which
-  auto-installs when both this module and *dobtor_ai_chatbot* are present.
 
 * Signature Workflow
   - Portal-based multi-party signature
@@ -45,14 +51,17 @@ to-do lists inside notes, weekly schedule notes.
         # Security
         'security/security.xml',
         'security/ir.model.access.csv',
+        'security/note_summary_security.xml',
         # Reports
         'report/ir_actions_report.xml',
         'report/report_meeting_minutes_templates.xml',
+        'report/report_meeting_minutes_summary.xml',
         # Data
         'data/note_stage_data.xml',
         'data/transfer_config_data.xml',
         'data/mail_template_data.xml',
         'data/cron_data.xml',
+        'data/summary_template_data.xml',
         # Views — 筆記本體（自 dobtor_mail_activity 搬入）先於會議記錄擴充
         'views/note_base_views.xml',
         'views/note_stage_views.xml',
@@ -63,10 +72,14 @@ to-do lists inside notes, weekly schedule notes.
         'views/note_recording_views.xml',
         'views/note_transcribe_log_views.xml',
         'views/note_transcribe_job_views.xml',
+        'views/note_summary_template_views.xml',
+        'views/note_summary_log_views.xml',
+        'views/note_summary_form_views.xml',
         'views/note_signature_views.xml',
         'views/res_company_views.xml',
         'views/res_config_settings_views.xml',
         'views/menu_views.xml',
+        'views/note_summary_menu_views.xml',
         # Portal
         'views/meeting_portal_templates.xml',
     ],
