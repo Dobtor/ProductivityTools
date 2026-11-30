@@ -14,6 +14,7 @@ import { _t } from "@web/core/l10n/translation";
 import { useService } from "@web/core/utils/hooks";
 import { usePopover } from "@web/core/popover/popover_hook";
 import { ActivityListPopover } from "@mail/core/web/activity_list_popover";
+import { toolbarButtonProps } from "@html_editor/main/toolbar/toolbar";
 import {
     getClockCache,
     setClockCache,
@@ -27,7 +28,9 @@ export class ActivityClockToolbarButton extends Component {
     static template = "dobtor_mail_activity.ActivityClockToolbarButton";
     static props = {
         getRecordInfo: { type: Function },
-        getSelection: { type: Function, optional: true },
+        // html_editor Toolbar 對自訂按鈕元件一律傳入 title + getSelection（toolbar.xml），
+        // 未宣告 title 會在 debug 模式 props 驗證拋 OwlError。按鈕提示仍用下方 title getter。
+        ...toolbarButtonProps,
     };
 
     setup() {
