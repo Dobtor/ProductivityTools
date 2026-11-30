@@ -114,7 +114,7 @@ class DobtorDocPortal(CustomerPortal):
         實際讀寫透過既有的 /dobtor_doc/load 與 /dobtor_doc/save JSON 路由。
         """
         try:
-            doc_sudo = self._document_check_access('doc.document', doc_id, access_token)
+            doc_sudo = self._doc_check_access('doc.document', doc_id, access_token)
         except (AccessError, MissingError):
             return request.redirect('/my')
 
@@ -143,8 +143,14 @@ class DobtorDocPortal(CustomerPortal):
         }
         return request.render('dobtor_doc_editor.portal_document_view', values)
 
-    def _document_check_access(self, model_name, doc_id, access_token=None):
-        """權限檢查（沿用 CustomerPortal 標準方式）。"""
+    def _doc_check_access(self, model_name, doc_id, access_token=None):
+        """文件編輯頁專用的權限檢查：只認 ACL＋ir.rule，不接受 access_token。
+
+        ☠️ 不可命名為 `_document_check_access`：所有 portal controller 都繼承同一個
+           CustomerPortal，覆寫那個名字等於替**整台每一個模型**改規則。2026-11-30
+           admin.dobtor.com 實際發生：會議記錄（以及報價單、發票等）帶 access_token
+           的分享連結，未登入訪客一律被導去登入頁，因為這裡「有 token 也照樣拒絕」。
+        """
         document_sudo = request.env[model_name].browse(doc_id).sudo().exists()
         if not document_sudo:
             raise MissingError(f"找不到文件 id={doc_id}")
