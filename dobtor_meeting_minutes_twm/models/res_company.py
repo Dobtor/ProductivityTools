@@ -49,7 +49,7 @@ class ResCompany(models.Model):
         self.ensure_one()
         account = self.twm_account_id
         if not account or not account.active:
-            raise UserError(_('Please choose a Taiwan Mobile account in Settings > Productivity Tools.'))
+            raise UserError(_('Please choose a Taiwan Mobile account in Settings > To-Do.'))
         return account
 
     def _transcription_test_twm(self):

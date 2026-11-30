@@ -716,7 +716,7 @@ class NoteRecording(models.Model):
         if not api_key:
             raise TranscribeError(
                 'config_error',
-                _('Please configure the AssemblyAI API key in Settings > Productivity Tools.'),
+                _('Please configure the AssemblyAI API key in Settings > To-Do.'),
             )
 
         headers = {'authorization': api_key}

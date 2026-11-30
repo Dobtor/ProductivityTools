@@ -27,7 +27,7 @@ class NoteNote(models.Model):
             raise SummaryError('config_error', str(e)) from e
         if not company.twm_summary_model or not company.twm_summary_model_provider:
             raise SummaryError('config_error', _(
-                'Please set the Taiwan Mobile summary model and its provider in Settings > Productivity Tools.'
+                'Please set the Taiwan Mobile summary model and its provider in Settings > To-Do.'
             ))
         try:
             text = account._asr_client().summarize(

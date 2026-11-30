@@ -163,7 +163,7 @@ class NoteNote(models.Model):
         provider = self._get_summary_company().summary_provider
         if not provider:
             raise UserError(_(
-                'Please choose a Summary Provider in Settings > Productivity Tools.'
+                'Please choose a Summary Provider in Settings > To-Do.'
             ))
 
         self.write({'summary_state': 'processing'})

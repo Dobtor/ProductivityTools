@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'Meeting Minutes: Taiwan Mobile ASR',
-    'version': '18.0.1.0.0',
+    'version': '18.0.1.0.1',
     'category': 'Productivity',
     'summary': '會議記錄改用台灣大哥大 ASR：語音轉文字與會議摘要服務商',
     'description': """
