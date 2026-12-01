@@ -3554,3 +3554,52 @@ msgid ""
 "<span class=\"ms-1\">Their referenced notes are attached to the master, and "
 "chips inside those notes start pointing at the master.</span>"
 msgstr "<span class=\"ms-1\">被併入待辦引用的筆記會一併掛到主待辦，筆記內的待辦膠囊也會改指向主待辦。</span>"
+
+#. module: dobtor_meeting_minutes
+#: model_terms:ir.ui.view,arch_db:dobtor_meeting_minutes.view_note_note_form_meeting
+msgid ""
+"<i class=\"fa fa-eye me-2\" title=\"View only\"/>\n"
+"                    <strong>View only.</strong>\n"
+"                    This meeting minutes is shared with you; only its owner can edit it."
+msgstr "<i class=\"fa fa-eye me-2\" title=\"僅供檢視\"/>\n"
+"                    <strong>僅供檢視。</strong>\n"
+"                    這份會議記錄是分享給您的，只有建立者可以編輯。"
+
+#. module: dobtor_meeting_minutes
+#: model:ir.model.fields,field_description:dobtor_meeting_minutes.field_note_note__can_edit_meeting
+msgid "Can Edit"
+msgstr "可編輯"
+
+#. module: dobtor_meeting_minutes
+#: model:ir.model.fields.selection,name:dobtor_meeting_minutes.selection__note_note__meeting_visibility__public
+msgid "Everyone"
+msgstr "全面公開"
+
+#. module: dobtor_meeting_minutes
+#: model:ir.model.fields.selection,name:dobtor_meeting_minutes.selection__note_note__meeting_visibility__invited
+msgid "Invitees Only"
+msgstr "邀請對象可見"
+
+#. module: dobtor_meeting_minutes
+#: model:ir.model.fields,help:dobtor_meeting_minutes.field_note_note__can_edit_meeting
+msgid "Technical: current user is the owner (or a manager) and may edit."
+msgstr "技術欄位：目前使用者為建立者（或管理者），可編輯。"
+
+#. module: dobtor_meeting_minutes
+#: model:ir.model.fields,field_description:dobtor_meeting_minutes.field_note_note__meeting_visibility
+#: model_terms:ir.ui.view,arch_db:dobtor_meeting_minutes.view_note_note_list_meeting
+msgid "Visibility"
+msgstr "可見範圍"
+
+#. module: dobtor_meeting_minutes
+#: model:ir.model.fields,help:dobtor_meeting_minutes.field_note_note__meeting_visibility
+msgid ""
+"Who can view this meeting minutes besides its owner.\n"
+"- Invitees Only: attendees of the linked calendar events and required signers.\n"
+"- Everyone: all internal users.\n"
+"Only the owner can edit, regardless of this setting."
+msgstr ""
+"除建立者外，誰可以檢視這份會議記錄。\n"
+"- 邀請對象可見：關聯行事曆活動的與會者與必要簽署人。\n"
+"- 全面公開：所有內部使用者。\n"
+"不論此設定為何，只有建立者可以編輯。"

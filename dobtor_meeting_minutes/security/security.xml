@@ -235,4 +235,101 @@
         </record>
 
     </data>
+
+    <!-- ============================================================ -->
+    <!-- 會議記錄可見範圍（note.note.meeting_visibility）                -->
+    <!-- 只開「讀」：與上方「本人」規則 OR 合併，寫／建／刪仍限本人。     -->
+    <!--   public  → 所有內部使用者                                     -->
+    <!--   invited → 行事曆與會者或簽署人                               -->
+    <!-- 子記錄（錄音、逐字稿、簽名、說話者對應）跟隨主記錄可見，          -->
+    <!-- 否則表單分頁會是空的、錄音也播不了。                            -->
+    <!-- 不放 noupdate：日後調整條件可隨升級生效。                       -->
+    <!-- ============================================================ -->
+    <data>
+
+        <record id="note_note_rule_meeting_visibility" model="ir.rule">
+            <field name="name">note.note: meeting minutes visible by visibility setting</field>
+            <field name="model_id" ref="model_note_note"/>
+            <field name="domain_force">[
+                '&amp;',
+                ('note_type', '=', 'meeting'),
+                '|', ('meeting_visibility', '=', 'public'),
+                '|', ('signer_ids', 'in', [user.partner_id.id]),
+                     ('calendar_event_ids.partner_ids', 'in', [user.partner_id.id]),
+            ]</field>
+            <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+
+        <record id="note_recording_rule_meeting_visibility" model="ir.rule">
+            <field name="name">note.recording: follow meeting visibility</field>
+            <field name="model_id" ref="model_note_recording"/>
+            <field name="domain_force">[
+                '&amp;',
+                ('note_id.note_type', '=', 'meeting'),
+                '|', ('note_id.meeting_visibility', '=', 'public'),
+                '|', ('note_id.signer_ids', 'in', [user.partner_id.id]),
+                     ('note_id.calendar_event_ids.partner_ids', 'in', [user.partner_id.id]),
+            ]</field>
+            <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+
+        <record id="note_transcript_segment_rule_meeting_visibility" model="ir.rule">
+            <field name="name">note.transcript.segment: follow meeting visibility</field>
+            <field name="model_id" ref="model_note_transcript_segment"/>
+            <field name="domain_force">[
+                '&amp;',
+                ('note_id.note_type', '=', 'meeting'),
+                '|', ('note_id.meeting_visibility', '=', 'public'),
+                '|', ('note_id.signer_ids', 'in', [user.partner_id.id]),
+                     ('note_id.calendar_event_ids.partner_ids', 'in', [user.partner_id.id]),
+            ]</field>
+            <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+
+        <record id="note_signature_rule_meeting_visibility" model="ir.rule">
+            <field name="name">note.signature: follow meeting visibility</field>
+            <field name="model_id" ref="model_note_signature"/>
+            <field name="domain_force">[
+                '&amp;',
+                ('note_id.note_type', '=', 'meeting'),
+                '|', ('note_id.meeting_visibility', '=', 'public'),
+                '|', ('note_id.signer_ids', 'in', [user.partner_id.id]),
+                     ('note_id.calendar_event_ids.partner_ids', 'in', [user.partner_id.id]),
+            ]</field>
+            <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+
+        <record id="note_speaker_mapping_rule_meeting_visibility" model="ir.rule">
+            <field name="name">note.speaker.mapping: follow meeting visibility</field>
+            <field name="model_id" ref="model_note_speaker_mapping"/>
+            <field name="domain_force">[
+                '&amp;',
+                ('note_id.note_type', '=', 'meeting'),
+                '|', ('note_id.meeting_visibility', '=', 'public'),
+                '|', ('note_id.signer_ids', 'in', [user.partner_id.id]),
+                     ('note_id.calendar_event_ids.partner_ids', 'in', [user.partner_id.id]),
+            ]</field>
+            <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+    </data>
 </odoo>

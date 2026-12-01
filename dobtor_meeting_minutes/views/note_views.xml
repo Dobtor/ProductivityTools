@@ -48,6 +48,27 @@
                 <field name="recording_count" invisible="1"/>
                 <field name="transcript_state" invisible="1"/>
                 <field name="last_transcript_error" invisible="1"/>
+                <field name="can_edit_meeting" invisible="1"/>
+            </xpath>
+
+            <!-- ===== 可見範圍：建立者設定；非建立者只能檢視 ===== -->
+            <xpath expr="//sheet/group//field[@name='user_id']" position="after">
+                <field name="meeting_visibility" widget="radio"
+                       options="{'horizontal': true}"
+                       invisible="note_type != 'meeting'"
+                       readonly="not can_edit_meeting"/>
+            </xpath>
+            <xpath expr="//sheet/group//field[@name='user_id']" position="attributes">
+                <attribute name="readonly">note_type == 'meeting' and not can_edit_meeting</attribute>
+            </xpath>
+            <xpath expr="//div[hasclass('oe_title')]//field[@name='name']" position="attributes">
+                <attribute name="readonly">note_type == 'meeting' and not can_edit_meeting</attribute>
+            </xpath>
+            <xpath expr="//sheet/group//field[@name='tag_ids']" position="attributes">
+                <attribute name="readonly">note_type == 'meeting' and not can_edit_meeting</attribute>
+            </xpath>
+            <xpath expr="//sheet/group//field[@name='color']" position="attributes">
+                <attribute name="readonly">note_type == 'meeting' and not can_edit_meeting</attribute>
             </xpath>
 
             <!-- ===== Ribbons ===== -->
@@ -84,6 +105,12 @@
 
             <!-- ===== Locked alert ===== -->
             <xpath expr="//notebook" position="before">
+                <div class="alert alert-info" role="alert"
+                     invisible="note_type != 'meeting' or can_edit_meeting">
+                    <i class="fa fa-eye me-2" title="View only"/>
+                    <strong>View only.</strong>
+                    This meeting minutes is shared with you; only its owner can edit it.
+                </div>
                 <div class="alert alert-warning" role="alert"
                      invisible="not is_locked or calendar_event_count == 0">
                     <i class="fa fa-lock me-2" title="Locked"/>
@@ -100,7 +127,7 @@
                                widget="many2many_tags"
                                options="{'color_field': 'color'}"
                                domain="[('id', 'in', available_signer_ids)]"
-                               readonly="is_locked"
+                               readonly="is_locked or not can_edit_meeting"
                                help="Select signers from calendar event attendees"/>
                     </group>
                 </group>
@@ -117,7 +144,7 @@
 
             <!-- ===== Make Content readonly when locked ===== -->
             <xpath expr="//page[@name='content']//field[@name='memo']" position="attributes">
-                <attribute name="readonly">is_locked and note_type == 'meeting'</attribute>
+                <attribute name="readonly">note_type == 'meeting' and (is_locked or not can_edit_meeting)</attribute>
             </xpath>
 
             <!-- ===== Notebook: Recordings page ===== -->
@@ -301,6 +328,9 @@
                        decoration-warning="state in ('sent', 'partial')"
                        decoration-success="state == 'signed'"
                        column_invisible="context.get('hide_state')"
+                       optional="show"/>
+                <field name="meeting_visibility" string="Visibility"
+                       column_invisible="context.get('default_note_type') != 'meeting'"
                        optional="show"/>
             </xpath>
         </field>

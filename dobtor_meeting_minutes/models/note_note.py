@@ -77,6 +77,25 @@ class NoteNote(models.Model):
         help='Meeting minutes is locked after being sent for signature',
     )
 
+    # ===== 可見範圍（僅會議記錄適用；個人筆記永遠只有本人可見） =====
+    # 記錄規則見 security/security.xml「會議記錄可見範圍」區段：
+    #   public  → 所有內部使用者可「檢視」
+    #   invited → 只有行事曆與會者／簽署人可「檢視」
+    # 兩者都只開放讀取；編輯仍限建立者（與管理者）。
+    meeting_visibility = fields.Selection([
+        ('invited', 'Invitees Only'),
+        ('public', 'Everyone'),
+    ], string='Visibility', default='public', required=True, tracking=True,
+        help='Who can view this meeting minutes besides its owner.\n'
+             '- Invitees Only: attendees of the linked calendar events and required signers.\n'
+             '- Everyone: all internal users.\n'
+             'Only the owner can edit, regardless of this setting.')
+    can_edit_meeting = fields.Boolean(
+        string='Can Edit',
+        compute='_compute_can_edit_meeting',
+        help='Technical: current user is the owner (or a manager) and may edit.',
+    )
+
     # ===== 簽名者 =====
     signer_ids = fields.Many2many(
         'res.partner',
@@ -288,6 +307,17 @@ class NoteNote(models.Model):
                 note.all_signed = all(
                     signer in signed_partners for signer in note.signer_ids
                 )
+
+    @api.depends('user_id')
+    @api.depends_context('uid')
+    def _compute_can_edit_meeting(self):
+        """建立者或管理者才可編輯（其他人經可見範圍規則只取得讀取權）"""
+        is_manager = self.env.su or self.env.user.has_group(
+            'dobtor_mail_activity.group_activity_manager')
+        for note in self:
+            note.can_edit_meeting = (
+                is_manager or not note.user_id or note.user_id == self.env.user
+            )
 
     @api.depends('note_type', 'state')
     def _compute_is_locked(self):
