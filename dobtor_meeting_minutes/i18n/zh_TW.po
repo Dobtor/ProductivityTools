@@ -3603,3 +3603,16 @@ msgstr ""
 "- 邀請對象可見：關聯行事曆活動的與會者與必要簽署人。\n"
 "- 全面公開：所有內部使用者。\n"
 "不論此設定為何，只有建立者可以編輯。"
+
+#. module: dobtor_meeting_minutes
+#: model:ir.model.fields,help:dobtor_meeting_minutes.field_note_note__customer_partner_ids
+msgid ""
+"Customer companies of the calendar event attendees (your own companies and "
+"internal users are excluded). Recomputed when the attendees change; can be "
+"adjusted manually."
+msgstr "行事曆與會者所屬的客戶公司（排除自己公司與內部使用者）。與會者變動時重新計算；可手動調整。"
+
+#. module: dobtor_meeting_minutes
+#: model:ir.model.fields,field_description:dobtor_meeting_minutes.field_note_note__customer_partner_ids
+msgid "Customers"
+msgstr "客戶公司"

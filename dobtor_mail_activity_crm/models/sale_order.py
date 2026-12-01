@@ -2,7 +2,7 @@
 
 import logging
 
-from odoo import models, _
+from odoo import api, models, _
 
 _logger = logging.getLogger(__name__)
 
@@ -14,7 +14,8 @@ class SaleOrder(models.Model):
     自動將 SO 關聯的專案回寫到 CRM 商機的 project_id 欄位。
 
     回寫規則：
-    - 商機尚無專案，或專案為公司預設工時表專案 → 直接覆寫
+    - 商機尚無專案，或專案為共用專案（業務團隊售前專案／公司預設工時表專案）
+      → 直接覆寫（售前工時隨之搬到交付專案）
     - 商機已有非預設專案且與 SO 專案不同 → 僅發 chatter 通知
     - SO 有多個專案 → 不自動回寫，發通知讓使用者手動選擇
 
@@ -61,14 +62,9 @@ class SaleOrder(models.Model):
 
             lead = order.opportunity_id
 
-            # 取得公司預設工時表專案
-            default_project = (
-                lead.company_id.default_timesheet_project_id
-                or self.env.company.default_timesheet_project_id
-            )
-
-            if not lead.project_id or lead.project_id == default_project:
-                # 商機無專案或仍為預設專案 → 自動回寫
+            if not lead.project_id or lead.project_is_shared:
+                # 商機無專案或仍為共用專案（售前專案／公司預設工時專案）→ 自動回寫；
+                # 回寫會把售前工時與進行中待辦搬到交付專案
                 lead.write({'project_id': so_project.id})
             elif lead.project_id != so_project:
                 # 商機已有不同的非預設專案 → 發 chatter 通知
@@ -85,3 +81,37 @@ class SaleOrder(models.Model):
                 )
 
         return res
+
+
+class SaleOrderLine(models.Model):
+    """訂單明細 × 成本中心：依業務團隊的成本中心記分析帳戶 → 營收記到部門。
+
+    與 sale_project 帶專案分析帳戶的作法相同：已有該計畫的帳戶就不加
+    （手選或專案帶入的優先），否則加到每一組分配上。
+    """
+    _inherit = 'sale.order.line'
+
+    @api.depends('order_id.team_id')
+    def _compute_analytic_distribution(self):
+        super()._compute_analytic_distribution()
+        Account = self.env['account.analytic.account']
+        for line in self:
+            if line.display_type or not line.product_id:
+                continue
+            cost_center = line.order_id.team_id.cost_center_account_id
+            if not cost_center:
+                continue
+            distribution = line.analytic_distribution or {}
+            applied_plans = Account.browse(list({
+                int(account_id) for key in distribution for account_id in key.split(',')
+                if account_id
+            })).exists().root_plan_id
+            if cost_center.root_plan_id in applied_plans:
+                continue
+            if distribution:
+                line.analytic_distribution = {
+                    f"{key},{cost_center.id}": percentage
+                    for key, percentage in distribution.items()
+                }
+            else:
+                line.analytic_distribution = {str(cost_center.id): 100}

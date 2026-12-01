@@ -57,6 +57,10 @@
                        options="{'horizontal': true}"
                        invisible="note_type != 'meeting'"
                        readonly="not can_edit_meeting"/>
+                <field name="customer_partner_ids" widget="many2many_tags"
+                       options="{'no_create': True}"
+                       invisible="note_type != 'meeting'"
+                       readonly="not can_edit_meeting"/>
             </xpath>
             <xpath expr="//sheet/group//field[@name='user_id']" position="attributes">
                 <attribute name="readonly">note_type == 'meeting' and not can_edit_meeting</attribute>

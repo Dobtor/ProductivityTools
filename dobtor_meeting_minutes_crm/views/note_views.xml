@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_note_note_form_meeting_crm" model="ir.ui.view">
+        <field name="name">note.note.form.meeting.crm</field>
+        <field name="model">note.note</field>
+        <field name="inherit_id" ref="dobtor_meeting_minutes_project.view_note_note_form_meeting_project"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='project_id']" position="before">
+                <field name="lead_id" options="{'no_create': True}"
+                       invisible="note_type != 'meeting'"
+                       readonly="not can_edit_meeting"/>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

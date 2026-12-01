@@ -96,6 +96,25 @@ class NoteNote(models.Model):
         help='Technical: current user is the owner (or a manager) and may edit.',
     )
 
+    # ===== 客戶公司（由行事曆與會者推導；可手動增刪） =====
+    # 與會者往上取所屬公司（commercial partner；沒掛公司的個人即本人），
+    # 排除自己公司（所有 res.company）與內部使用者。順序＝聯絡人預設排序，
+    # 「第一個客戶」即清單第一個（橋接模組據此帶專案／商機）。
+    # 與會者變動時重算（會蓋掉手動調整）。
+    customer_partner_ids = fields.Many2many(
+        'res.partner',
+        'note_note_customer_partner_rel',
+        'note_id',
+        'partner_id',
+        string='Customers',
+        compute='_compute_customer_partner_ids',
+        store=True,
+        readonly=False,
+        help='Customer companies of the calendar event attendees '
+             '(your own companies and internal users are excluded). '
+             'Recomputed when the attendees change; can be adjusted manually.',
+    )
+
     # ===== 簽名者 =====
     signer_ids = fields.Many2many(
         'res.partner',
@@ -307,6 +326,22 @@ class NoteNote(models.Model):
                 note.all_signed = all(
                     signer in signed_partners for signer in note.signer_ids
                 )
+
+    @api.depends('note_type', 'calendar_event_ids.partner_ids')
+    def _compute_customer_partner_ids(self):
+        """與會者 → 所屬公司（去重），排除自己公司與內部使用者"""
+        Partner = self.env['res.partner']
+        meetings = self.filtered(lambda n: n.note_type == 'meeting')
+        (self - meetings).customer_partner_ids = Partner
+        if not meetings:
+            return
+        own = self.env['res.company'].sudo().search([]).partner_id.commercial_partner_id
+        internal = self.env['res.users'].sudo().with_context(active_test=False).search(
+            [('share', '=', False)]).partner_id
+        for note in meetings:
+            attendees = note.sudo().calendar_event_ids.partner_ids - internal
+            customers = attendees.commercial_partner_id - own
+            note.customer_partner_ids = Partner.browse(customers.ids)
 
     @api.depends('user_id')
     @api.depends_context('uid')

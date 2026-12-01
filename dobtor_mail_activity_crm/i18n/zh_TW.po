@@ -133,3 +133,185 @@ msgid ""
 "Timesheet migration skipped: project \"%(project)s\" is missing a valid "
 "analytic account."
 msgstr "略過工時遷移：專案「%(project)s」缺少有效的分析帳戶。"
+
+#. module: dobtor_mail_activity_crm
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_crm.crm_lead_view_form_inherit_productivity
+msgid ""
+"<span class=\"badge text-bg-light ms-2\" invisible=\"not "
+"project_is_shared\">Presales</span>"
+msgstr "<span class=\"badge text-bg-light ms-2\" invisible=\"not project_is_shared\">售前</span>"
+
+#. module: dobtor_mail_activity_crm
+#: model:ir.model,name:dobtor_mail_activity_crm.model_account_analytic_line
+msgid "Analytic Line"
+msgstr "分析明細"
+
+#. module: dobtor_mail_activity_crm
+#: model:ir.model,name:dobtor_mail_activity_crm.model_res_company
+msgid "Companies"
+msgstr "公司"
+
+#. module: dobtor_mail_activity_crm
+#: model:ir.model.fields,field_description:dobtor_mail_activity_crm.field_crm_team__cost_center_account_id
+msgid "Cost Center"
+msgstr "成本中心"
+
+#. module: dobtor_mail_activity_crm
+#: model:ir.model.fields,help:dobtor_mail_activity_crm.field_crm_team__cost_center_account_id
+msgid ""
+"Cost center (analytic account of the cost center plan) of this team. Sales "
+"order lines of the team are recorded on it."
+msgstr "此團隊的成本中心（成本中心分析計畫的帳戶）。團隊的銷售訂單明細會記到這裡。"
+
+#. module: dobtor_mail_activity_crm
+#: model:ir.model.fields,help:dobtor_mail_activity_crm.field_crm_lead__presales_cost
+msgid "Cost of the time logged on this opportunity (hours × hourly cost)."
+msgstr "此商機已記工時的成本（時數 × 時薪成本）。"
+
+#. module: dobtor_mail_activity_crm
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_crm.crm_lead_view_form_inherit_productivity
+msgid "Hours Logged"
+msgstr "已記工時"
+
+#. module: dobtor_mail_activity_crm
+#: model:ir.model.fields,help:dobtor_mail_activity_crm.field_crm_lead__presales_hours
+msgid "Hours logged on this opportunity (its activities and timesheets)."
+msgstr "此商機已記的工時（其待辦與工時記錄）。"
+
+#. module: dobtor_mail_activity_crm
+#: model:ir.model.fields.selection,name:dobtor_mail_activity_crm.selection__account_analytic_line__lead_state__open
+msgid "In Progress"
+msgstr "進行中"
+
+#. module: dobtor_mail_activity_crm
+#: model:ir.model.fields.selection,name:dobtor_mail_activity_crm.selection__account_analytic_line__lead_state__lost
+msgid "Lost"
+msgstr "失敗"
+
+#. module: dobtor_mail_activity_crm
+#: model:ir.model.fields,field_description:dobtor_mail_activity_crm.field_account_analytic_line__lead_lost_reason_id
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_crm.presales_cost_view_search
+msgid "Lost Reason"
+msgstr "失敗原因"
+
+#. module: dobtor_mail_activity_crm
+#: model_terms:ir.actions.act_window,help:dobtor_mail_activity_crm.action_presales_cost_analysis
+msgid "No presales time logged yet"
+msgstr "尚未記錄售前工時"
+
+#. module: dobtor_mail_activity_crm
+#: model:ir.model.fields,field_description:dobtor_mail_activity_crm.field_account_analytic_line__lead_id
+#: model:ir.model.fields,field_description:dobtor_mail_activity_crm.field_mail_activity__lead_id
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_crm.presales_cost_view_search
+msgid "Opportunity"
+msgstr "商機"
+
+#. module: dobtor_mail_activity_crm
+#: model:ir.model.fields,field_description:dobtor_mail_activity_crm.field_account_analytic_line__lead_state
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_crm.presales_cost_view_search
+msgid "Opportunity Status"
+msgstr "商機狀態"
+
+#. module: dobtor_mail_activity_crm
+#: model:ir.model.fields,help:dobtor_mail_activity_crm.field_mail_activity__lead_id
+msgid ""
+"Opportunity this activity belongs to. Time logged on it counts as presales "
+"cost of the opportunity."
+msgstr "這張待辦所屬的商機。在待辦上記的工時算作該商機的售前成本。"
+
+#. module: dobtor_mail_activity_crm
+#: model:ir.actions.act_window,name:dobtor_mail_activity_crm.action_presales_cost_analysis
+#: model:ir.model.fields,field_description:dobtor_mail_activity_crm.field_crm_lead__presales_cost
+#: model:ir.ui.menu,name:dobtor_mail_activity_crm.menu_presales_cost_analysis
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_crm.presales_cost_view_pivot
+msgid "Presales Cost"
+msgstr "售前成本"
+
+#. module: dobtor_mail_activity_crm
+#: model:ir.model.fields,field_description:dobtor_mail_activity_crm.field_crm_lead__presales_hours
+msgid "Presales Hours"
+msgstr "售前工時"
+
+#. module: dobtor_mail_activity_crm
+#: model:ir.model.fields,field_description:dobtor_mail_activity_crm.field_crm_team__presales_project_id
+msgid "Presales Project"
+msgstr "售前專案"
+
+#. module: dobtor_mail_activity_crm
+#. odoo-python
+#: code:addons/dobtor_mail_activity_crm/models/crm_lead.py:0
+msgid "Presales Timesheets"
+msgstr "售前工時"
+
+#. module: dobtor_mail_activity_crm
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_crm.crm_lead_view_form_inherit_productivity
+msgid "Presales cost:"
+msgstr "售前成本："
+
+#. module: dobtor_mail_activity_crm
+#: model:ir.model,name:dobtor_mail_activity_crm.model_sale_order_line
+msgid "Sales Order Line"
+msgstr "銷售訂單明細"
+
+#. module: dobtor_mail_activity_crm
+#: model:ir.model,name:dobtor_mail_activity_crm.model_crm_team
+#: model:ir.model.fields,field_description:dobtor_mail_activity_crm.field_account_analytic_line__lead_team_id
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_crm.presales_cost_view_search
+msgid "Sales Team"
+msgstr "業務團隊"
+
+#. module: dobtor_mail_activity_crm
+#. odoo-python
+#: code:addons/dobtor_mail_activity_crm/models/res_company.py:0
+msgid ""
+"Sales teams without a cost center (their sales are not recorded on a cost "
+"center): %(teams)s"
+msgstr "沒設成本中心的業務團隊（其銷售不會記到成本中心）：%(teams)s"
+
+#. module: dobtor_mail_activity_crm
+#. odoo-python
+#: code:addons/dobtor_mail_activity_crm/models/res_company.py:0
+msgid ""
+"Sales teams without a presales project (their opportunities use the default "
+"timesheet project): %(teams)s"
+msgstr "沒設售前專案的業務團隊（其商機使用預設工時專案）：%(teams)s"
+
+#. module: dobtor_mail_activity_crm
+#: model:ir.model.fields,field_description:dobtor_mail_activity_crm.field_crm_lead__project_is_shared
+msgid "Shared Project"
+msgstr "共用專案"
+
+#. module: dobtor_mail_activity_crm
+#: model:ir.model.fields,help:dobtor_mail_activity_crm.field_crm_team__presales_project_id
+msgid ""
+"Shared project where time spent on this team's opportunities is logged until"
+" an opportunity gets its own project. Moving an opportunity to its own "
+"project moves its timesheets along."
+msgstr "共用專案：此團隊的商機在有自己的專案之前，工時記在這裡。商機改掛自己的專案時，工時會一起搬過去。"
+
+#. module: dobtor_mail_activity_crm
+#. odoo-python
+#: code:addons/dobtor_mail_activity_crm/models/crm_team.py:0
+msgid ""
+"The cost center of team \"%(team)s\" must be an analytic account of the cost"
+" center plan set in the settings."
+msgstr "團隊「%(team)s」的成本中心必須是設定中成本中心分析計畫的分析帳戶。"
+
+#. module: dobtor_mail_activity_crm
+#: model:ir.model.fields,help:dobtor_mail_activity_crm.field_crm_lead__project_is_shared
+msgid ""
+"The project is a shared presales project (or the default timesheet project),"
+" not a project of this opportunity."
+msgstr "這個專案是共用的售前專案（或預設工時專案），不是此商機自己的專案。"
+
+#. module: dobtor_mail_activity_crm
+#: model_terms:ir.actions.act_window,help:dobtor_mail_activity_crm.action_presales_cost_analysis
+msgid ""
+"Time logged on opportunities' activities shows up here: cost per opportunity,\n"
+"               sales team, won / lost and lost reason. Amounts are negative (costs)."
+msgstr "商機待辦記的工時會出現在這裡：可依商機、業務團隊、成交／失敗與失敗原因看成本。金額為負數（成本）。"
+
+#. module: dobtor_mail_activity_crm
+#: model:ir.model.fields.selection,name:dobtor_mail_activity_crm.selection__account_analytic_line__lead_state__won
+msgid "Won"
+msgstr "成交"

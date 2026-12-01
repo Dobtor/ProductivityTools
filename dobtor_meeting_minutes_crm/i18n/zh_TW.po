@@ -1,0 +1,43 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* dobtor_meeting_minutes_crm
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 18.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-01 16:48+0000\n"
+"PO-Revision-Date: 2026-12-01 16:48+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: dobtor_meeting_minutes_crm
+#: model:ir.model,name:dobtor_meeting_minutes_crm.model_mail_activity
+msgid "Activity"
+msgstr "活動"
+
+#. module: dobtor_meeting_minutes_crm
+#: model:ir.model,name:dobtor_meeting_minutes_crm.model_mail_activity_create_wizard
+msgid "Create To-do Wizard"
+msgstr "建立待辦精靈"
+
+#. module: dobtor_meeting_minutes_crm
+#: model:ir.model,name:dobtor_meeting_minutes_crm.model_note_note
+msgid "Note"
+msgstr "筆記"
+
+#. module: dobtor_meeting_minutes_crm
+#: model:ir.model.fields,field_description:dobtor_meeting_minutes_crm.field_note_note__lead_id
+msgid "Opportunity"
+msgstr "商機"
+
+#. module: dobtor_meeting_minutes_crm
+#: model:ir.model.fields,help:dobtor_meeting_minutes_crm.field_note_note__lead_id
+msgid ""
+"Opportunity this meeting belongs to. Time logged on to-dos created from the "
+"meeting minutes counts as presales cost of the opportunity."
+msgstr "這場會議所屬的商機。從會議記錄建立的待辦所記的工時，算作該商機的售前成本。"

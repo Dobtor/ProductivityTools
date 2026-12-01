@@ -9,6 +9,7 @@ from . import test_portal_security
 from . import test_note_note
 from . import test_note_security
 from . import test_meeting_visibility
+from . import test_customer_companies
 from . import test_note_merge
 from . import test_activity_note
 from . import test_calendar_minutes

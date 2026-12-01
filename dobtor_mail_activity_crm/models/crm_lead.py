@@ -10,11 +10,14 @@ _logger = logging.getLogger(__name__)
 class CrmLead(models.Model):
     """CRM 商機擴展
 
-    新增專案關聯功能：
-    - 商機可關聯到專案，用於工時記錄歸屬
-    - 建立商機（opportunity）時自動填入公司預設工時表專案
-    - 專案變更時自動遷移相關工時記錄
-    - 「建立專案」按鈕：以商機名稱快速建立專案並回填
+    專案關聯與售前成本：
+    - 商機的專案＝工時記錄歸屬。新商機預設帶「共用專案」：業務團隊的售前專案，
+      團隊沒設就用公司預設工時專案（多個客戶共用，以工時上的「商機」欄位區分）。
+    - 商機有了自己的專案（「建立專案」按鈕、或銷售訂單確認回寫），工時與進行中
+      待辦自動從舊專案搬過去 → 交付專案的獲利面板含售前成本。
+    - 沒成交的商機工時留在售前專案＝未成交售前成本（售前成本分析報表）。
+    - 換業務團隊：共用專案跟著換成新團隊的售前專案，已記的工時不搬（那是當時團隊
+      花的）。
 
     （原 dobtor_mail_activity_timesheet 併入；project_id 與工時開關無關，
     即便關閉工時記錄仍恆可選擇。）
@@ -27,18 +30,60 @@ class CrmLead(models.Model):
         tracking=True,
         help='Project associated with this lead for timesheet tracking.',
     )
+    project_is_shared = fields.Boolean(
+        string='Shared Project',
+        compute='_compute_project_is_shared',
+        help='The project is a shared presales project (or the default timesheet '
+             'project), not a project of this opportunity.',
+    )
     task_count = fields.Integer(
         string='Task Count',
         compute='_compute_task_count',
     )
+    presales_hours = fields.Float(
+        string='Presales Hours',
+        compute='_compute_presales_cost',
+        help='Hours logged on this opportunity (its activities and timesheets).',
+    )
+    presales_cost = fields.Monetary(
+        string='Presales Cost',
+        compute='_compute_presales_cost',
+        currency_field='company_currency',
+        groups='hr_timesheet.group_hr_timesheet_approver',
+        help='Cost of the time logged on this opportunity (hours × hourly cost).',
+    )
+
+    # ========== 共用專案 ==========
+
+    @api.model
+    def _shared_presales_projects(self):
+        """售前專案（各業務團隊）＋公司預設工時專案：多個商機共用、不屬於任何一個商機。"""
+        teams = self.env['crm.team'].sudo().with_context(active_test=False).search(
+            [('presales_project_id', '!=', False)])
+        companies = self.env['res.company'].sudo().search(
+            [('default_timesheet_project_id', '!=', False)])
+        return teams.presales_project_id | companies.default_timesheet_project_id
+
+    def _default_presales_project(self):
+        """新商機的預設專案：業務團隊的售前專案 → 公司預設工時專案。"""
+        self.ensure_one()
+        return (self.team_id.presales_project_id
+                or (self.company_id or self.env.company).default_timesheet_project_id)
+
+    @api.depends('project_id')
+    def _compute_project_is_shared(self):
+        shared = self._shared_presales_projects()
+        for lead in self:
+            lead.project_is_shared = bool(lead.project_id) and lead.project_id in shared
 
     # ========== 計算方法 ==========
 
     @api.depends('project_id')
     def _compute_task_count(self):
-        """批次計算關聯專案的任務數量"""
-        # 收集有專案的 lead，批次查詢
-        project_ids = [lead.project_id.id for lead in self if lead.project_id]
+        """批次計算關聯專案的任務數量（共用專案不算：那不是這個商機的任務）"""
+        shared = self._shared_presales_projects()
+        project_ids = [lead.project_id.id for lead in self
+                       if lead.project_id and lead.project_id not in shared]
         if project_ids:
             task_data = self.env['project.task']._read_group(
                 [('project_id', 'in', project_ids)],
@@ -51,39 +96,59 @@ class CrmLead(models.Model):
         for lead in self:
             lead.task_count = mapped_count.get(lead.project_id.id, 0)
 
+    def _compute_presales_cost(self):
+        data = {}
+        if self.ids:
+            for lead, hours, amount in self.env['account.analytic.line'].sudo()._read_group(
+                    [('lead_id', 'in', self.ids), ('project_id', '!=', False)],
+                    ['lead_id'], ['unit_amount:sum', 'amount:sum']):
+                data[lead.id] = (hours, -amount)
+        for lead in self:
+            hours, cost = data.get(lead.id, (0.0, 0.0))
+            lead.presales_hours = hours
+            lead.presales_cost = cost
+
     # ========== CRUD 覆寫 ==========
 
     @api.model_create_multi
     def create(self, vals_list):
-        """覆寫 create：商機（opportunity）未指定專案時自動填入公司預設工時表專案
+        """商機（opportunity）未指定專案時帶共用專案（團隊售前專案 → 公司預設工時專案）。
 
-        潛在客戶（lead）不填入預設專案，因為 lead 階段通常不需要工時追蹤。
+        建立後才帶：team_id 可能由 crm 依業務員在 create 時才算出。
+        潛在客戶（lead）不帶，lead 階段通常不需要工時追蹤。
         """
-        for vals in vals_list:
-            if not vals.get('project_id') and vals.get('type', 'lead') == 'opportunity':
-                default_project = self.env.company.default_timesheet_project_id
-                if default_project:
-                    vals['project_id'] = default_project.id
-        return super().create(vals_list)
+        leads = super().create(vals_list)
+        for lead in leads:
+            if lead.type == 'opportunity' and not lead.project_id:
+                project = lead._default_presales_project()
+                if project:
+                    lead.with_context(skip_lead_timesheet_migration=True).project_id = project
+        return leads
 
     def write(self, vals):
         """覆寫 write：
 
-        1. Lead 轉 Opportunity 時自動補填預設專案
-        2. 專案變更時遷移相關工時記錄
+        1. Lead 轉 Opportunity 時補帶共用專案
+        2. 換業務團隊：共用專案換成新團隊的（已記工時不搬）
+        3. 專案變更時遷移相關工時記錄與進行中待辦
         """
-        # Lead → Opportunity 轉換：補填預設專案（僅對需要的記錄）
-        if vals.get('type') == 'opportunity' and 'project_id' not in vals:
-            leads_need_project = self.filtered(
-                lambda l: l.type != 'opportunity' and not l.project_id
-            )
-            if leads_need_project:
-                default_project = self.env.company.default_timesheet_project_id
-                if default_project:
-                    leads_need_project.write({'project_id': default_project.id})
-
+        to_default = self.env['crm.lead']
         if 'project_id' not in vals:
-            return super().write(vals)
+            if vals.get('type') == 'opportunity':
+                to_default |= self.filtered(lambda l: l.type != 'opportunity' and not l.project_id)
+            if 'team_id' in vals:
+                shared = self._shared_presales_projects()
+                to_default |= self.filtered(
+                    lambda l: l.type == 'opportunity' and l.project_id in shared)
+
+        if 'project_id' not in vals or self.env.context.get('skip_lead_timesheet_migration'):
+            result = super().write(vals)
+            for lead in to_default:
+                project = lead._default_presales_project()
+                if project and project != lead.project_id:
+                    lead.with_context(skip_lead_timesheet_migration=True).write(
+                        {'project_id': project.id})
+            return result
 
         # 捕獲變更前的專案（僅記錄實際有變更的 lead）
         old_projects = {}
@@ -114,26 +179,27 @@ class CrmLead(models.Model):
     # ========== 工時遷移 ==========
 
     def _get_lead_timesheets(self, lead, project):
-        """取得商機在指定專案下的工時記錄
+        """取得商機在指定專案下、可搬的工時記錄
 
-        先查 activity_id 再查 timesheet，避免跨 FK 的 JOIN。
+        依工時上的「商機」欄位挑（含會議記錄等非商機文件上、但關聯此商機的待辦
+        所記的工時）。已開發票的工時不搬（改分析帳戶會讓發票與工時對不上）。
         """
-        activity_ids = self.env['mail.activity'].with_context(active_test=False).sudo().search([
-            ('res_model', '=', 'crm.lead'),
-            ('res_id', '=', lead.id),
-        ]).ids
-        if not activity_ids:
-            return self.env['account.analytic.line']
-        return self.env['account.analytic.line'].sudo().search([
-            ('activity_id', 'in', activity_ids),
-            ('project_id', '=', project.id),
-        ])
+        Line = self.env['account.analytic.line'].sudo()
+        domain = [('lead_id', '=', lead.id), ('project_id', '=', project.id)]
+        if 'timesheet_invoice_id' in Line._fields:
+            domain.append(('timesheet_invoice_id', '=', False))
+        return Line.search(domain)
 
     def _migrate_lead_timesheets(self, lead, old_project, new_project):
-        """遷移商機相關工時記錄到新專案
+        """遷移商機相關工時記錄（與進行中待辦的專案）到新專案
 
         驗證失敗時在商機 chatter 發布警告，不阻止專案變更。
         """
+        # 待辦的專案跟著換（之後完成登錄的工時才會進新專案）
+        self.env['mail.activity'].sudo().with_context(active_test=False).search([
+            ('lead_id', '=', lead.id), ('project_id', '=', old_project.id),
+        ]).write({'project_id': new_project.id})
+
         if not new_project.allow_timesheets:
             lead.message_post(
                 body=_('Timesheet migration skipped: project "%(project)s" does not have timesheets enabled.',
@@ -156,10 +222,13 @@ class CrmLead(models.Model):
         if not timesheets:
             return
 
-        timesheets.sudo().write({
-            'project_id': new_project.id,
-            'account_id': new_project.account_id.id,
-        })
+        # 分析帳戶：新專案上的各計畫一併帶入（成本中心欄由工時的 write 清掉）
+        plan_vals = {
+            fname: new_project[fname].id
+            for fname in timesheets._get_plan_fnames()
+            if fname in new_project._fields
+        }
+        timesheets.sudo().write({'project_id': new_project.id, **plan_vals})
 
         lead.message_post(
             body=_('Migrated %(count)s timesheet entries from project "%(old)s" to "%(new)s".',
@@ -184,6 +253,17 @@ class CrmLead(models.Model):
             subtype_xmlid='mail.mt_note',
         )
 
+    # ========== 報價單 ==========
+
+    def _prepare_opportunity_quotation_context(self):
+        """從商機開報價單：商機有自己的專案就預填訂單專案（共用的售前專案不帶）。
+        訂單專案由 sale_project 提供；服務產品「在專案中建立任務」時任務建在此專案。"""
+        ctx = super()._prepare_opportunity_quotation_context()
+        if (self.project_id and not self.project_is_shared
+                and 'project_id' in self.env['sale.order']._fields):
+            ctx['default_project_id'] = self.project_id.id
+        return ctx
+
     # ========== Smart Button 動作 ==========
 
     def action_view_tasks(self):
@@ -200,21 +280,41 @@ class CrmLead(models.Model):
             },
         }
 
-    def action_create_project_from_lead(self):
-        """以當前商機標題快速建立專案，並回填 project_id（需求一）。
+    def action_view_presales_timesheets(self):
+        """開啟此商機的工時明細（售前投入）"""
+        self.ensure_one()
+        action = self.env['ir.actions.actions']._for_xml_id('hr_timesheet.timesheet_action_all')
+        action.pop('path', None)
+        action.update({
+            'name': _('Presales Timesheets'),
+            'domain': [('lead_id', '=', self.id), ('project_id', '!=', False)],
+            'context': {'is_timesheet': 1, 'create': False},
+        })
+        return action
 
-        專案名稱帶入商機標題，客戶帶入商機客戶；建立後開啟該專案表單。
-        若商機已有專案則不重複建立（按鈕於前端亦以 project_id 隱藏）。
+    def action_create_project_from_lead(self):
+        """以當前商機標題建立專屬專案並回填 project_id（需求一）。
+
+        專案名稱帶入商機標題，客戶帶入商機客戶，成本中心帶入業務團隊的。
+        商機原本掛的是共用專案（售前專案／預設工時專案）時一樣可建立，
+        回填後工時與進行中待辦會自動從共用專案搬過來。
+        商機已有自己的專案則不重複建立。
         """
         self.ensure_one()
-        if self.project_id:
+        if self.project_id and not self.project_is_shared:
             return self.action_view_tasks()
 
-        project = self.env['project.project'].create({
+        vals = {
             'name': self.name or _('New Project'),
             'partner_id': self.partner_id.id or False,
             'company_id': self.company_id.id or self.env.company.id,
-        })
+        }
+        company = self.company_id or self.env.company
+        column = company._activity_cost_center_column()
+        cost_center = self.team_id.cost_center_account_id
+        if column and cost_center and column in self.env['project.project']._fields:
+            vals[column] = cost_center.id
+        project = self.env['project.project'].create(vals)
         self.project_id = project.id
 
         return {

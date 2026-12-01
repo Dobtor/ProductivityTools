@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_note_note_form_meeting_project" model="ir.ui.view">
+        <field name="name">note.note.form.meeting.project</field>
+        <field name="model">note.note</field>
+        <field name="inherit_id" ref="dobtor_meeting_minutes.view_note_note_form_meeting"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='customer_partner_ids']" position="after">
+                <field name="project_id" options="{'no_create': True}"
+                       invisible="note_type != 'meeting'"
+                       readonly="not can_edit_meeting"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_note_note_list_meeting_project" model="ir.ui.view">
+        <field name="name">note.note.list.meeting.project</field>
+        <field name="model">note.note</field>
+        <field name="inherit_id" ref="dobtor_meeting_minutes.view_note_note_list_meeting"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='meeting_visibility']" position="before">
+                <field name="project_id" optional="show"
+                       column_invisible="context.get('default_note_type') != 'meeting'"/>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

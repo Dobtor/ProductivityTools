@@ -20,6 +20,21 @@
                         <field name="timesheet_project_id"
                                domain="['|', ('company_id', '=', False), ('company_id', '=', company_id)]"/>
                     </setting>
+                    <setting id="activity_cost_center_setting"
+                             string="Cost Center Analytic Plan"
+                             help="Payroll is recorded on the cost centers; timesheets never carry them (they go to the project plan), so labour cost is not counted twice.">
+                        <field name="activity_cost_center_plan_id" options="{'no_create': True}"/>
+                        <div class="mt-2" invisible="not activity_cost_center_plan_id">
+                            <label for="activity_personnel_cost_account_ids" class="o_light_label"/>
+                            <field name="activity_personnel_cost_account_ids" widget="many2many_tags"
+                                   options="{'no_create': True}"/>
+                        </div>
+                        <div class="mt-2">
+                            <button name="action_check_activity_cost_setup" type="object"
+                                    string="Check Cost Setup" icon="fa-check-square-o"
+                                    class="btn-link"/>
+                        </div>
+                    </setting>
                 </block>
             </xpath>
         </field>

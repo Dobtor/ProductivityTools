@@ -362,3 +362,246 @@ msgstr "您沒有員工記錄，無法記錄工時。"
 #: code:addons/dobtor_mail_activity_project/wizards/mail_activity_done_wizard.py:0
 msgid "Your employee record is inactive and cannot log time."
 msgstr "您的員工記錄未啟用，無法記錄工時。"
+
+#. module: dobtor_mail_activity_project
+#. odoo-python
+#: code:addons/dobtor_mail_activity_project/models/res_company.py:0
+msgid ""
+"%(count)s timesheet entries carry a cost center (counted twice with "
+"payroll)."
+msgstr "有 %(count)s 筆工時帶了成本中心（會與薪資重複計算）。"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_activity_cost_coverage_line__actual_cost
+msgid "Actual Personnel Cost"
+msgstr "實際人力成本"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,help:dobtor_mail_activity_project.field_activity_cost_coverage_line__unallocated_cost
+msgid ""
+"Actual cost minus timesheet cost: time not logged, idle time, or hourly "
+"costs set too low."
+msgstr "實際成本減工時成本：沒記工時、閒置，或時薪成本設得太低。"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_activity_cost_coverage_line__allocated_cost
+msgid "Allocated by Timesheets"
+msgstr "工時已分攤"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,help:dobtor_mail_activity_project.field_res_company__activity_cost_center_plan_id
+#: model:ir.model.fields,help:dobtor_mail_activity_project.field_res_config_settings__activity_cost_center_plan_id
+msgid ""
+"Analytic plan of the cost centers (departments). Payroll costs are recorded "
+"on it; timesheets never carry it (they are recorded on the project plan), so"
+" the same labour cost is not counted twice."
+msgstr "成本中心（部門）的分析計畫。薪資成本記在這裡；工時一律不帶它（工時記在專案計畫），同一份人力成本才不會被算兩次。"
+
+#. module: dobtor_mail_activity_project
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_project.activity_cost_coverage_wizard_view_form
+msgid "Cancel"
+msgstr "取消"
+
+#. module: dobtor_mail_activity_project
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_project.res_config_settings_view_form_activity_timesheet
+msgid "Check Cost Setup"
+msgstr "檢查成本設定"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_activity_cost_coverage_wizard__company_id
+msgid "Company"
+msgstr "公司"
+
+#. module: dobtor_mail_activity_project
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_project.activity_cost_coverage_wizard_view_form
+msgid ""
+"Compares each cost center's actual personnel cost (payroll) with the cost\n"
+"                    allocated by its employees' timesheets. The gap is time not logged or idle."
+msgstr "比較各成本中心的實際人力成本（薪資）與其員工工時分攤的成本。差額就是沒記工時或閒置的人力。"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_activity_cost_coverage_line__cost_center_id
+msgid "Cost Center"
+msgstr "成本中心"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_res_company__activity_cost_center_plan_id
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_res_config_settings__activity_cost_center_plan_id
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_project.res_config_settings_view_form_activity_timesheet
+msgid "Cost Center Analytic Plan"
+msgstr "成本中心分析計畫"
+
+#. module: dobtor_mail_activity_project
+#. odoo-python
+#: code:addons/dobtor_mail_activity_project/models/res_company.py:0
+msgid "Cost Setup Check"
+msgstr "成本設定檢查"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_activity_cost_coverage_line__coverage_rate
+msgid "Coverage (%)"
+msgstr "覆蓋率（%）"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_activity_cost_coverage_line__create_uid
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_activity_cost_coverage_wizard__create_uid
+msgid "Created by"
+msgstr "建立者"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_activity_cost_coverage_line__create_date
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_activity_cost_coverage_wizard__create_date
+msgid "Created on"
+msgstr "建立時間"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_activity_cost_coverage_line__currency_id
+msgid "Currency"
+msgstr "幣別"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_activity_cost_coverage_line__display_name
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_activity_cost_coverage_wizard__display_name
+msgid "Display Name"
+msgstr "顯示名稱"
+
+#. module: dobtor_mail_activity_project
+#. odoo-python
+#: code:addons/dobtor_mail_activity_project/models/res_company.py:0
+msgid ""
+"Employees logging time without an hourly cost (their timesheets cost 0): "
+"%(names)s"
+msgstr "有記工時但沒設時薪成本的員工（工時成本為 0）：%(names)s"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,help:dobtor_mail_activity_project.field_activity_cost_coverage_line__cost_center_id
+msgid "Empty: timesheets of employees whose department has no cost center."
+msgstr "空白：所屬部門沒有成本中心的員工工時。"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,help:dobtor_mail_activity_project.field_res_company__activity_personnel_cost_account_ids
+#: model:ir.model.fields,help:dobtor_mail_activity_project.field_res_config_settings__activity_personnel_cost_account_ids
+msgid ""
+"Expense accounts counted as personnel cost in the timesheet coverage report."
+" Leave empty to count every expense recorded on the cost center."
+msgstr "工時覆蓋率報表中算作人力成本的費用科目。留空＝成本中心上的所有費用都算。"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_activity_cost_coverage_wizard__date_from
+msgid "From"
+msgstr "起"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_activity_cost_coverage_line__id
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_activity_cost_coverage_wizard__id
+msgid "ID"
+msgstr "ID"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_activity_cost_coverage_line__write_uid
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_activity_cost_coverage_wizard__write_uid
+msgid "Last Updated by"
+msgstr "最後更新者"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_activity_cost_coverage_line__write_date
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_activity_cost_coverage_wizard__write_date
+msgid "Last Updated on"
+msgstr "最後更新時間"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_activity_cost_coverage_wizard__line_ids
+msgid "Lines"
+msgstr "明細"
+
+#. module: dobtor_mail_activity_project
+#. odoo-python
+#: code:addons/dobtor_mail_activity_project/models/res_company.py:0
+msgid ""
+"No cost center analytic plan is set: timesheets are not kept off the cost "
+"centers."
+msgstr "尚未設定成本中心分析計畫：工時不會排除成本中心。"
+
+#. module: dobtor_mail_activity_project
+#. odoo-python
+#: code:addons/dobtor_mail_activity_project/models/res_company.py:0
+msgid "No problem found."
+msgstr "沒有發現問題。"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_activity_cost_coverage_line__unallocated_cost
+msgid "Not Covered"
+msgstr "未覆蓋"
+
+#. module: dobtor_mail_activity_project
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_project.res_config_settings_view_form_activity_timesheet
+msgid ""
+"Payroll is recorded on the cost centers; timesheets never carry them (they "
+"go to the project plan), so labour cost is not counted twice."
+msgstr "薪資記在成本中心；工時一律不帶成本中心（記在專案計畫），人力成本才不會被算兩次。"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_res_company__activity_personnel_cost_account_ids
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_res_config_settings__activity_personnel_cost_account_ids
+msgid "Personnel Cost Accounts"
+msgstr "人力成本科目"
+
+#. module: dobtor_mail_activity_project
+#. odoo-python
+#: code:addons/dobtor_mail_activity_project/models/res_company.py:0
+msgid ""
+"Salary rules with a project-plan analytic account (counted twice with "
+"timesheets): %(rules)s"
+msgstr "薪資規則帶了專案計畫的分析帳戶（會與工時重複計算）：%(rules)s"
+
+#. module: dobtor_mail_activity_project
+#. odoo-python
+#: code:addons/dobtor_mail_activity_project/wizards/activity_cost_coverage.py:0
+msgid "Set the cost center analytic plan in the settings first."
+msgstr "請先在設定中指定成本中心分析計畫。"
+
+#. module: dobtor_mail_activity_project
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_project.activity_cost_coverage_wizard_view_form
+msgid "Show"
+msgstr "顯示"
+
+#. module: dobtor_mail_activity_project
+#. odoo-python
+#: code:addons/dobtor_mail_activity_project/models/res_company.py:0
+msgid ""
+"The cost center plan cannot be the project plan: timesheets are recorded on "
+"the project plan."
+msgstr "成本中心計畫不能是專案計畫：工時記在專案計畫。"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.actions.act_window,name:dobtor_mail_activity_project.action_activity_cost_coverage
+#: model:ir.ui.menu,name:dobtor_mail_activity_project.menu_activity_cost_coverage
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_project.activity_cost_coverage_wizard_view_form
+msgid "Timesheet Coverage"
+msgstr "工時覆蓋率"
+
+#. module: dobtor_mail_activity_project
+#. odoo-python
+#: code:addons/dobtor_mail_activity_project/wizards/activity_cost_coverage.py:0
+msgid "Timesheet Coverage %(from)s – %(to)s"
+msgstr "工時覆蓋率 %(from)s – %(to)s"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model,name:dobtor_mail_activity_project.model_activity_cost_coverage_line
+msgid "Timesheet Coverage Line"
+msgstr "工時覆蓋率明細"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model,name:dobtor_mail_activity_project.model_activity_cost_coverage_wizard
+msgid "Timesheet Coverage Report"
+msgstr "工時覆蓋率報表"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_activity_cost_coverage_wizard__date_to
+msgid "To"
+msgstr "迄"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_activity_cost_coverage_line__wizard_id
+msgid "Wizard"
+msgstr "精靈"
