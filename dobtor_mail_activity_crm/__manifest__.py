@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'Advanced Activity Management - CRM',
-    'version': '18.0.1.1.0',
+    'version': '18.0.1.2.0',
     'category': 'Productivity',
     'summary': 'CRM lead ↔ project link for Advanced Activity Management',
     'description': """

@@ -41,7 +41,7 @@
                             invisible="project_id and not project_is_shared"/>
                     <!-- 售前成本（金額僅工時核准者看得到） -->
                     <span class="text-muted ms-3" invisible="not presales_hours"
-                          groups="hr_timesheet.group_hr_timesheet_approver">
+                          groups="dobtor_mail_activity_project.group_timesheet_cost_viewer">
                         Presales cost:
                         <field name="company_currency" invisible="1"/>
                         <field name="presales_cost" widget="monetary" class="oe_inline"

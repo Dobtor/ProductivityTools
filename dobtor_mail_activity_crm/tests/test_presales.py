@@ -85,6 +85,21 @@ class TestPresalesCost(TransactionCase):
         lead.invalidate_recordset()
         self.assertEqual(lead.presales_hours, 2.0)
 
+    def test_move_keeps_original_cost(self):
+        """記工時之後調了時薪成本：搬到自己的專案時，工時成本維持記錄當時的金額。"""
+        lead = self._lead()
+        ts = self._log(lead).timesheet_ids
+        self.assertEqual(ts.amount, -1000.0)
+        self.employee.hourly_cost = 800.0
+        lead.action_create_project_from_lead()
+        self.assertEqual(ts.project_id, lead.project_id)
+        self.assertEqual(ts.amount, -1000.0)
+
+    def test_presales_cost_needs_viewer_group(self):
+        lead = self._lead()
+        self._log(lead)
+        self.assertNotIn('presales_cost', lead.with_user(self.user).fields_get())
+
     def test_activity_on_other_document_with_lead(self):
         """關聯文件不是商機、但屬於商機的待辦（例：會議記錄產生的）也算商機的售前成本，也會被搬。"""
         lead = self._lead()

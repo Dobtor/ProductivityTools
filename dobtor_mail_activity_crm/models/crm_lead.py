@@ -49,7 +49,7 @@ class CrmLead(models.Model):
         string='Presales Cost',
         compute='_compute_presales_cost',
         currency_field='company_currency',
-        groups='hr_timesheet.group_hr_timesheet_approver',
+        groups='dobtor_mail_activity_project.group_timesheet_cost_viewer',
         help='Cost of the time logged on this opportunity (hours × hourly cost).',
     )
 
@@ -228,7 +228,14 @@ class CrmLead(models.Model):
             for fname in timesheets._get_plan_fnames()
             if fname in new_project._fields
         }
+        # 改分析帳戶會讓 Odoo 依「目前」時薪重算成本（hr_timesheet _timesheet_postprocess_values），
+        # 搬家不該改歷史成本：記下原金額，搬完後只寫回 amount（只寫 amount 不會觸發重算）
+        original = {line.id: line.amount for line in timesheets}
         timesheets.sudo().write({'project_id': new_project.id, **plan_vals})
+        for amount, lines in timesheets.grouped(lambda l: original[l.id]).items():
+            changed = lines.filtered(lambda l: l.amount != amount)
+            if changed:
+                changed.sudo().write({'amount': amount})
 
         lead.message_post(
             body=_('Migrated %(count)s timesheet entries from project "%(old)s" to "%(new)s".',

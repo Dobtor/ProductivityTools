@@ -16,6 +16,14 @@
 
     </data>
 
+    <!-- 工時成本：可看金額。工時成本可反推個人薪資，金額只給此群組（薪資人員、管理階層，由管理員指定）。
+         在畫面與報表層隱藏（models/account_analytic_line.py _get_view），不動核心欄位
+         account.analytic.line.amount 的權限：那會讓分析帳戶餘額、帳單退回草稿等會計流程對非成員出錯。 -->
+    <record id="group_timesheet_cost_viewer" model="res.groups">
+        <field name="name">Timesheet Cost: View Amounts</field>
+        <field name="comment">Sees timesheet cost amounts (timesheet views and reports, project profitability, presales cost). Timesheet costs reveal pay levels: grant to payroll staff and management only.</field>
+    </record>
+
     <!-- 隱藏 project_todo 的「待辦事項」App（改用 dobtor_mail_activity 自有的同名 App）。
          以「沒有成員的群組」限制選單可見性：project_todo 升級不會重設選單的群組，
          而本模組卸載時群組被刪 → 選單自動恢復可見，不需 uninstall hook。 -->

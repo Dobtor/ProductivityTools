@@ -10,6 +10,10 @@
                     Compares each cost center's actual personnel cost (payroll) with the cost
                     allocated by its employees' timesheets. The gap is time not logged or idle.
                 </p>
+                <p class="text-muted small">
+                    Simple version: no leave, overtime or accrual breakdown. With the Timesheet Cost module, use
+                    Labour Cost › Periods for the full reconciliation.
+                </p>
                 <group>
                     <field name="company_id" groups="base.group_multi_company"/>
                     <field name="date_from"/>
@@ -40,17 +44,17 @@
     </record>
 
     <record id="action_activity_cost_coverage" model="ir.actions.act_window">
-        <field name="name">Timesheet Coverage</field>
+        <field name="name">Timesheet Coverage (Simple)</field>
         <field name="res_model">activity.cost.coverage.wizard</field>
         <field name="view_mode">form</field>
         <field name="target">new</field>
     </record>
 
     <menuitem id="menu_activity_cost_coverage"
-              name="Timesheet Coverage"
+              name="Timesheet Coverage (Simple)"
               parent="hr_timesheet.menu_timesheets_reports_timesheet"
               action="action_activity_cost_coverage"
-              groups="hr_timesheet.group_timesheet_manager"
+              groups="dobtor_mail_activity_project.group_timesheet_cost_viewer"
               sequence="90"/>
 
 </odoo>

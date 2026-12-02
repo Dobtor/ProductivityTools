@@ -605,3 +605,34 @@ msgstr "迄"
 #: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_activity_cost_coverage_line__wizard_id
 msgid "Wizard"
 msgstr "精靈"
+
+#. module: dobtor_mail_activity_project
+#: model:res.groups,comment:dobtor_mail_activity_project.group_timesheet_cost_viewer
+msgid ""
+"Sees timesheet cost amounts (timesheet views and reports, project "
+"profitability, presales cost). Timesheet costs reveal pay levels: grant to "
+"payroll staff and management only."
+msgstr "可看工時成本金額（工時畫面與報表、專案獲利、售前成本）。工時成本可反推薪資水準：只授予薪資人員與管理階層。"
+
+#. module: dobtor_mail_activity_project
+#: model:res.groups,name:dobtor_mail_activity_project.group_timesheet_cost_viewer
+msgid "Timesheet Cost: View Amounts"
+msgstr "工時成本：可看金額"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model,name:dobtor_mail_activity_project.model_timesheets_analysis_report
+msgid "Timesheets Analysis Report"
+msgstr "工時分析報表"
+
+#. module: dobtor_mail_activity_project
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_project.activity_cost_coverage_wizard_view_form
+msgid ""
+"Simple version: no leave, overtime or accrual breakdown. With the Timesheet Cost module, use\n"
+"                    Labour Cost › Periods for the full reconciliation."
+msgstr "簡易版：不分假別、加班與應計。裝了工時成本模組時，完整對帳請用「人力成本 › 期間」。"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.actions.act_window,name:dobtor_mail_activity_project.action_activity_cost_coverage
+#: model:ir.ui.menu,name:dobtor_mail_activity_project.menu_activity_cost_coverage
+msgid "Timesheet Coverage (Simple)"
+msgstr "工時覆蓋率（簡易）"
