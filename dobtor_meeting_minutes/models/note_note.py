@@ -339,7 +339,8 @@ class NoteNote(models.Model):
         internal = self.env['res.users'].sudo().with_context(active_test=False).search(
             [('share', '=', False)]).partner_id
         for note in meetings:
-            attendees = note.sudo().calendar_event_ids.partner_ids - internal
+            # onchange 時關聯記錄是 NewId，與實際記錄比對前先取 _origin
+            attendees = note.sudo().calendar_event_ids.partner_ids._origin - internal
             customers = attendees.commercial_partner_id - own
             note.customer_partner_ids = Partner.browse(customers.ids)
 

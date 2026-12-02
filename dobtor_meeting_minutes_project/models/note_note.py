@@ -30,8 +30,9 @@ class NoteNote(models.Model):
         Project = self.env['project.project']
         if self.note_type != 'meeting':
             return Project
-        company = self.company_id or self.env.company
-        for customer in self.customer_partner_ids:
+        company = (self.company_id or self.env.company)._origin
+        # onchange 時 customer_partner_ids 是 NewId，搜尋條件要用實際 id
+        for customer in self.customer_partner_ids._origin:
             project = Project.search([
                 ('partner_id', 'child_of', customer.commercial_partner_id.id),
                 ('company_id', 'in', [False, company.id]),

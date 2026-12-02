@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 from datetime import date
 
+from odoo.tests import Form
 from odoo.tests.common import TransactionCase, tagged
 
 
@@ -86,3 +87,15 @@ class TestMeetingCrm(TransactionCase):
         self.assertEqual(ts.project_id, delivery)
         self.assertEqual(activity.project_id, delivery)
         self.assertEqual(note.project_id, delivery)
+
+    def test_onchange_on_existing_meeting(self):
+        """網頁編輯既有會議記錄的 onchange：關聯記錄是 NewId，搜尋不可出錯（正式機 12/02 錯誤）"""
+        note = self._meeting()
+        with Form(note) as form:
+            form.customer_partner_ids.add(self.acme)
+        self.assertEqual(note.lead_id, self.lead)
+        self.assertEqual(note.project_id, self.presales)
+        with Form(note) as form:
+            form.customer_partner_ids.clear()
+            form.customer_partner_ids.add(self.acme)
+            self.assertEqual(form.lead_id, self.lead)
