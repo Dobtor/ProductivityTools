@@ -1430,10 +1430,8 @@ class MailActivity(models.Model):
             'done_date': False,
             'cancel_date': False,
         })
-        return {
-            'type': 'ir.actions.client',
-            'tag': 'reload',
-        }
+        # 按鈕所在的畫面（看板／清單／表單）會自行重抓資料，不整頁重新載入
+        return True
 
     # ========== 合併 ==========
 
@@ -1593,10 +1591,8 @@ class MailActivity(models.Model):
         # 將領取者加入來源訊息所在的頻道
         self._add_user_to_source_channel(self.env.user)
 
-        return {
-            'type': 'ir.actions.client',
-            'tag': 'reload',
-        }
+        # 按鈕所在的畫面（看板／清單／表單）會自行重抓資料，不整頁重新載入
+        return True
 
     def action_reassign_activity(self):
         """開啟變更指派 wizard"""

@@ -37,7 +37,8 @@ export class ActivityFormController extends FormController {
                     await openActivityWizard(
                         this.actionService,
                         ACTIVITY_WIZARDS.postpone,
-                        { default_activity_id: this.model.root.resId }
+                        { default_activity_id: this.model.root.resId },
+                        { onClose: () => this.model.root.load() }
                     );
                 },
             });
@@ -48,7 +49,8 @@ export class ActivityFormController extends FormController {
                     await openActivityWizard(
                         this.actionService,
                         ACTIVITY_WIZARDS.transfer,
-                        { default_activity_id: this.model.root.resId }
+                        { default_activity_id: this.model.root.resId },
+                        { onClose: () => this.model.root.load() }
                     );
                 },
             });
@@ -69,12 +71,9 @@ export class ActivityFormController extends FormController {
                         // 先存檔：方法會寫 planned_date/schedule_status，
                         // 未存的髒值會在後續 reload 時遺失
                         await this.model.root.save();
-                        const action = await this.orm.call(
-                            "mail.activity",
-                            method,
-                            [[this.model.root.resId]]
-                        );
-                        await this.actionService.doAction(action);
+                        await this.orm.call("mail.activity", method, [[this.model.root.resId]]);
+                        // 方法不回傳動作（不整頁重新載入）→ 只重讀這一筆
+                        await this.model.root.load();
                     },
                 });
             }

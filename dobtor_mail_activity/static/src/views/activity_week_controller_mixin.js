@@ -87,7 +87,8 @@ export const ActivityWeekMethods = {
             this.actionService,
             ACTIVITY_WIZARDS.postpone,
             { default_activity_ids: activityIds, active_ids: activityIds },
-            { name: _t('Batch Postpone') }
+            // 精靈只關閉、不整頁重新載入 → 由這裡重抓清單／看板
+            { name: _t('Batch Postpone'), onClose: () => this.model.root.load() }
         );
     },
 
@@ -110,7 +111,8 @@ export const ActivityWeekMethods = {
                 default_activity_ids: activityIds,
                 active_model: 'mail.activity',
                 active_ids: activityIds,
-            }
+            },
+            { onClose: () => this.model.root.load() }
         );
     },
 

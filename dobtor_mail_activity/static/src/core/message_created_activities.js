@@ -102,11 +102,17 @@ patch(Message.prototype, {
     async onTransferCreatedActivity(ev, activity) {
         ev.stopPropagation();
         try {
-            await openActivityWizard(this.actionService, ACTIVITY_WIZARDS.transfer, {
-                default_activity_id: activity.id,
-                default_source_model: activity.res_model,
-                default_source_id: activity.res_id,
-            });
+            await openActivityWizard(
+                this.actionService,
+                ACTIVITY_WIZARDS.transfer,
+                {
+                    default_activity_id: activity.id,
+                    default_source_model: activity.res_model,
+                    default_source_id: activity.res_id,
+                },
+                // 精靈只關閉、不整頁重新載入 → 重抓這則訊息下的待辦
+                { onClose: () => this.reloadCreatedActivities() }
+            );
         } catch (e) {
             this.notification.add(_t("Failed to open the transfer wizard."), { type: "danger" });
         }

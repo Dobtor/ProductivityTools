@@ -79,11 +79,8 @@ class MailActivityDoneWizard(models.TransientModel):
             attachment_ids=self._get_attachment_ids(),
         )
 
-        # 刷新視圖
-        return {
-            'type': 'ir.actions.client',
-            'tag': 'reload',
-        }
+        # 只關精靈：開啟它的看板／清單／表單會自行重抓資料（不整頁重新載入）
+        return {'type': 'ir.actions.act_window_close', 'infos': {'done_activity_id': activity.id}}
 
     def action_done_and_schedule_next(self):
         """完成當前待辦，並鏈式開啟「建立待辦」精靈安排下一個。

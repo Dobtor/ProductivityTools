@@ -132,7 +132,4 @@ class MailActivityPostponeWizard(models.TransientModel):
                 ))
 
         # 刷新視圖
-        return {
-            'type': 'ir.actions.client',
-            'tag': 'reload',
-        }
+        return {'type': 'ir.actions.act_window_close'}  # 只關精靈：開啟它的看板／清單／表單會自行重抓資料（不整頁重新載入）

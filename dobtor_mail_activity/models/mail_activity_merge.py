@@ -190,7 +190,7 @@ class MailActivityMerge(models.Model):
         })
         for activity in merged:
             activity._message_log(body=_('Unmerged; this activity is active again.'))
-        return {'type': 'ir.actions.client', 'tag': 'reload'}
+        return True  # 按鈕所在的畫面自行重抓資料
 
     @api.model
     def _merge_extra(self, master):

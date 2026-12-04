@@ -42,6 +42,9 @@ export class ActivityKanbanController extends KanbanController {
             context: this.props.context,
             expandActionId: this.env.config.actionId,
             onRecordSaved: () => this.model.root.load(),
+        }, {
+            // 在彈窗裡完成／取消／延期後關閉：重抓看板（精靈不再整頁重新載入）
+            onClose: () => this.model.root.load(),
         });
     }
 

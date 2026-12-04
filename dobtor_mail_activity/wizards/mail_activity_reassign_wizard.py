@@ -164,7 +164,4 @@ class MailActivityReassignWizard(models.TransientModel):
         # （其到期過濾邏輯已對新負責人發送 count_diff，此處不可重複發送以免重複計數）
 
         # 刷新視圖（原待辦會從當前用戶的列表中移除）
-        return {
-            'type': 'ir.actions.client',
-            'tag': 'reload',
-        }
+        return {'type': 'ir.actions.act_window_close'}  # 只關精靈：開啟它的看板／清單／表單會自行重抓資料（不整頁重新載入）

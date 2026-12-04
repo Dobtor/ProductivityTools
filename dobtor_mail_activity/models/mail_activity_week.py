@@ -153,10 +153,8 @@ class MailActivityWeek(models.Model):
                     'planned_date': False,
                 })
 
-        return {
-            'type': 'ir.actions.client',
-            'tag': 'reload',
-        }
+        # 不回傳動作：清單／看板的 ⚙️ 選單執行完會自行重抓，表單由前端重讀
+        return False
 
     def action_schedule_to_week_prev(self):
         """排程至上週"""
