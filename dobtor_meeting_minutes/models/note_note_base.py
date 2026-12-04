@@ -118,8 +118,8 @@ class NoteNote(models.Model):
     template_id = fields.Many2one(
         'note.template', string='Template', copy=False, index='btree_not_null',
         ondelete='set null',
-        default=lambda self: self.env['note.template']._get_default(
-            self.env.context.get('default_note_type') or 'note'),
+        # 預設值放在 default_get，不用欄位 default：升級新增欄位時 Odoo 會拿欄位 default
+        # 回填既有筆記（此時 note_template 表還沒建 → 整個升級失敗；也不該回填舊筆記）
         domain="[('note_type', 'in', [note_type, 'all'])]",
         help='Choosing a template loads its content: into an empty note directly, '
              'otherwise appended below what is already written.')
@@ -185,6 +185,14 @@ class NoteNote(models.Model):
             vals['name_manual'] = False
             return
         vals['name_manual'] = name != derive_note_name(memo)
+
+    @api.model
+    def default_get(self, fields_list):
+        values = super().default_get(fields_list)
+        if 'template_id' in fields_list and not values.get('template_id'):
+            note_type = values.get('note_type') or self.env.context.get('default_note_type') or 'note'
+            values['template_id'] = self.env['note.template']._get_default(note_type).id
+        return values
 
     @api.model_create_multi
     def create(self, vals_list):
