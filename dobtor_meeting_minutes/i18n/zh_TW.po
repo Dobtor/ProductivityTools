@@ -3905,3 +3905,194 @@ msgstr "要停止處理這段錄音嗎？之後可以再重新辨識。"
 #: code:addons/dobtor_meeting_minutes/models/note_transcribe_job.py:0
 msgid "Worker stopped (server restarted or crashed) — requeued."
 msgstr "處理程序已停止（伺服器重啟或當掉），已重新排入佇列。"
+
+#. module: dobtor_meeting_minutes
+#. odoo-python
+#: code:addons/dobtor_meeting_minutes/models/note_glossary.py:0
+msgid "\"%s\" cannot be both the correct term and a misheard variant."
+msgstr "「%s」不能同時是正確寫法又是誤聽寫法。"
+
+#. module: dobtor_meeting_minutes
+#. odoo-python
+#: code:addons/dobtor_meeting_minutes/models/note_glossary.py:0
+msgid "%s segment(s) restored to the original recognition text."
+msgstr "已將 %s 段還原為原始辨識文字。"
+
+#. module: dobtor_meeting_minutes
+#. odoo-python
+#: code:addons/dobtor_meeting_minutes/models/note_glossary.py:0
+msgid ""
+"%s transcript segment(s) corrected. Generate the summary again to use the "
+"corrections."
+msgstr "已更正 %s 段逐字稿。請重新產生摘要以套用更正。"
+
+#. module: dobtor_meeting_minutes
+#: model_terms:ir.ui.view,arch_db:dobtor_meeting_minutes.view_note_note_form_meeting_summary
+msgid ""
+"<span class=\"badge text-bg-warning\" invisible=\"summary_state != 'processing'\">\n"
+"                                <i class=\"fa fa-spinner fa-spin me-1\"/>Generating...\n"
+"                            </span>\n"
+"                            <span class=\"badge text-bg-success\" invisible=\"summary_state != 'done'\">\n"
+"                                <i class=\"fa fa-check me-1\"/>Summary Ready\n"
+"                            </span>\n"
+"                            <span class=\"badge text-bg-danger\" invisible=\"summary_state != 'error'\">\n"
+"                                <i class=\"fa fa-exclamation-triangle me-1\"/>Error\n"
+"                            </span>"
+msgstr "<span class=\"badge text-bg-warning\" invisible=\"summary_state != 'processing'\">\n                                <i class=\"fa fa-spinner fa-spin me-1\"/>產生中…\n                            </span>\n                            <span class=\"badge text-bg-success\" invisible=\"summary_state != 'done'\">\n                                <i class=\"fa fa-check me-1\"/>摘要已完成\n                            </span>\n                            <span class=\"badge text-bg-danger\" invisible=\"summary_state != 'error'\">\n                                <i class=\"fa fa-exclamation-triangle me-1\"/>錯誤\n                            </span>"
+
+#. module: dobtor_meeting_minutes
+#: model_terms:ir.actions.act_window,help:dobtor_meeting_minutes.action_note_glossary_term
+msgid "Add a term the speech recognition gets wrong"
+msgstr "新增語音辨識常寫錯的名詞"
+
+#. module: dobtor_meeting_minutes
+#: model_terms:ir.ui.view,arch_db:dobtor_meeting_minutes.view_note_note_form_meeting
+msgid "Apply Glossary to Transcript"
+msgstr "套用名詞對照到逐字稿"
+
+#. module: dobtor_meeting_minutes
+#: model_terms:ir.ui.view,arch_db:dobtor_meeting_minutes.view_note_note_form_meeting_summary
+msgid "Apply to Content"
+msgstr "套用到內容"
+
+#. module: dobtor_meeting_minutes
+#. odoo-python
+#: code:addons/dobtor_meeting_minutes/models/note_glossary.py:0
+msgid "Attendee"
+msgstr "與會者"
+
+#. module: dobtor_meeting_minutes
+#: model_terms:ir.ui.view,arch_db:dobtor_meeting_minutes.view_note_note_form_meeting_summary
+msgid ""
+"Click 'Generate Summary' to create a meeting summary from the transcript..."
+msgstr "按「產生摘要」，從逐字稿產生會議摘要…"
+
+#. module: dobtor_meeting_minutes
+#: model:ir.model.fields,field_description:dobtor_meeting_minutes.field_note_glossary_term__term
+msgid "Correct Term"
+msgstr "正確寫法"
+
+#. module: dobtor_meeting_minutes
+#: model_terms:ir.ui.view,arch_db:dobtor_meeting_minutes.view_note_note_form_meeting_summary
+msgid "Generate Summary"
+msgstr "產生摘要"
+
+#. module: dobtor_meeting_minutes
+#: model:ir.actions.act_window,name:dobtor_meeting_minutes.action_note_glossary_term
+#: model:ir.model.fields,field_description:dobtor_meeting_minutes.field_note_note__glossary_term_ids
+#: model:ir.ui.menu,name:dobtor_meeting_minutes.menu_note_glossary
+#: model_terms:ir.ui.view,arch_db:dobtor_meeting_minutes.view_note_note_form_meeting
+msgid "Glossary"
+msgstr "名詞對照"
+
+#. module: dobtor_meeting_minutes
+#: model:ir.model,name:dobtor_meeting_minutes.model_note_glossary_term
+msgid "Glossary Term"
+msgstr "名詞對照"
+
+#. module: dobtor_meeting_minutes
+#: model:ir.model.fields,help:dobtor_meeting_minutes.field_note_glossary_term__term
+msgid "How the word should be written, e.g. 晶璽"
+msgstr "這個詞正確的寫法，例如：晶璽"
+
+#. module: dobtor_meeting_minutes
+#: model:ir.model.fields,help:dobtor_meeting_minutes.field_note_glossary_term__note_id
+msgid "Leave empty to share the term with all meeting minutes."
+msgstr "留空表示所有會議記錄共用。"
+
+#. module: dobtor_meeting_minutes
+#. odoo-python
+#: code:addons/dobtor_meeting_minutes/models/note_glossary.py:0
+msgid "Meeting title"
+msgstr "會議標題"
+
+#. module: dobtor_meeting_minutes
+#: model:ir.model.fields,field_description:dobtor_meeting_minutes.field_note_glossary_term__description
+msgid "Notes for AI"
+msgstr "給 AI 的說明"
+
+#. module: dobtor_meeting_minutes
+#. odoo-python
+#: code:addons/dobtor_meeting_minutes/models/note_glossary.py:0
+msgid "Nothing to correct: no misheard variants found in the transcript."
+msgstr "沒有需要更正的地方：逐字稿裡沒有找到誤聽寫法。"
+
+#. module: dobtor_meeting_minutes
+#: model:ir.model.fields,field_description:dobtor_meeting_minutes.field_note_glossary_term__variants
+msgid "Often Misheard As"
+msgstr "常被聽成"
+
+#. module: dobtor_meeting_minutes
+#: model:ir.model.fields,help:dobtor_meeting_minutes.field_note_glossary_term__description
+msgid ""
+"Optional context for the AI summary, e.g. \"client company\" or \"our ERP "
+"product\"."
+msgstr "給 AI 摘要的補充說明，例如「客戶公司」、「我們的 ERP 產品」。"
+
+#. module: dobtor_meeting_minutes
+#: model:ir.model.fields,field_description:dobtor_meeting_minutes.field_note_transcript_segment__original_text
+msgid "Original Text"
+msgstr "原始文字"
+
+#. module: dobtor_meeting_minutes
+#: model_terms:ir.ui.view,arch_db:dobtor_meeting_minutes.view_note_glossary_term_search
+msgid "Per Meeting"
+msgstr "會議專用"
+
+#. module: dobtor_meeting_minutes
+#: model_terms:ir.ui.view,arch_db:dobtor_meeting_minutes.view_note_note_form_meeting
+msgid "Restore Original Text"
+msgstr "還原原始文字"
+
+#. module: dobtor_meeting_minutes
+#: model_terms:ir.ui.view,arch_db:dobtor_meeting_minutes.view_note_note_form_meeting
+msgid ""
+"Restore every corrected segment to the original speech recognition text?"
+msgstr "要把所有已更正的段落還原為原始辨識文字嗎？"
+
+#. module: dobtor_meeting_minutes
+#: model:ir.model.fields,help:dobtor_meeting_minutes.field_note_note__glossary_term_ids
+msgid ""
+"Terms for this meeting only. Shared terms are under Meeting Minutes › "
+"Glossary."
+msgstr "只用於這份會議記錄的名詞。共用名詞在「會議記錄 › 名詞對照」。"
+
+#. module: dobtor_meeting_minutes
+#: model_terms:ir.ui.view,arch_db:dobtor_meeting_minutes.view_note_note_form_meeting
+msgid ""
+"Terms the speech recognition gets wrong. Attendees, client companies and\n"
+"                            shared terms are included automatically. Corrections are applied when\n"
+"                            transcription finishes and are also given to the AI summary."
+msgstr "語音辨識常寫錯的名詞。與會者、客戶公司和共用名詞會自動帶入。\n                            辨識完成時會自動更正逐字稿，\n                            產生摘要時也會交給 AI 參考。"
+
+#. module: dobtor_meeting_minutes
+#: model:ir.model.fields,help:dobtor_meeting_minutes.field_note_transcript_segment__original_text
+msgid "Text as produced by speech recognition, before glossary corrections."
+msgstr "語音辨識產生、尚未經名詞對照更正的原始文字。"
+
+#. module: dobtor_meeting_minutes
+#: model_terms:ir.ui.view,arch_db:dobtor_meeting_minutes.view_note_note_form_meeting_summary
+msgid "This will append the summary to the meeting content. Continue?"
+msgstr "會把摘要附加到會議內容後面，要繼續嗎？"
+
+#. module: dobtor_meeting_minutes
+#: model_terms:ir.actions.act_window,help:dobtor_meeting_minutes.action_note_glossary_term
+msgid ""
+"Write the correct term and how it is often misheard (e.g. 晶璽 ← 金喜, 金璽).\n"
+"               Shared terms apply to every meeting: they correct the transcript and are given\n"
+"               to the AI summary. Attendees and client companies are included automatically."
+msgstr "填寫正確寫法和常被聽成的寫法（例如：晶璽 ← 金喜、金璽）。\n               共用名詞會套用到所有會議：自動更正逐字稿，\n               也會交給 AI 摘要參考。與會者和客戶公司會自動帶入。"
+
+#. module: dobtor_meeting_minutes
+#: model:ir.model.fields,help:dobtor_meeting_minutes.field_note_glossary_term__variants
+msgid ""
+"Wrong spellings the speech recognition tends to produce, separated by "
+"commas, e.g. 金喜, 金璽. They are replaced by the correct term in the "
+"transcript."
+msgstr "語音辨識常產生的錯誤寫法，用逗號分隔，例如：金喜, 金璽。逐字稿中會被替換成正確寫法。"
+
+#. module: dobtor_meeting_minutes
+#: model_terms:ir.ui.view,arch_db:dobtor_meeting_minutes.view_note_glossary_term_list
+#: model_terms:ir.ui.view,arch_db:dobtor_meeting_minutes.view_note_note_form_meeting
+msgid "e.g. 金喜, 金璽"
+msgstr "例如：金喜, 金璽"

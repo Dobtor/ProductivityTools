@@ -53,6 +53,12 @@
               action="action_note_template"
               sequence="80"/>
 
+    <menuitem id="menu_note_glossary"
+              name="Glossary"
+              parent="menu_notebook_root"
+              action="action_note_glossary_term"
+              sequence="81"/>
+
     <!-- Technical sub-menu for admins -->
     <menuitem id="menu_meeting_minutes_technical"
               name="Transcription Logs"

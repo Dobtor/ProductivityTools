@@ -253,7 +253,8 @@ class NoteNote(models.Model):
             'started_at': started_at,
         }
         try:
-            instructions = self._get_default_summary_prompt()
+            # 名詞對照放最前面：讓 AI 依此修正逐字稿裡的專有名詞錯字
+            instructions = self._summary_glossary_context() + (self._get_default_summary_prompt() or '')
             transcript = self._format_transcript_for_llm()
             log_vals.update({
                 'prompt_length': len(instructions or ''),

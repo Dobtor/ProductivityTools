@@ -19,3 +19,4 @@ from . import note_transcribe_log
 from . import note_transcript
 from . import note_speaker_mapping
 from . import res_company
+from . import note_glossary

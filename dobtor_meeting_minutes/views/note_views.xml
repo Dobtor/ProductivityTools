@@ -252,6 +252,31 @@
                         </div>
                     </div>
 
+                    <!-- 名詞對照：這份會議記錄專用的名詞（共用名詞在 會議記錄 › 名詞對照） -->
+                    <group string="Glossary">
+                        <div class="text-muted small mb-1" colspan="2">
+                            Terms the speech recognition gets wrong. Attendees, client companies and
+                            shared terms are included automatically. Corrections are applied when
+                            transcription finishes and are also given to the AI summary.
+                        </div>
+                        <field name="glossary_term_ids" nolabel="1" colspan="2"
+                               readonly="not can_edit_meeting">
+                            <list editable="bottom">
+                                <field name="term"/>
+                                <field name="variants" placeholder="e.g. 金喜, 金璽"/>
+                                <field name="description" optional="show"/>
+                            </list>
+                        </field>
+                        <div colspan="2" class="d-flex gap-2" invisible="not transcript_ids or not can_edit_meeting">
+                            <button name="action_apply_glossary" type="object"
+                                    string="Apply Glossary to Transcript" class="btn-secondary btn-sm"
+                                    icon="fa-magic"/>
+                            <button name="action_restore_transcript_original" type="object"
+                                    string="Restore Original Text" class="btn-link btn-sm"
+                                    confirm="Restore every corrected segment to the original speech recognition text?"/>
+                        </div>
+                    </group>
+
                     <!-- Speaker Mapping -->
                     <group string="Speaker Mapping"
                            invisible="not speaker_mapping_ids">

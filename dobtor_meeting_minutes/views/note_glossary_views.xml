@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_note_glossary_term_list" model="ir.ui.view">
+        <field name="name">note.glossary.term.list</field>
+        <field name="model">note.glossary.term</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="term"/>
+                <field name="variants" placeholder="e.g. 金喜, 金璽"/>
+                <field name="description"/>
+                <field name="note_id" optional="hide" readonly="1"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_note_glossary_term_search" model="ir.ui.view">
+        <field name="name">note.glossary.term.search</field>
+        <field name="model">note.glossary.term</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="term"/>
+                <field name="variants"/>
+                <filter name="shared" string="Shared" domain="[('note_id', '=', False)]"/>
+                <filter name="per_meeting" string="Per Meeting" domain="[('note_id', '!=', False)]"/>
+                <separator/>
+                <filter name="archived" string="Archived" domain="[('active', '=', False)]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_note_glossary_term" model="ir.actions.act_window">
+        <field name="name">Glossary</field>
+        <field name="res_model">note.glossary.term</field>
+        <field name="view_mode">list</field>
+        <field name="context">{'search_default_shared': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Add a term the speech recognition gets wrong</p>
+            <p>Write the correct term and how it is often misheard (e.g. 晶璽 ← 金喜, 金璽).
+               Shared terms apply to every meeting: they correct the transcript and are given
+               to the AI summary. Attendees and client companies are included automatically.</p>
+        </field>
+    </record>
+</odoo>
