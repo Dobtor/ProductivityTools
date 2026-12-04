@@ -3,6 +3,7 @@
 from . import note_stage
 from . import note_tag
 from . import note_note_base
+from . import note_template
 from . import calendar_event
 from . import note_note
 from . import note_summary_template

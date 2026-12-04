@@ -332,4 +332,38 @@
             <field name="perm_unlink" eval="False"/>
         </record>
     </data>
+    <!-- ============================================================ -->
+    <!-- 筆記範本（note.template）                                       -->
+    <!--   一般使用者：可讀「共用＋自己的」，只能建／改／刪自己的個人範本   -->
+    <!--   管理者：全部                                                 -->
+    <!-- ============================================================ -->
+    <data>
+        <record id="note_template_rule_user_read" model="ir.rule">
+            <field name="name">note.template: shared or own (read)</field>
+            <field name="model_id" ref="model_note_template"/>
+            <field name="domain_force">['|', ('user_id', '=', False), ('user_id', '=', user.id)]</field>
+            <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+        <record id="note_template_rule_user_own" model="ir.rule">
+            <field name="name">note.template: own personal templates</field>
+            <field name="model_id" ref="model_note_template"/>
+            <field name="domain_force">[('user_id', '=', user.id)]</field>
+            <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+        </record>
+        <record id="note_template_rule_manager" model="ir.rule">
+            <field name="name">note.template: manager all</field>
+            <field name="model_id" ref="model_note_template"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[(4, ref('dobtor_mail_activity.group_activity_manager'))]"/>
+        </record>
+        <record id="note_template_rule_company" model="ir.rule">
+            <field name="name">note.template: multi-company</field>
+            <field name="model_id" ref="model_note_template"/>
+            <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+        </record>
+    </data>
 </odoo>

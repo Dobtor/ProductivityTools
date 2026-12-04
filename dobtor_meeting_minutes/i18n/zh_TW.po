@@ -3612,3 +3612,119 @@ msgstr "行事曆與會者所屬的客戶公司（排除自己公司與內部使
 #: model:ir.model.fields,field_description:dobtor_meeting_minutes.field_note_note__customer_partner_ids
 msgid "Customers"
 msgstr "客戶公司"
+
+#. module: dobtor_meeting_minutes
+#: model_terms:ir.actions.act_window,help:dobtor_meeting_minutes.action_note_template
+msgid ""
+"Choose a template when creating a note or meeting minutes to load its content.\n"
+"               Your own templates are private; shared templates are managed by administrators."
+msgstr "建立筆記或會議記錄時選擇範本，即可載入內容。\n               個人範本只有自己看得到；共用範本由管理者維護。"
+
+#. module: dobtor_meeting_minutes
+#: model:ir.model.fields,help:dobtor_meeting_minutes.field_note_note__template_id
+msgid ""
+"Choosing a template loads its content: into an empty note directly, "
+"otherwise appended below what is already written."
+msgstr "選擇範本會載入內容：筆記空白時直接帶入，已有內容時接在後面。"
+
+#. module: dobtor_meeting_minutes
+#: model_terms:ir.actions.act_window,help:dobtor_meeting_minutes.action_note_template
+msgid "Create a template"
+msgstr "建立範本"
+
+#. module: dobtor_meeting_minutes
+#: model:ir.model.fields,field_description:dobtor_meeting_minutes.field_note_template__is_default
+msgid "Default"
+msgstr "預設"
+
+#. module: dobtor_meeting_minutes
+#: model:ir.model.fields,help:dobtor_meeting_minutes.field_note_template__user_id
+msgid ""
+"Leave empty to share the template with everyone. Personal templates are only"
+" visible to their owner."
+msgstr "留空表示全公司共用；個人範本只有擁有者看得到。"
+
+#. module: dobtor_meeting_minutes
+#: model:ir.model.fields,help:dobtor_meeting_minutes.field_note_template__is_default
+msgid ""
+"Loaded automatically into new notes / meeting minutes of this type. Only one"
+" shared default per type and company."
+msgstr "新建此類型的筆記／會議記錄時自動帶入。每種類型、每家公司只能有一個共用預設範本。"
+
+#. module: dobtor_meeting_minutes
+#: model_terms:ir.ui.view,arch_db:dobtor_meeting_minutes.view_note_template_search
+msgid "My Templates"
+msgstr "我的範本"
+
+#. module: dobtor_meeting_minutes
+#: model:ir.model,name:dobtor_meeting_minutes.model_note_template
+msgid "Note Template"
+msgstr "筆記範本"
+
+#. module: dobtor_meeting_minutes
+#: model:ir.model.fields.selection,name:dobtor_meeting_minutes.selection__note_template__note_type__all
+msgid "Notes and Meeting Minutes"
+msgstr "筆記與會議記錄"
+
+#. module: dobtor_meeting_minutes
+#. odoo-python
+#: code:addons/dobtor_meeting_minutes/models/note_template.py:0
+msgid "Only shared templates can be the default."
+msgstr "只有共用範本可以設為預設。"
+
+#. module: dobtor_meeting_minutes
+#: model_terms:ir.ui.view,arch_db:dobtor_meeting_minutes.view_note_template_form
+msgid ""
+"Placeholders filled from the linked calendar event:\n"
+"                        <code>{會議名稱}</code> <code>{日期}</code> <code>{與會者}</code> <code>{客戶}</code>"
+msgstr "以下佔位符會由關聯的行事曆活動帶入：\n                        <code>{會議名稱}</code> <code>{日期}</code> <code>{與會者}</code> <code>{客戶}</code>"
+
+#. module: dobtor_meeting_minutes
+#: model:ir.model.fields,field_description:dobtor_meeting_minutes.field_note_template__is_shared
+#: model_terms:ir.ui.view,arch_db:dobtor_meeting_minutes.view_note_template_search
+msgid "Shared"
+msgstr "共用"
+
+#. module: dobtor_meeting_minutes
+#: model:note.template,name:dobtor_meeting_minutes.note_template_meeting_standard
+msgid "Standard Meeting Minutes"
+msgstr "標準會議記錄"
+
+#. module: dobtor_meeting_minutes
+#: model:ir.model.fields,field_description:dobtor_meeting_minutes.field_note_note__template_id
+msgid "Template"
+msgstr "範本"
+
+#. module: dobtor_meeting_minutes
+#. odoo-python
+#: code:addons/dobtor_meeting_minutes/models/note_note_base.py:0
+msgid "Template added"
+msgstr "已加入範本"
+
+#. module: dobtor_meeting_minutes
+#: model:ir.actions.act_window,name:dobtor_meeting_minutes.action_note_template
+#: model:ir.ui.menu,name:dobtor_meeting_minutes.menu_note_template
+msgid "Templates"
+msgstr "範本"
+
+#. module: dobtor_meeting_minutes
+#. odoo-python
+#: code:addons/dobtor_meeting_minutes/models/note_note_base.py:0
+msgid "The note already had content, so the template was added below it."
+msgstr "筆記原本已有內容，範本已接在後面。"
+
+#. module: dobtor_meeting_minutes
+#. odoo-python
+#: code:addons/dobtor_meeting_minutes/models/note_template.py:0
+msgid "There is already a default template for this type: %s"
+msgstr "此類型已經有預設範本：%s"
+
+#. module: dobtor_meeting_minutes
+#: model:ir.model.fields,field_description:dobtor_meeting_minutes.field_note_template__note_type
+msgid "Used For"
+msgstr "適用於"
+
+#. module: dobtor_meeting_minutes
+#: model_terms:ir.ui.view,arch_db:dobtor_meeting_minutes.view_note_template_form
+msgid "e.g. Weekly Meeting"
+msgstr "例如：週會"

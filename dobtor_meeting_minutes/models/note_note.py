@@ -7,6 +7,8 @@ import threading
 
 from markupsafe import escape as html_escape
 
+from odoo.tools import is_html_empty
+
 from odoo import api, fields, models, _
 from odoo.exceptions import UserError, ValidationError
 
@@ -191,7 +193,7 @@ class NoteNote(models.Model):
     # ===== 預設範本 =====
     @api.model
     def _default_meeting_memo_template(self):
-        """會議記錄預設章節範本"""
+        """會議記錄預設章節範本（沒有任何預設範本時的後備內容）"""
         return (
             '<h3>議程</h3>'
             '<ul><li><br/></li></ul>'
@@ -205,8 +207,8 @@ class NoteNote(models.Model):
 
     @api.onchange('note_type')
     def _onchange_note_type_memo(self):
-        """切換為會議記錄時，若 memo 為空則自動帶入章節範本"""
-        if self.note_type == 'meeting' and not self.memo:
+        """切換為會議記錄且沒有範本可用時，帶入後備章節（有範本時由 template_id 處理）"""
+        if self.note_type == 'meeting' and is_html_empty(self.memo) and not self.template_id:
             self.memo = self._default_meeting_memo_template()
 
     # ===== 計算方法 =====

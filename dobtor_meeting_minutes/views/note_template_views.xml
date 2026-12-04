@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_note_template_list" model="ir.ui.view">
+        <field name="name">note.template.list</field>
+        <field name="model">note.template</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="note_type"/>
+                <field name="is_shared"/>
+                <field name="user_id" widget="many2one_avatar_user" optional="show"/>
+                <field name="is_default"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_note_template_form" model="ir.ui.view">
+        <field name="name">note.template.form</field>
+        <field name="model">note.template</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <field name="active" invisible="1"/>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="e.g. Weekly Meeting"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="note_type"/>
+                            <field name="is_shared"
+                                   groups="dobtor_mail_activity.group_activity_manager"/>
+                            <field name="user_id" widget="many2one_avatar_user" invisible="is_shared"
+                                   groups="dobtor_mail_activity.group_activity_manager"/>
+                        </group>
+                        <group>
+                            <field name="is_default" invisible="not is_shared"
+                                   groups="dobtor_mail_activity.group_activity_manager"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <div class="text-muted small mb-2">
+                        Placeholders filled from the linked calendar event:
+                        <code>{會議名稱}</code> <code>{日期}</code> <code>{與會者}</code> <code>{客戶}</code>
+                    </div>
+                    <field name="body" options="{'codeview': true}"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_note_template_search" model="ir.ui.view">
+        <field name="name">note.template.search</field>
+        <field name="model">note.template</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <filter name="shared" string="Shared" domain="[('user_id', '=', False)]"/>
+                <filter name="mine" string="My Templates" domain="[('user_id', '=', uid)]"/>
+                <separator/>
+                <filter name="for_note" string="Notes" domain="[('note_type', 'in', ['note', 'all'])]"/>
+                <filter name="for_meeting" string="Meeting Minutes" domain="[('note_type', 'in', ['meeting', 'all'])]"/>
+                <separator/>
+                <filter name="archived" string="Archived" domain="[('active', '=', False)]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_note_template" model="ir.actions.act_window">
+        <field name="name">Templates</field>
+        <field name="res_model">note.template</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Create a template</p>
+            <p>Choose a template when creating a note or meeting minutes to load its content.
+               Your own templates are private; shared templates are managed by administrators.</p>
+        </field>
+    </record>
+
+    <!-- 筆記表單：範本欄位 -->
+    <record id="view_note_note_form_template" model="ir.ui.view">
+        <field name="name">note.note.form.template</field>
+        <field name="model">note.note</field>
+        <field name="inherit_id" ref="view_note_note_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet/group//field[@name='tag_ids']" position="after">
+                <field name="template_id" options="{'no_create': True, 'no_open': True}"
+                       readonly="note_type == 'meeting' and not can_edit_meeting"/>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

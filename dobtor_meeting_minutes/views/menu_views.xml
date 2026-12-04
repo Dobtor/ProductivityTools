@@ -46,6 +46,13 @@
               action="action_meeting_minutes"
               sequence="5"/>
 
+    <!-- 筆記／會議記錄範本：所有人可建個人範本，共用範本由管理者維護 -->
+    <menuitem id="menu_note_template"
+              name="Templates"
+              parent="menu_notebook_root"
+              action="action_note_template"
+              sequence="80"/>
+
     <!-- Technical sub-menu for admins -->
     <menuitem id="menu_meeting_minutes_technical"
               name="Transcription Logs"

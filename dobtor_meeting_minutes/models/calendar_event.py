@@ -77,6 +77,7 @@ class CalendarEvent(models.Model):
             'context': {
                 'default_note_type': 'meeting',
                 'default_memo': memo_template,
+                'default_template_id': self.env['note.template']._get_default('meeting').id,
                 'default_calendar_event_ids': [(4, self.id)],
             },
         }
@@ -91,6 +92,11 @@ class CalendarEvent(models.Model):
             str: HTML 格式的會議記錄模板
         """
         from markupsafe import Markup, escape
+        template = self.env['note.template']._get_default('meeting')
+        if template:
+            note = self.env['note.note'].new({
+                'note_type': 'meeting', 'calendar_event_ids': [(6, 0, self.ids)]})
+            return template._render(note)
         title = escape(self.name or '')
         base_template = self.env['note.note']._default_meeting_memo_template()
         return Markup('<p>%s</p>') % title + Markup(base_template)

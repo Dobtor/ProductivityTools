@@ -4,7 +4,7 @@ import logging
 import re
 
 from odoo import api, fields, models, _, Command
-from odoo.tools import html2plaintext
+from odoo.tools import html2plaintext, is_html_empty
 
 _logger = logging.getLogger(__name__)
 
@@ -114,6 +114,15 @@ class NoteNote(models.Model):
         'tag_id',
         string='Tags',
     )
+    # ===== 範本 =====
+    template_id = fields.Many2one(
+        'note.template', string='Template', copy=False, index='btree_not_null',
+        ondelete='set null',
+        default=lambda self: self.env['note.template']._get_default(
+            self.env.context.get('default_note_type') or 'note'),
+        domain="[('note_type', 'in', [note_type, 'all'])]",
+        help='Choosing a template loads its content: into an empty note directly, '
+             'otherwise appended below what is already written.')
     main_tag_id = fields.Many2one(
         'note.tag',
         string='Main Tag',
@@ -181,7 +190,23 @@ class NoteNote(models.Model):
     def create(self, vals_list):
         for vals in vals_list:
             self._prepare_name_manual(vals, vals.get('memo'))
-        return super().create(vals_list)
+        notes = super().create(vals_list)
+        # 不經表單建立（API、程式）且沒給內容時，照範本帶入
+        for note, vals in zip(notes, vals_list):
+            if 'memo' not in vals and note.template_id and is_html_empty(note.memo):
+                note.template_id._apply_to(note)
+        return notes
+
+    @api.onchange('template_id')
+    def _onchange_template_id(self):
+        if not self.template_id:
+            return
+        if self.template_id._apply_to(self):
+            return {'warning': {
+                'type': 'notification',
+                'title': _('Template added'),
+                'message': _('The note already had content, so the template was added below it.'),
+            }}
 
     def write(self, vals):
         if 'name' in vals and 'name_manual' not in vals:

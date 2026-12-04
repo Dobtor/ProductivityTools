@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'Meeting Minutes',
-    'version': '18.0.4.2.2',
+    'version': '18.0.4.3.0',
     'category': 'Productivity',
     'summary': 'Notes and meeting minutes: personal notes, recording, transcription, AI summary and signatures',
     'description': """
@@ -62,6 +62,7 @@ to-do lists inside notes, weekly schedule notes.
         'data/mail_template_data.xml',
         'data/cron_data.xml',
         'data/summary_template_data.xml',
+        'data/note_template_data.xml',
         # Views — 筆記本體（自 dobtor_mail_activity 搬入）先於會議記錄擴充
         'views/note_base_views.xml',
         'views/note_stage_views.xml',
@@ -69,6 +70,7 @@ to-do lists inside notes, weekly schedule notes.
         'views/mail_activity_note_views.xml',
         'views/calendar_event_views.xml',
         'views/note_views.xml',
+        'views/note_template_views.xml',
         'views/note_recording_views.xml',
         'views/note_transcribe_log_views.xml',
         'views/note_transcribe_job_views.xml',

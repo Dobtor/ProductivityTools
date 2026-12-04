@@ -20,8 +20,14 @@ registry.category("web_tour.tours").add("dobtor_activity_chip_merge_tour", {
     steps: () => [
         ...stepUtils.goToAppSteps(
             "dobtor_meeting_minutes.menu_notebook_root",
-            "開啟個人筆記 App"
+            "開啟會議記錄 App"
         ),
+        {
+            // App 預設進會議記錄；筆記清單在「筆記本」子選單
+            content: "進入筆記本",
+            trigger: '.o_main_navbar [data-menu-xmlid="dobtor_meeting_minutes.menu_note_notes"]',
+            run: "click",
+        },
         {
             // 動作預設 search_default_group_stage：清單依階段分組且群組收合
             content: "展開階段群組",

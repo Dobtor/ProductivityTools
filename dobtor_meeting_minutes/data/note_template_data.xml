@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- 標準會議記錄範本：原本寫死在程式裡的章節，改成可由管理者修改的範本（共用、預設） -->
+    <data noupdate="1">
+        <record id="note_template_meeting_standard" model="note.template">
+            <field name="name">Standard Meeting Minutes</field>
+            <field name="note_type">meeting</field>
+            <field name="sequence">1</field>
+            <field name="is_default" eval="True"/>
+            <field name="user_id" eval="False"/>
+            <field name="company_id" eval="False"/>
+            <field name="body" type="html"><p>{會議名稱}</p><h3>議程</h3><ul><li><br/></li></ul><h3>討論事項</h3><p><br/></p><h3>決議事項</h3><ul><li><br/></li></ul><h3>待辦追蹤</h3><ul><li><br/></li></ul></field>
+        </record>
+    </data>
+</odoo>
