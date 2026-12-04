@@ -92,9 +92,22 @@ export class ActivityRelationDiagramField extends Component {
         const partner = (d.partner_id && d.partner_id[0]) || false;
         const key = [proj, partner];
         if (!proj && !partner) {
-            key.push((d.res_model_id && d.res_model_id[0]) || false, d.res_id || false);
+            key.push((d.res_model_id && d.res_model_id[0]) || false, this._resId());
         }
         return key.join("|");
+    }
+
+    /**
+     * res_id 是 Many2oneReference：在待辦表單（mail.activity）上前端值是 {resId, displayName}，
+     * 在建立精靈等 integer 欄位上是數字。傳給後端前一律取出數字，否則 get_relation_tree
+     * 收到物件 → SQL「invalid input syntax for type integer: "resId"」→ 關聯圖載入失敗。
+     */
+    _resId() {
+        const value = this.record.data.res_id;
+        if (value && typeof value === "object") {
+            return value.resId || false;
+        }
+        return value || false;
     }
 
     destroyMap() {
@@ -162,7 +175,7 @@ export class ActivityRelationDiagramField extends Component {
         const projectId = d.project_id ? d.project_id[0] : false;
         const partnerId = d.partner_id ? d.partner_id[0] : false;
         const resModel = d.res_model || false;
-        const resId = d.res_id || false;
+        const resId = this._resId();
 
         if (!projectId && !partnerId && !(resModel && resId)) {
             this.state.empty = true;
