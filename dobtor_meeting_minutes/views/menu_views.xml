@@ -6,9 +6,9 @@
     <!-- 筆記本（第一層選單）                                            -->
     <!-- ============================================================ -->
     <menuitem id="menu_notebook_root"
-              name="Personal Notes"
+              name="Meeting Minutes"
               web_icon="dobtor_meeting_minutes,static/description/notebook_icon.png"
-              action="action_note_only"
+              action="action_meeting_minutes"
               sequence="25"/>
 
     <menuitem id="menu_note_notes"
@@ -44,7 +44,7 @@
               name="Meeting Minutes"
               parent="menu_notebook_root"
               action="action_meeting_minutes"
-              sequence="20"/>
+              sequence="5"/>
 
     <!-- Technical sub-menu for admins -->
     <menuitem id="menu_meeting_minutes_technical"

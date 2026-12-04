@@ -1595,6 +1595,7 @@ msgstr "會議"
 #: model:ir.model.fields,field_description:dobtor_meeting_minutes.field_note_transcript_segment__note_id
 #: model:ir.model.fields.selection,name:dobtor_meeting_minutes.selection__note_note__note_type__meeting
 #: model:ir.ui.menu,name:dobtor_meeting_minutes.menu_meeting_minutes
+#: model:ir.ui.menu,name:dobtor_meeting_minutes.menu_notebook_root
 #: model_terms:ir.ui.view,arch_db:dobtor_meeting_minutes.portal_my_home_meeting
 #: model_terms:ir.ui.view,arch_db:dobtor_meeting_minutes.portal_my_home_menu_meeting
 #: model_terms:ir.ui.view,arch_db:dobtor_meeting_minutes.portal_my_meetings
@@ -2086,11 +2087,6 @@ msgstr "已暫停"
 #: model_terms:ir.ui.view,arch_db:dobtor_meeting_minutes.view_note_signature_search
 msgid "Pending"
 msgstr "待處理"
-
-#. module: dobtor_meeting_minutes
-#: model:ir.ui.menu,name:dobtor_meeting_minutes.menu_notebook_root
-msgid "Personal Notes"
-msgstr "個人筆記"
 
 #. module: dobtor_meeting_minutes
 #: model:ir.model.fields,field_description:dobtor_meeting_minutes.field_note_transcribe_job__picked_at
