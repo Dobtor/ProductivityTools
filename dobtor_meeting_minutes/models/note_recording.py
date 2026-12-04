@@ -363,6 +363,10 @@ class NoteRecording(models.Model):
         for rec in self:
             if rec.state != 'processing':
                 raise UserError(_('Only processing recordings can be cancelled.'))
+        # 一併取消佇列裡的工作，否則回收排程會把它放回佇列、又開始處理
+        self.env['note.transcribe.job'].sudo().search([
+            ('recording_id', 'in', self.ids), ('state', 'in', ('pending', 'running')),
+        ]).write({'state': 'cancelled', 'ended_at': fields.Datetime.now()})
         self.env['note.transcribe.log'].create([{
             'recording_id': rec.id,
             'provider': rec._effective_transcription_provider(),
@@ -406,14 +410,21 @@ class NoteRecording(models.Model):
                     #   postcommit 後即關閉，且本就不能跨 thread 共用。
                     cr.execute("""
                         UPDATE note_transcribe_job
-                        SET state='running', picked_at=NOW(), worker_pid=%s
+                        SET state='running', picked_at=(NOW() AT TIME ZONE 'UTC'), worker_pid=%s
                         WHERE id=%s AND state='pending'
                     """, (os.getpid(), job.id))
                     if cr.rowcount == 0:
                         job = Job.browse()  # someone else claimed; just process rec
+                    else:
+                        Job._beat(cr, job.ids)
                     cr.commit()
 
-                rec._run_single_transcription(cr, env, idx, total)
+                # 心跳：行程被重啟時心跳停止，reclaim cron 幾分鐘內接手
+                stop_heartbeat = Job._start_heartbeat(db_name, job.ids) if job else (lambda: None)
+                try:
+                    rec._run_single_transcription(cr, env, idx, total)
+                finally:
+                    stop_heartbeat()
 
                 # 更新 job 狀態
                 if job and job.exists():
@@ -984,6 +995,13 @@ class NoteRecording(models.Model):
         ])
         pid_dead = candidates.filtered(lambda r: not self._is_pid_alive(r.worker_pid))
         stale_recordings = time_stale | pid_dead
+        # 有進行中工作（pending／running）的錄音交給工作佇列的心跳回收處理，
+        # 這裡只清「沒有工作、卻停在 processing」的錄音
+        active = self.env['note.transcribe.job'].search([
+            ('recording_id', 'in', stale_recordings.ids),
+            ('state', 'in', ('pending', 'running')),
+        ]).recording_id
+        stale_recordings -= active
         if stale_recordings:
             _logger.info('Cleaning up %d stale processing recordings', len(stale_recordings))
             Log = self.env['note.transcribe.log']

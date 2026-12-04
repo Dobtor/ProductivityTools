@@ -3861,3 +3861,47 @@ msgstr "段無法上傳。\n                            請重試，或先下載
 #: code:addons/dobtor_meeting_minutes/static/src/components/meeting_recorder/meeting_recorder.xml:0
 msgid "part(s) left. Please keep this page open."
 msgstr "段待上傳，請勿關閉此頁面。"
+
+#. module: dobtor_meeting_minutes
+#: model:ir.model.fields,field_description:dobtor_meeting_minutes.field_note_transcribe_job__heartbeat_at
+msgid "Heartbeat At"
+msgstr "最後心跳時間"
+
+#. module: dobtor_meeting_minutes
+#: model:ir.model.fields,help:dobtor_meeting_minutes.field_note_transcribe_job__reclaim_count
+msgid "How many times the job was interrupted and put back in the queue."
+msgstr "這個工作被中斷、重新排入佇列的次數。"
+
+#. module: dobtor_meeting_minutes
+#: model:ir.model.fields,help:dobtor_meeting_minutes.field_note_transcribe_job__heartbeat_at
+msgid ""
+"Last sign of life from the worker processing this job. A job whose heartbeat"
+" stops (worker restarted by a deployment, crashed…) is put back in the "
+"queue."
+msgstr "處理此工作的程序最後一次回報的時間。心跳停止（例如部署重啟、程序當掉）的工作會自動重新排入佇列。"
+
+#. module: dobtor_meeting_minutes
+#. odoo-python
+#: code:addons/dobtor_meeting_minutes/models/note_transcribe_job.py:0
+msgid ""
+"Processing was interrupted %s times (the server restarted). Please start "
+"transcription again."
+msgstr "處理已被中斷 %s 次（伺服器重啟）。請重新開始辨識。"
+
+#. module: dobtor_meeting_minutes
+#: model:ir.model.fields,field_description:dobtor_meeting_minutes.field_note_transcribe_job__reclaim_count
+msgid "Reclaim Count"
+msgstr "中斷重排次數"
+
+#. module: dobtor_meeting_minutes
+#: model_terms:ir.ui.view,arch_db:dobtor_meeting_minutes.view_note_note_form_meeting
+msgid ""
+"Stop processing this recording? You can start transcription again "
+"afterwards."
+msgstr "要停止處理這段錄音嗎？之後可以再重新辨識。"
+
+#. module: dobtor_meeting_minutes
+#. odoo-python
+#: code:addons/dobtor_meeting_minutes/models/note_transcribe_job.py:0
+msgid "Worker stopped (server restarted or crashed) — requeued."
+msgstr "處理程序已停止（伺服器重啟或當掉），已重新排入佇列。"

@@ -194,6 +194,10 @@
                             <button name="action_view_logs" type="object"
                                     string="History" icon="fa-history"
                                     invisible="state not in ('done', 'error')"/>
+                            <button name="action_cancel_processing" type="object"
+                                    string="Stop" icon="fa-stop-circle-o"
+                                    invisible="state != 'processing'"
+                                    confirm="Stop processing this recording? You can start transcription again afterwards."/>
                         </list>
                     </field>
                 </page>

@@ -19,3 +19,4 @@ from . import test_provider_switching
 from . import test_portal_share_link
 from . import test_note_template
 from . import test_recording_upload
+from . import test_transcribe_queue
