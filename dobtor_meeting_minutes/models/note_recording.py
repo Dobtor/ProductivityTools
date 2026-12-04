@@ -214,25 +214,31 @@ class NoteRecording(models.Model):
     # ===== 業務方法 =====
     @api.model
     def create_from_browser(self, vals):
-        note = self.env['note.note'].browse(vals['note_id'])
+        """舊介面：音檔以 base64 放在 JSON-RPC 裡（保留相容；前端已改走
+        /meeting_minutes/recording/upload 直接上傳原始檔）"""
+        audio_b64 = vals.get('audio_base64') or ''
+        data = base64.b64decode(audio_b64) if audio_b64 else b''
+        return self._create_from_upload(vals, data)
+
+    @api.model
+    def _create_from_upload(self, vals, data):
+        """建立錄音：vals 含 note_id、duration、file_format、record_start、record_end；
+        data 是音檔位元組。"""
+        note = self.env['note.note'].browse(int(vals['note_id']))
         if not note.exists():
             raise UserError(_('Meeting minutes not found.'))
         note.check_access_rights('write')
         note.check_access_rule('write')
 
-        audio_b64 = vals.get('audio_base64', '')
-        if audio_b64:
-            file_size = len(base64.b64decode(audio_b64))
-            if file_size > MAX_FILE_SIZE:
-                raise UserError(_(
-                    'Recording file is too large (%(size).1f MB). Maximum allowed is %(max).0f MB.',
-                    size=file_size / (1024 * 1024),
-                    max=MAX_FILE_SIZE / (1024 * 1024),
-                ))
-        else:
-            file_size = 0
+        file_size = len(data or b'')
+        if file_size > MAX_FILE_SIZE:
+            raise UserError(_(
+                'Recording file is too large (%(size).1f MB). Maximum allowed is %(max).0f MB.',
+                size=file_size / (1024 * 1024),
+                max=MAX_FILE_SIZE / (1024 * 1024),
+            ))
 
-        duration = vals.get('duration', 0)
+        duration = float(vals.get('duration') or 0)
         if duration > MAX_RECORDING_DURATION:
             raise UserError(_(
                 'Recording is too long (%(dur).0f minutes). Maximum allowed is %(max).0f minutes.',
@@ -242,7 +248,9 @@ class NoteRecording(models.Model):
 
         record_start = self._parse_iso_datetime(vals.get('record_start'))
         record_end = self._parse_iso_datetime(vals.get('record_end'))
-        file_format = vals.get('file_format', 'webm')
+        file_format = (vals.get('file_format') or 'webm').lower()
+        if not file_format.isalnum() or len(file_format) > 8:
+            file_format = 'webm'
 
         attachment = self.env['ir.attachment'].create({
             'name': "recording_%s.%s" % (
@@ -251,7 +259,7 @@ class NoteRecording(models.Model):
                 ).strftime('%Y-%m-%d_%H%M%S'),
                 file_format),
             'type': 'binary',
-            'datas': audio_b64,
+            'raw': data or b'',
             'res_model': 'note.note',
             'res_id': note.id,
             'mimetype': f"audio/{file_format}",

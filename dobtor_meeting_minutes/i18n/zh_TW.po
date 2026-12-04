@@ -3728,3 +3728,136 @@ msgstr "適用於"
 #: model_terms:ir.ui.view,arch_db:dobtor_meeting_minutes.view_note_template_form
 msgid "e.g. Weekly Meeting"
 msgstr "例如：週會"
+
+#. module: dobtor_meeting_minutes
+#. odoo-javascript
+#: code:addons/dobtor_meeting_minutes/static/src/components/meeting_recorder/meeting_recorder.js:0
+msgid "%(count)s recording part(s) uploaded."
+msgstr "已上傳 %(count)s 段錄音。"
+
+#. module: dobtor_meeting_minutes
+#. odoo-javascript
+#: code:addons/dobtor_meeting_minutes/static/src/components/meeting_recorder/meeting_recorder.js:0
+#: code:addons/dobtor_meeting_minutes/static/src/components/meeting_recorder/meeting_recorder.xml:0
+msgid "Discard"
+msgstr "捨棄"
+
+#. module: dobtor_meeting_minutes
+#. odoo-javascript
+#: code:addons/dobtor_meeting_minutes/static/src/components/meeting_recorder/meeting_recorder.js:0
+msgid ""
+"Discard this part of the recording? It has not been uploaded and cannot be "
+"recovered unless you downloaded it."
+msgstr "要捨棄這段錄音嗎？它還沒上傳，若沒有先下載就無法復原。"
+
+#. module: dobtor_meeting_minutes
+#. odoo-javascript
+#: code:addons/dobtor_meeting_minutes/static/src/components/meeting_recorder/meeting_recorder.xml:0
+msgid "Download recording file"
+msgstr "下載錄音檔"
+
+#. module: dobtor_meeting_minutes
+#. odoo-javascript
+#: code:addons/dobtor_meeting_minutes/static/src/components/meeting_recorder/meeting_recorder.js:0
+msgid ""
+"File too large (%(size)s MB). Files up to 95 MB can be uploaded; please "
+"split longer recordings into parts and upload each part."
+msgstr "檔案太大（%(size)s MB）。單檔上限 95 MB，較長的錄音請先切成幾段再分別上傳。"
+
+#. module: dobtor_meeting_minutes
+#. odoo-javascript
+#: code:addons/dobtor_meeting_minutes/static/src/components/meeting_recorder/meeting_recorder.xml:0
+msgid "Max 95 MB. Supported: mp3, wav, webm, m4a, ogg."
+msgstr "單檔上限 95 MB，支援 mp3、wav、webm、m4a、ogg。"
+
+#. module: dobtor_meeting_minutes
+#. odoo-javascript
+#: code:addons/dobtor_meeting_minutes/static/src/views/fields/meeting_recorder_widget/meeting_recorder_widget.js:0
+msgid "Meeting summary generated successfully."
+msgstr "會議摘要已產生。"
+
+#. module: dobtor_meeting_minutes
+#. odoo-javascript
+#: code:addons/dobtor_meeting_minutes/static/src/components/meeting_recorder/meeting_recorder.js:0
+msgid "Network connection was interrupted."
+msgstr "網路連線中斷。"
+
+#. module: dobtor_meeting_minutes
+#. odoo-javascript
+#: code:addons/dobtor_meeting_minutes/static/src/components/meeting_recorder/meeting_recorder.js:0
+msgid "Part %(index)s"
+msgstr "第 %(index)s 段"
+
+#. module: dobtor_meeting_minutes
+#. odoo-javascript
+#: code:addons/dobtor_meeting_minutes/static/src/components/meeting_recorder/meeting_recorder.xml:0
+msgid "Retry all"
+msgstr "全部重試"
+
+#. module: dobtor_meeting_minutes
+#. odoo-javascript
+#: code:addons/dobtor_meeting_minutes/static/src/components/meeting_recorder/meeting_recorder.xml:0
+msgid "Retry upload"
+msgstr "重新上傳"
+
+#. module: dobtor_meeting_minutes
+#. odoo-javascript
+#: code:addons/dobtor_meeting_minutes/static/src/components/meeting_recorder/meeting_recorder.xml:0
+msgid "Saved automatically every 10 minutes"
+msgstr "每 10 分鐘自動上傳一段"
+
+#. module: dobtor_meeting_minutes
+#. odoo-javascript
+#: code:addons/dobtor_meeting_minutes/static/src/views/fields/meeting_recorder_widget/meeting_recorder_widget.js:0
+msgid "Summary generation failed."
+msgstr "會議摘要產生失敗。"
+
+#. module: dobtor_meeting_minutes
+#. odoo-javascript
+#: code:addons/dobtor_meeting_minutes/static/src/components/meeting_recorder/meeting_recorder.js:0
+msgid "The file is too large for the server to accept."
+msgstr "檔案太大，伺服器無法接收。"
+
+#. module: dobtor_meeting_minutes
+#. odoo-javascript
+#: code:addons/dobtor_meeting_minutes/static/src/components/meeting_recorder/meeting_recorder.js:0
+msgid "Upload failed (HTTP %(status)s)."
+msgstr "上傳失敗（HTTP %(status)s）。"
+
+#. module: dobtor_meeting_minutes
+#. odoo-python
+#: code:addons/dobtor_meeting_minutes/controllers/recording.py:0
+msgid "Upload failed on the server."
+msgstr "伺服器處理上傳時發生錯誤。"
+
+#. module: dobtor_meeting_minutes
+#. odoo-javascript
+#: code:addons/dobtor_meeting_minutes/static/src/components/meeting_recorder/meeting_recorder.js:0
+msgid "Upload timed out."
+msgstr "上傳逾時。"
+
+#. module: dobtor_meeting_minutes
+#. odoo-javascript
+#: code:addons/dobtor_meeting_minutes/static/src/components/meeting_recorder/meeting_recorder.xml:0
+msgid "Uploading recording —"
+msgstr "錄音上傳中 —"
+
+#. module: dobtor_meeting_minutes
+#. odoo-javascript
+#: code:addons/dobtor_meeting_minutes/static/src/components/meeting_recorder/meeting_recorder.xml:0
+msgid "Waiting…"
+msgstr "等待中…"
+
+#. module: dobtor_meeting_minutes
+#. odoo-javascript
+#: code:addons/dobtor_meeting_minutes/static/src/components/meeting_recorder/meeting_recorder.xml:0
+msgid ""
+"part(s) could not be uploaded.\n"
+"                            Retry, or download the file so the recording is not lost."
+msgstr "段無法上傳。\n                            請重試，或先下載錄音檔以免遺失。"
+
+#. module: dobtor_meeting_minutes
+#. odoo-javascript
+#: code:addons/dobtor_meeting_minutes/static/src/components/meeting_recorder/meeting_recorder.xml:0
+msgid "part(s) left. Please keep this page open."
+msgstr "段待上傳，請勿關閉此頁面。"

@@ -20,7 +20,7 @@
                         <input type="file" accept="audio/*,video/webm" class="d-none"
                                t-on-change="onFileSelected"/>
                     </label>
-                    <span class="text-muted small">Max 200 MB. Supported: mp3, wav, webm, m4a, ogg.</span>
+                    <span class="text-muted small">Max 95 MB. Supported: mp3, wav, webm, m4a, ogg.</span>
                 </div>
             </div>
 
@@ -89,13 +89,59 @@
                     </span>
                 </t>
 
-                <!-- 上傳中 -->
-                <t t-if="state.status === 'uploading'">
-                    <div class="d-flex align-items-center gap-2">
-                        <i class="fa fa-spinner fa-spin fa-lg text-primary"/>
-                        <span class="text-primary">Uploading recording...</span>
-                    </div>
-                </t>
+                <span t-if="state.status !== 'idle'" class="text-muted small ms-auto">
+                    Saved automatically every 10 minutes
+                </span>
+            </div>
+
+            <!-- 上傳佇列：每段的進度、失敗可重試或下載，錄音不會遺失 -->
+            <div t-if="pendingSegments.length" class="o_recorder_uploads border rounded mt-2 p-2 small">
+                <div class="d-flex align-items-center gap-2 mb-1">
+                    <t t-if="queuedCount">
+                        <i class="fa fa-spinner fa-spin text-primary"/>
+                        <span class="text-primary">
+                            Uploading recording — <t t-esc="queuedCount"/> part(s) left. Please keep this page open.
+                        </span>
+                    </t>
+                    <t t-elif="failedSegments.length">
+                        <i class="fa fa-exclamation-triangle text-danger"/>
+                        <span class="text-danger">
+                            <t t-esc="failedSegments.length"/> part(s) could not be uploaded.
+                            Retry, or download the file so the recording is not lost.
+                        </span>
+                        <button class="btn btn-sm btn-primary ms-auto" t-on-click="retryAllFailed">
+                            <i class="fa fa-refresh me-1"/>Retry all
+                        </button>
+                    </t>
+                </div>
+                <div t-foreach="pendingSegments" t-as="segment" t-key="segment.key"
+                     class="d-flex align-items-center gap-2 py-1 border-top">
+                    <span class="text-nowrap" t-esc="segment.label"/>
+                    <span class="text-muted text-nowrap" t-if="segment.blob" t-esc="formatSize(segment.blob.size)"/>
+                    <t t-if="segment.status === 'uploading'">
+                        <div class="progress flex-grow-1" style="height: 6px;">
+                            <div class="progress-bar" role="progressbar"
+                                 t-att-style="'width: ' + segment.progress + '%'"/>
+                        </div>
+                        <span class="text-nowrap"><t t-esc="segment.progress"/>%</span>
+                    </t>
+                    <span t-elif="segment.status === 'queued'" class="text-muted flex-grow-1">Waiting…</span>
+                    <t t-elif="segment.status === 'failed'">
+                        <span class="text-danger flex-grow-1 text-truncate" t-att-title="segment.error" t-esc="segment.error"/>
+                        <button class="btn btn-sm btn-outline-primary" t-on-click="() => this.retrySegment(segment)"
+                                title="Retry upload">
+                            <i class="fa fa-refresh"/>
+                        </button>
+                        <button class="btn btn-sm btn-outline-secondary" t-on-click="() => this.downloadSegment(segment)"
+                                title="Download recording file">
+                            <i class="fa fa-download"/>
+                        </button>
+                        <button class="btn btn-sm btn-outline-danger" t-on-click="() => this.discardSegment(segment)"
+                                title="Discard">
+                            <i class="fa fa-trash"/>
+                        </button>
+                    </t>
+                </div>
             </div>
 
             <!-- 錯誤訊息（含 dismiss 按鈕）-->

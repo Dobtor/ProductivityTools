@@ -46,7 +46,9 @@ export class MeetingRecorderWidget extends Component {
         return this.props.record.data.note_type === "meeting";
     }
 
-    async onRecordingCreated(result) {
+    async onRecordingCreated() {
+        // 先存下使用者正在編輯的內容，避免重新載入時被丟掉
+        await this.props.record.save();
         await this.props.record.model.root.load();
     }
 
