@@ -69,6 +69,9 @@ class MailActivityCreateWizard(models.TransientModel):
 
     # 關聯筆記 note_id 由 dobtor_meeting_minutes 擴充
 
+    # 擴充模組可隱藏「專案」欄位（例如議題的歸屬心智圖：專案由選到的任務、商機、服務項目推算）
+    hide_project_field = fields.Boolean()
+
     # ===== 來源訊息（由訊息建立時保留追蹤）=====
     source_message_id = fields.Many2one('mail.message', string='Source Message')
 
@@ -122,9 +125,15 @@ class MailActivityCreateWizard(models.TransientModel):
             if wiz.res_model != model_name:
                 wiz.res_model = model_name
             if model_name and wiz.res_id:
-                ref = '%s,%s' % (model_name, wiz.res_id)
-                if wiz.target_ref != ref:
-                    wiz.target_ref = ref
+                # 關聯圖（例如議題的歸屬心智圖）可能選到轉移設定沒啟用的模型（專案、合約…）；
+                # target_ref 是 Reference，值不在選項內會 ValueError → 只同步允許的模型，
+                # 其他模型以 res_model_id／res_id 為準。
+                if wiz._wizard_target_allowed(model_name):
+                    ref = '%s,%s' % (model_name, wiz.res_id)
+                    if wiz.target_ref != ref:
+                        wiz.target_ref = ref
+                elif wiz.target_ref:
+                    wiz.target_ref = False
                 wiz._wizard_fill_project_partner()
 
     @api.onchange('target_ref')
@@ -140,10 +149,15 @@ class MailActivityCreateWizard(models.TransientModel):
                     wiz.res_id = wiz.target_ref.id
                 wiz.res_model = wiz.target_ref._name
                 wiz._wizard_fill_project_partner()
-            elif wiz.res_id or wiz.res_model_id:
+            elif (wiz.res_id or wiz.res_model_id) and wiz._wizard_target_allowed(wiz.res_model_id.model):
+                # 選到不允許的模型時 target_ref 本來就是空的，不能因此清掉關聯圖選的文件
                 wiz.res_model_id = False
                 wiz.res_id = False
                 wiz.res_model = False
+
+    def _wizard_target_allowed(self, model_name):
+        """model_name 是否在 target_ref 的選項內（轉移設定啟用、且使用者可讀）。"""
+        return bool(model_name) and model_name in dict(self._selection_target_model())
 
     def _wizard_fill_project_partner(self):
         """選定 res 後：客戶「空時」由文件反推帶入（不覆蓋使用者已選）。

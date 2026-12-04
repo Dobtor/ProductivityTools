@@ -68,7 +68,7 @@
         <field name="inherit_id" ref="dobtor_mail_activity.mail_activity_create_wizard_view_form"/>
         <field name="arch" type="xml">
             <xpath expr="//group[@name='activity_project_relation']/group[field[@name='partner_id']]" position="after">
-                <group>
+                <group invisible="hide_project_field">
                     <field name="project_id" options="{'no_create': True}"/>
                 </group>
             </xpath>
