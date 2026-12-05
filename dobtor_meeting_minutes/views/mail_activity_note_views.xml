@@ -15,9 +15,33 @@
                 <!-- 會議記錄（可多份）：來源參考 note_id 必定是其中一份，由模型維護（拿掉時自動改成剩下的第一份） -->
                 <field name="note_id" invisible="1"/>
                 <field name="note_count" invisible="1"/>
-                <field name="note_ids" widget="many2many_tags"
-                       readonly="not (can_edit_as_creator or can_edit_as_assignee)"
-                       options="{'no_create': True}"/>
+            </xpath>
+            <!-- 會議記錄改成分頁清單：看得到日期、客戶、摘要，可整頁開啟（取代點不開的標籤） -->
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_view_notes" type="object" class="oe_stat_button"
+                        icon="fa-sticky-note-o" invisible="not note_count">
+                    <field name="note_count" widget="statinfo" string="Meeting Minutes"/>
+                </button>
+            </xpath>
+            <xpath expr="//notebook/page[@name='note']" position="after">
+                <page string="Meeting Minutes" name="meeting_notes">
+                    <field name="note_hidden_count" invisible="1"/>
+                    <div class="alert alert-warning" role="status" invisible="not note_hidden_count">
+                        <field name="note_hidden_count" readonly="1" class="d-inline"/>
+                        <span class="ms-1">more meeting minutes are linked that you are not allowed to see.</span>
+                    </div>
+                    <field name="note_ids" readonly="not (can_edit_as_creator or can_edit_as_assignee)"
+                           options="{'no_create': True}">
+                        <list editable="bottom" create="0" decoration-bf="id == parent.note_id">
+                            <field name="create_date" string="Date" options="{'show_time': False}" readonly="1"/>
+                            <field name="name" string="Title" readonly="1"/>
+                            <field name="customer_partner_ids" widget="many2many_tags" readonly="1" optional="show"/>
+                            <field name="activity_preview" readonly="1"/>
+                            <button name="action_open_note_page" type="object" icon="fa-external-link"
+                                    title="Open" string="Open"/>
+                        </list>
+                    </field>
+                </page>
             </xpath>
         </field>
     </record>
@@ -29,12 +53,15 @@
         <field name="arch" type="xml">
             <xpath expr="//kanban/field[@name='partner_id']" position="after">
                 <field name="note_id"/>
+                <field name="note_count"/>
             </xpath>
             <!-- 有筆記顯示筆記，否則顯示來源文件連結 -->
             <xpath expr="//span[@name='activity_document_link']" position="before">
-                <span t-if="record.note_id.raw_value" class="me-2" title="Note">
+                <a t-if="record.note_id.raw_value" class="me-2" title="Open the meeting minutes"
+                   name="action_open_source_note" type="object">
                     <i class="fa fa-sticky-note-o text-warning"/> <field name="note_id"/>
-                </span>
+                    <span t-if="record.note_count.raw_value &gt; 1" class="text-muted ms-1">+<t t-out="record.note_count.raw_value - 1"/></span>
+                </a>
             </xpath>
             <xpath expr="//span[@name='activity_document_link']" position="attributes">
                 <attribute name="t-if">!record.note_id.raw_value and record.res_document_display.raw_value</attribute>

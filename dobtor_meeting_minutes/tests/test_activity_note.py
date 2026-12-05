@@ -38,6 +38,29 @@ class TestActivityNoteLink(TransactionCase):
         # 檢查筆記的待辦計數（透過 note_id 關聯）
         self.assertGreaterEqual(self.note.note_activity_count, 1)
 
+    def test_11_meeting_minutes_tab_and_open(self):
+        """會議記錄分頁：摘要、整頁開啟、看板點來源、統計按鈕。"""
+        other = self.env['note.note'].create({'memo': '<p>' + '第二份會議記錄內容' * 10 + '</p>',
+                                              'user_id': self.user.id})
+        activity = self.env['mail.activity'].create({
+            'summary': '多份會議記錄',
+            'activity_type_id': self.activity_type.id,
+            'res_model_id': self.env['ir.model']._get('note.note').id,
+            'res_id': self.note.id,
+            'date_deadline': date.today(),
+            'note_id': self.note.id,
+        })
+        activity.write({'note_ids': [(4, other.id)]})
+        self.assertEqual(activity.note_count, 2)
+        self.assertEqual(activity.note_hidden_count, 0)
+        self.assertEqual(self.note.activity_preview, '測試筆記內容')
+        self.assertTrue(other.activity_preview.endswith('…'))
+        action = other.action_open_note_page()
+        self.assertEqual((action['res_model'], action['res_id'], action['target']), ('note.note', other.id, 'current'))
+        self.assertEqual(activity.action_open_source_note()['res_id'], self.note.id)
+        self.assertEqual(set(self.env['note.note'].search(activity.action_view_notes()['domain']).ids),
+                         {self.note.id, other.id})
+
     def test_13_transfer_activity(self):
         """測試轉移待辦功能"""
         # 建立另一個目標文件 (res.partner)

@@ -34,21 +34,9 @@
                     </h1>
                 </div>
 
-                <!-- 待辦資訊（統一區塊）-->
-                <group>
-                    <group string="Activity Information">
-                        <field name="activity_type_name"/>
-                        <field name="date_deadline"/>
-                        <field name="planned_date"/>
-                        <field name="estimated_hours" widget="float_time"/>
-                    </group>
-                    <group string="Priority &amp; Assignment">
-                        <field name="urgency"/>
-                        <field name="importance"/>
-                        <field name="assignee_id" widget="many2one_avatar_user"/>
-                    </group>
-                </group>
-                <group string="Related Information">
+                <!-- 完成時只需要回饋、附件、工時：待辦資訊、優先級與指派、相關資訊不再顯示。
+                     保留隱藏的 res_display 群組當錨點（工時群組、會議記錄模組的欄位以它定位）。 -->
+                <group name="activity_info" invisible="1">
                     <field name="res_display"/>
                 </group>
 
@@ -415,6 +403,33 @@
         <field name="res_model">mail.activity.merge.wizard</field>
         <field name="view_mode">form</field>
         <field name="target">new</field>
+    </record>
+
+    <!-- 併入（單筆，表單上的按鈕） -->
+    <record id="mail_activity_merge_into_wizard_view_form" model="ir.ui.view">
+        <field name="name">mail.activity.merge.into.wizard.form</field>
+        <field name="model">mail.activity.merge.into.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Merge Into">
+                <field name="activity_id" invisible="1"/>
+                <field name="source_res_model" invisible="1"/>
+                <field name="source_res_id" invisible="1"/>
+                <div class="alert alert-info" role="alert">This activity is archived and points at the one you choose; its notes, feedback and time are added there. It can be undone with "Unmerge".</div>
+                <group>
+                    <field name="same_document" invisible="not source_res_model"/>
+                    <field name="target_id" options="{'no_create': True}"/>
+                </group>
+                <div class="alert alert-warning" role="alert" invisible="not other_assignee_warning">
+                    <span>This activity is assigned to</span>
+                    <field name="other_assignee_warning" nolabel="1" readonly="1" class="ms-1 d-inline"/>
+                    <span class="ms-1">and will be archived.</span>
+                </div>
+                <footer>
+                    <button name="action_merge" string="Merge Into" type="object" class="btn-primary"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
     </record>
 
 </odoo>

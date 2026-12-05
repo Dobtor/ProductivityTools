@@ -154,6 +154,9 @@
                     <button name="action_cancel" type="object"
                             string="Cancel Activity"
                             invisible="not active or not (can_edit_as_creator or can_edit_as_assignee)"/>
+                    <button name="action_merge_into" type="object"
+                            string="Merge Into"
+                            invisible="not active or merged_into_id"/>
                     <button name="action_open_document" type="object"
                             string="Document"/>
                     <!-- 我的待辦已合併歷史，會直接開到已封存記錄：需要還原入口
@@ -169,6 +172,8 @@
                            options="{'clickable': '1'}"/>
                 </header>
                 <sheet>
+                    <!-- 統計按鈕區：由延伸模組（會議記錄、服務支援…）放按鈕 -->
+                    <div class="oe_button_box" name="button_box"/>
                     <!-- 隱藏欄位供條件使用 -->
                     <field name="active" invisible="1"/>
                     <field name="merged_into_id" invisible="1"/>

@@ -183,6 +183,27 @@ class TestActivityMerge(TransactionCase):
         with self.assertRaises(UserError):
             (master | source).action_merge(master)
 
+    def test_40_merge_into_from_form(self):
+        """表單上的「併入」：選一筆進行中的待辦，本筆併進去；預設只列同一張單據。"""
+        master = self._make('master')
+        source = self._make('source')
+        other_partner = self.env['res.partner'].create({'name': 'Elsewhere'})
+        elsewhere = self._make('elsewhere', res_id=other_partner.id)
+        action = source.action_merge_into()
+        Wizard = self.env['mail.activity.merge.into.wizard'].with_context(**action['context'])
+        wiz = Wizard.create({'activity_id': source.id, 'target_id': master.id})
+        domain_ids = self.Activity.search(
+            [('active', '=', True), ('merged_into_id', '=', False), ('id', '!=', source.id),
+             ('res_model', '=', wiz.source_res_model), ('res_id', '=', wiz.source_res_id)]).ids
+        self.assertIn(master.id, domain_ids)
+        self.assertNotIn(elsewhere.id, domain_ids)
+        res = wiz.action_merge()
+        self.assertEqual(res['res_id'], master.id)
+        self.assertFalse(source.active)
+        self.assertEqual(source.merged_into_id, master)
+        with self.assertRaises(UserError):
+            source.action_merge_into()
+
 
 @tagged('post_install', '-at_install')
 class TestActivityMergeAccess(TransactionCase):

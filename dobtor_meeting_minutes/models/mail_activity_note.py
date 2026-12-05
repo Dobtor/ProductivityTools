@@ -16,7 +16,8 @@ from lxml import etree
 from lxml import html as lxml_html
 
 from odoo import api, fields, models, Command, _
-from odoo.exceptions import ValidationError
+from odoo.exceptions import AccessError, ValidationError
+from odoo.tools import html2plaintext
 
 _logger = logging.getLogger(__name__)
 
@@ -51,10 +52,33 @@ class MailActivity(models.Model):
         compute='_compute_note_count',
     )
 
+    # 掛著但目前使用者沒有讀取權限的會議記錄份數（會議記錄有可見範圍，清單只列看得到的）
+    note_hidden_count = fields.Integer(string='Hidden Meeting Minutes', compute='_compute_note_count')
+
     @api.depends('note_ids')
     def _compute_note_count(self):
         for activity in self:
             activity.note_count = len(activity.note_ids)
+            total = len(activity.sudo().with_context(active_test=False).note_ids) if activity.id else 0
+            activity.note_hidden_count = max(total - activity.note_count, 0)
+
+    def action_view_notes(self):
+        """統計按鈕「會議記錄 N」：列出這筆待辦掛的會議記錄。"""
+        self.ensure_one()
+        return {
+            'type': 'ir.actions.act_window',
+            'name': _('Meeting Minutes'),
+            'res_model': 'note.note',
+            'view_mode': 'list,kanban,form',
+            'views': [(False, 'list'), (False, 'kanban'), (False, 'form')],
+            'domain': [('id', 'in', self.note_ids.ids)],
+            'context': {'create': False},
+        }
+
+    def action_open_source_note(self):
+        """看板卡片：點來源會議記錄直接整頁打開。"""
+        self.ensure_one()
+        return self.note_id.action_open_note_page()
 
     @api.constrains('note_id', 'note_ids')
     def _check_note_id_in_note_ids(self):
@@ -263,3 +287,33 @@ class MailActivity(models.Model):
             })
 
         return notes_data
+
+
+class NoteNote(models.Model):
+    _inherit = 'note.note'
+
+    # 待辦「會議記錄」分頁的摘要欄：AI 摘要優先，否則取內容開頭
+    activity_preview = fields.Char(string='Preview', compute='_compute_activity_preview')
+
+    def _compute_activity_preview(self):
+        for note in self:
+            html = (note.meeting_summary if 'meeting_summary' in note._fields else False) or note.memo or ''
+            text = ' '.join(html2plaintext(html).split()) if html else ''
+            note.activity_preview = (text[:60] + '…') if len(text) > 60 else text
+
+    def action_open_note_page(self):
+        """整頁打開會議記錄（麵包屑可回到原畫面）；沒有權限時給清楚的提示。"""
+        self.ensure_one()
+        try:
+            self.check_access('read')
+        except AccessError:
+            raise AccessError(_('You do not have access to this meeting minutes.'))
+        return {
+            'type': 'ir.actions.act_window',
+            'name': self.display_name,
+            'res_model': 'note.note',
+            'res_id': self.id,
+            'view_mode': 'form',
+            'views': [(False, 'form')],
+            'target': 'current',
+        }

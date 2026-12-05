@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-05 05:54+0000\n"
+"POT-Creation-Date: 2026-12-05 21:36+0000\n"
 "PO-Revision-Date: 2026-09-29 16:06+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -370,6 +370,11 @@ msgid "<span class=\"ms-1 text-muted\">/ 5.0</span>"
 msgstr "<span class=\"ms-1 text-muted\">/ 5.0</span>"
 
 #. module: dobtor_mail_activity
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity.mail_activity_merge_into_wizard_view_form
+msgid "<span class=\"ms-1\">and will be archived.</span>"
+msgstr "<span class=\"ms-1\">，這筆待辦會被封存。</span>"
+
+#. module: dobtor_mail_activity
 #: model_terms:ir.ui.view,arch_db:dobtor_mail_activity.message_context_preview
 msgid "<span class=\"text-muted fst-italic\">(No content)</span>"
 msgstr "<span class=\"text-muted fst-italic\">(無內容)</span>"
@@ -406,6 +411,11 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:dobtor_mail_activity.mail_activity_view_kanban_created
 msgid "<span class=\"text-muted\">Schedule:</span>"
 msgstr "<span class=\"text-muted\">排程：</span>"
+
+#. module: dobtor_mail_activity
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity.mail_activity_merge_into_wizard_view_form
+msgid "<span>This activity is assigned to</span>"
+msgstr "<span>這筆待辦的負責人是</span>"
 
 #. module: dobtor_mail_activity
 #: model_terms:ir.ui.view,arch_db:dobtor_mail_activity.mail_activity_view_form_created
@@ -448,9 +458,7 @@ msgstr "安排動作"
 
 #. module: dobtor_mail_activity
 #: model:ir.model.fields,help:dobtor_mail_activity.field_mail_activity_create_wizard__activity_category
-msgid ""
-"Actions may trigger specific behavior like opening calendar view or "
-"automatically mark as done when a document is uploaded"
+msgid "Actions may trigger specific behavior like opening calendar view or automatically mark as done when a document is uploaded"
 msgstr "動作可能觸發特定行為，例如開啟行事曆檢視，或於文件上傳時自動標記完成"
 
 #. module: dobtor_mail_activity
@@ -486,6 +494,7 @@ msgstr "要合併的待辦"
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_assignment_history__activity_id
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_cancel_wizard__activity_id
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_done_wizard__activity_id
+#: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_merge_into_wizard__activity_id
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_postpone_history__activity_id
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_postpone_wizard__activity_id
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_reassign_wizard__activity_id
@@ -697,10 +706,7 @@ msgstr "進階待辦：週報管理"
 
 #. module: dobtor_mail_activity
 #: model_terms:ir.actions.act_window,help:dobtor_mail_activity.action_weekly_schedule_config
-msgid ""
-"After configuration, the system will automatically create weekly schedule "
-"activities on the specified day to remind users to arrange their weekly "
-"work."
+msgid "After configuration, the system will automatically create weekly schedule activities on the specified day to remind users to arrange their weekly work."
 msgstr "設定後，系統將在指定的日期自動建立週計畫待辦，提醒使用者安排每週工作。"
 
 #. module: dobtor_mail_activity
@@ -891,9 +897,7 @@ msgstr "批次延期"
 
 #. module: dobtor_mail_activity
 #: model:ir.model.fields,help:dobtor_mail_activity.field_mail_activity_create_wizard__target_ref
-msgid ""
-"Business document this activity is attached to. Leave empty to create a "
-"standalone to-do."
+msgid "Business document this activity is attached to. Leave empty to create a standalone to-do."
 msgstr "此待辦所附掛的業務文件。留空以建立獨立待辦。"
 
 #. module: dobtor_mail_activity
@@ -994,6 +998,7 @@ msgstr "可查看所有待辦、週報和效率分析"
 #: model_terms:ir.ui.view,arch_db:dobtor_mail_activity.mail_activity_cancel_wizard_view_form
 #: model_terms:ir.ui.view,arch_db:dobtor_mail_activity.mail_activity_create_wizard_view_form
 #: model_terms:ir.ui.view,arch_db:dobtor_mail_activity.mail_activity_done_wizard_view_form
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity.mail_activity_merge_into_wizard_view_form
 #: model_terms:ir.ui.view,arch_db:dobtor_mail_activity.mail_activity_merge_wizard_view_form
 #: model_terms:ir.ui.view,arch_db:dobtor_mail_activity.mail_activity_postpone_wizard_view_form
 #: model_terms:ir.ui.view,arch_db:dobtor_mail_activity.mail_activity_reassign_wizard_view_form
@@ -1096,6 +1101,12 @@ msgstr "變更日期"
 #: model:ir.model.fields.selection,name:dobtor_mail_activity.selection__mail_activity__source_message_type__channel
 msgid "Channel Message"
 msgstr "頻道訊息"
+
+#. module: dobtor_mail_activity
+#. odoo-python
+#: code:addons/dobtor_mail_activity/wizards/mail_activity_merge_wizard.py:0
+msgid "Choose an in-progress activity to merge into."
+msgstr "請選擇一筆進行中的待辦作為併入對象。"
 
 #. module: dobtor_mail_activity
 #: model:ir.model.fields,help:dobtor_mail_activity.field_mail_activity_create_wizard__plan_on_demand_user_id
@@ -1205,9 +1216,7 @@ msgstr "所有使用者的已完成或已取消待辦將顯示在此。"
 
 #. module: dobtor_mail_activity
 #: model_terms:ir.actions.act_window,help:dobtor_mail_activity.action_mail_activity_my_history
-msgid ""
-"Completed/cancelled activities you created or were assigned to will appear "
-"here."
+msgid "Completed/cancelled activities you created or were assigned to will appear here."
 msgstr "您建立或被指派的已完成/已取消待辦將顯示在此。"
 
 #. module: dobtor_mail_activity
@@ -1405,6 +1414,7 @@ msgstr "建立日期"
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_cancel_wizard__create_uid
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_create_wizard__create_uid
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_done_wizard__create_uid
+#: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_merge_into_wizard__create_uid
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_merge_wizard__create_uid
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_postpone_history__create_uid
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_postpone_wizard__create_uid
@@ -1429,6 +1439,7 @@ msgstr "我建立的"
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_cancel_wizard__create_date
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_create_wizard__create_date
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_done_wizard__create_date
+#: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_merge_into_wizard__create_date
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_merge_wizard__create_date
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_postpone_history__create_date
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_postpone_wizard__create_date
@@ -1456,10 +1467,7 @@ msgstr "目前負責人"
 #. module: dobtor_mail_activity
 #. odoo-python
 #: code:addons/dobtor_mail_activity/models/mail_activity_type.py:0
-msgid ""
-"Custom notification has been disabled, but the notification template setting"
-" is retained. To completely remove it, please manually clear the "
-"\"Assignment Notification Template\" field."
+msgid "Custom notification has been disabled, but the notification template setting is retained. To completely remove it, please manually clear the \"Assignment Notification Template\" field."
 msgstr "自訂通知已停用，但通知範本設定仍保留。如需完全移除，請手動清除「分派通知範本」欄位。"
 
 #. module: dobtor_mail_activity
@@ -1540,6 +1548,7 @@ msgstr "停用"
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_cancel_wizard__display_name
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_create_wizard__display_name
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_done_wizard__display_name
+#: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_merge_into_wizard__display_name
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_merge_wizard__display_name
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_postpone_history__display_name
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_postpone_wizard__display_name
@@ -1638,9 +1647,7 @@ msgstr "截止日期"
 #. module: dobtor_mail_activity
 #. odoo-python
 #: code:addons/dobtor_mail_activity/models/mail_activity.py:0
-msgid ""
-"Due date adjusted to keep it on/after the planned date: %(old)s → %(new)s "
-"(planned date %(planned)s)."
+msgid "Due date adjusted to keep it on/after the planned date: %(old)s → %(new)s (planned date %(planned)s)."
 msgstr "截止日期已調整以不早於計畫日期：%(old)s → %(new)s（計畫日期 %(planned)s）。"
 
 #. module: dobtor_mail_activity
@@ -1699,23 +1706,17 @@ msgstr "最近一週的效率指數（滿分 5 分）"
 
 #. module: dobtor_mail_activity
 #: model_terms:ir.actions.act_window,help:dobtor_mail_activity.action_efficiency_team
-msgid ""
-"Efficiency metrics are automatically calculated every Monday and 1st of each"
-" month."
+msgid "Efficiency metrics are automatically calculated every Monday and 1st of each month."
 msgstr "效率指標於每週一及每月 1 日自動計算。"
 
 #. module: dobtor_mail_activity
 #: model_terms:ir.actions.act_window,help:dobtor_mail_activity.action_efficiency_personal
-msgid ""
-"Efficiency metrics are automatically calculated every Monday, or you can "
-"trigger calculation manually."
+msgid "Efficiency metrics are automatically calculated every Monday, or you can trigger calculation manually."
 msgstr "效率指標於每週一自動計算，您也可以手動觸發計算。"
 
 #. module: dobtor_mail_activity
 #: model:ir.model.fields,help:dobtor_mail_activity.field_mail_activity_type__notify_template_id
-msgid ""
-"Email template to use when activity is assigned to a user. If not set or "
-"custom notification is disabled, system default notification will be used."
+msgid "Email template to use when activity is assigned to a user. If not set or custom notification is disabled, system default notification will be used."
 msgstr "待辦指派給使用者時使用的郵件範本。如未設定或自訂通知已停用，將使用系統預設通知。"
 
 #. module: dobtor_mail_activity
@@ -1898,8 +1899,7 @@ msgstr "Font Awesome 圖示，例如 fa-tasks"
 
 #. module: dobtor_mail_activity
 #: model:ir.model.fields,help:dobtor_mail_activity.field_mail_activity__scheduled_date
-msgid ""
-"For next week pre-scheduling, copied to planned date on week transition"
+msgid "For next week pre-scheduling, copied to planned date on week transition"
 msgstr "用於下週預排程，週轉換時複製到計畫日期"
 
 #. module: dobtor_mail_activity
@@ -2012,6 +2012,7 @@ msgstr "工時統計"
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_cancel_wizard__id
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_create_wizard__id
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_done_wizard__id
+#: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_merge_into_wizard__id
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_merge_wizard__id
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_postpone_history__id
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_postpone_wizard__id
@@ -2145,6 +2146,7 @@ msgstr "最後建立日期"
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_cancel_wizard__write_uid
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_create_wizard__write_uid
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_done_wizard__write_uid
+#: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_merge_into_wizard__write_uid
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_merge_wizard__write_uid
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_postpone_history__write_uid
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_postpone_wizard__write_uid
@@ -2164,6 +2166,7 @@ msgstr "最後更新者"
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_cancel_wizard__write_date
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_create_wizard__write_date
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_done_wizard__write_date
+#: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_merge_into_wizard__write_date
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_merge_wizard__write_date
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_postpone_history__write_date
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_postpone_wizard__write_date
@@ -2231,9 +2234,7 @@ msgstr "已連結關聯文件：%s"
 
 #. module: dobtor_mail_activity
 #: model:ir.model.fields,help:dobtor_mail_activity.field_mail_activity__res_document_display
-msgid ""
-"Live \"<model label> / <current record name>\"; not stored, so it always "
-"reflects the source record current name (unlike res_name)."
+msgid "Live \"<model label> / <current record name>\"; not stored, so it always reflects the source record current name (unlike res_name)."
 msgstr "即時顯示「<模型標籤> / <當前記錄名稱>」；不儲存，因此永遠反映來源記錄的當前名稱（與 res_name 不同）。"
 
 #. module: dobtor_mail_activity
@@ -2303,6 +2304,16 @@ msgstr "合併待辦"
 #: model:ir.model,name:dobtor_mail_activity.model_mail_activity_merge_wizard
 msgid "Merge Activities Wizard"
 msgstr "合併待辦精靈"
+
+#. module: dobtor_mail_activity
+#. odoo-python
+#: code:addons/dobtor_mail_activity/models/mail_activity.py:0
+#: model:ir.model,name:dobtor_mail_activity.model_mail_activity_merge_into_wizard
+#: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_merge_into_wizard__target_id
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity.mail_activity_merge_into_wizard_view_form
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity.mail_activity_view_form_schedule
+msgid "Merge Into"
+msgstr "併入"
 
 #. module: dobtor_mail_activity
 #. odoo-javascript
@@ -2415,9 +2426,7 @@ msgstr "模型"
 #. module: dobtor_mail_activity
 #. odoo-python
 #: code:addons/dobtor_mail_activity/models/mail_activity_transfer_config.py:0
-msgid ""
-"Model \"%s\" does not inherit mail.thread and cannot be used as activity "
-"target."
+msgid "Model \"%s\" does not inherit mail.thread and cannot be used as activity target."
 msgstr "模型「%s」未繼承 mail.thread，無法作為待辦目標。"
 
 #. module: dobtor_mail_activity
@@ -2427,9 +2436,7 @@ msgstr "模型名稱"
 
 #. module: dobtor_mail_activity
 #: model:ir.model.fields,help:dobtor_mail_activity.field_mail_activity_transfer_config__model_id
-msgid ""
-"Model allowed as activity target. Only models inheriting mail.thread can be "
-"selected."
+msgid "Model allowed as activity target. Only models inheriting mail.thread can be selected."
 msgstr "允許作為待辦目標的模型。只能選擇繼承 mail.thread 的模型。"
 
 #. module: dobtor_mail_activity
@@ -2633,9 +2640,7 @@ msgstr "無關聯記錄"
 #. module: dobtor_mail_activity
 #. odoo-javascript
 #: code:addons/dobtor_mail_activity/static/src/views/fields/relation_diagram/relation_diagram_field.js:0
-msgid ""
-"No related records. Select a project or customer to see the relation "
-"diagram."
+msgid "No related records. Select a project or customer to see the relation diagram."
 msgstr "尚無關聯記錄。請先選擇專案或客戶以顯示關聯圖。"
 
 #. module: dobtor_mail_activity
@@ -2664,9 +2669,7 @@ msgstr "無"
 #. module: dobtor_mail_activity
 #. odoo-python
 #: code:addons/dobtor_mail_activity/wizards/mail_activity_postpone_wizard.py:0
-msgid ""
-"None of the selected activities can be postponed (already done, cancelled, "
-"or not scheduled)."
+msgid "None of the selected activities can be postponed (already done, cancelled, or not scheduled)."
 msgstr "選取的待辦皆無法延期（已完成、已取消或尚未排程）。"
 
 #. module: dobtor_mail_activity
@@ -2755,10 +2758,14 @@ msgstr "準時率"
 
 #. module: dobtor_mail_activity
 #. odoo-python
+#: code:addons/dobtor_mail_activity/models/mail_activity.py:0
+msgid "Only in-progress activities can be merged."
+msgstr "只有進行中的待辦可以併入。"
+
+#. module: dobtor_mail_activity
+#. odoo-python
 #: code:addons/dobtor_mail_activity/models/mail_activity_merge.py:0
-msgid ""
-"Only in-progress activities can be merged. Already done, cancelled or "
-"merged: %(summaries)s"
+msgid "Only in-progress activities can be merged. Already done, cancelled or merged: %(summaries)s"
 msgstr "只有進行中的待辦可以合併。已完成、已取消或已合併的：%(summaries)s"
 
 #. module: dobtor_mail_activity
@@ -2832,6 +2839,7 @@ msgid "Original Week"
 msgstr "原始週次"
 
 #. module: dobtor_mail_activity
+#: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_merge_into_wizard__other_assignee_warning
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_merge_wizard__other_assignee_warning
 msgid "Other Assignee Warning"
 msgstr "其他負責人提醒"
@@ -3047,9 +3055,7 @@ msgstr "請說明這筆待辦為什麼取消"
 #. module: dobtor_mail_activity
 #. odoo-python
 #: code:addons/dobtor_mail_activity/models/weekly_report.py:0
-msgid ""
-"Please generate report content first (at least this week plan snapshot is "
-"required)"
+msgid "Please generate report content first (at least this week plan snapshot is required)"
 msgstr "請先產生週報內容（至少需要本週計畫快照）"
 
 #. module: dobtor_mail_activity
@@ -3350,8 +3356,14 @@ msgstr "相關文件"
 #. module: dobtor_mail_activity
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity__res_id
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_create_wizard__res_id
+#: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_merge_into_wizard__source_res_id
 msgid "Related Document ID"
 msgstr "相關單據編號"
+
+#. module: dobtor_mail_activity
+#: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_merge_into_wizard__source_res_model
+msgid "Related Document Model"
+msgstr "關聯文件模型"
 
 #. module: dobtor_mail_activity
 #: model_terms:ir.ui.view,arch_db:dobtor_mail_activity.mail_activity_cancel_wizard_view_form
@@ -3416,6 +3428,11 @@ msgstr "回顧上週完成情況"
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_weekly_report__message_has_sms_error
 msgid "SMS Delivery error"
 msgstr "SMS 傳送錯誤"
+
+#. module: dobtor_mail_activity
+#: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_merge_into_wizard__same_document
+msgid "Same Document Only"
+msgstr "只列同一張單據"
 
 #. module: dobtor_mail_activity
 #. odoo-javascript
@@ -3580,8 +3597,7 @@ msgstr "顯示未完成待辦（%s）"
 
 #. module: dobtor_mail_activity
 #: model_terms:ir.actions.act_window,help:dobtor_mail_activity.action_mail_activity_created_by_me
-msgid ""
-"Shows every to-do. The default filter narrows it to the ones you created."
+msgid "Shows every to-do. The default filter narrows it to the ones you created."
 msgstr "顯示全部待辦，預設以「我建立的」篩選收斂。"
 
 #. module: dobtor_mail_activity
@@ -3634,8 +3650,7 @@ msgstr "來源訊息及前後各 2 則訊息"
 
 #. module: dobtor_mail_activity
 #: model:ir.model.constraint,message:dobtor_mail_activity.constraint_mail_activity_check_res_id_is_set
-msgid ""
-"Standalone activities may have no related document (res_id is optional)."
+msgid "Standalone activities may have no related document (res_id is optional)."
 msgstr "獨立待辦可以沒有相關單據（res_id 是選填的）。"
 
 #. module: dobtor_mail_activity
@@ -3773,25 +3788,13 @@ msgstr "團隊分析"
 
 #. module: dobtor_mail_activity
 #: model:ir.model.fields,help:dobtor_mail_activity.field_mail_activity_transfer_config__project_field
-msgid ""
-"Technical name of the field on this model that points to a project.project, "
-"e.g. \"project_id\". Used to build the FK relation diagram (project -> "
-"related records) and to derive an activity's project from its linked "
-"document, without hard-coding any module. For project.project itself, leave "
-"empty (it is its own project)."
-msgstr ""
-"此模型上指向 project.project 的欄位技術名稱，例如「project_id」。用於建立外鍵關聯圖（專案 -> "
-"關聯記錄），並從關聯文件推導待辦的專案，而不需寫死任何模組。對 project.project 本身請留空（它即為自身的專案）。"
+msgid "Technical name of the field on this model that points to a project.project, e.g. \"project_id\". Used to build the FK relation diagram (project -> related records) and to derive an activity's project from its linked document, without hard-coding any module. For project.project itself, leave empty (it is its own project)."
+msgstr "此模型上指向 project.project 的欄位技術名稱，例如「project_id」。用於建立外鍵關聯圖（專案 -> 關聯記錄），並從關聯文件推導待辦的專案，而不需寫死任何模組。對 project.project 本身請留空（它即為自身的專案）。"
 
 #. module: dobtor_mail_activity
 #: model:ir.model.fields,help:dobtor_mail_activity.field_mail_activity_transfer_config__partner_field
-msgid ""
-"Technical name of the field on this model that points to the related "
-"customer (res.partner), e.g. \"partner_id\". Leave empty to auto-detect a "
-"\"partner_id\" field. Used by activities to derive their related customer "
-"without hard-coding any specific module."
-msgstr ""
-"此模型上指向關聯客戶（res.partner）的欄位技術名稱，例如「partner_id」。留空則自動偵測「partner_id」欄位。供待辦在不寫死特定模組的情況下推導其關聯客戶。"
+msgid "Technical name of the field on this model that points to the related customer (res.partner), e.g. \"partner_id\". Leave empty to auto-detect a \"partner_id\" field. Used by activities to derive their related customer without hard-coding any specific module."
+msgstr "此模型上指向關聯客戶（res.partner）的欄位技術名稱，例如「partner_id」。留空則自動偵測「partner_id」欄位。供待辦在不寫死特定模組的情況下推導其關聯客戶。"
 
 #. module: dobtor_mail_activity
 #: model:ir.model.fields,help:dobtor_mail_activity.field_mail_activity_merge_wizard__master_id
@@ -3845,9 +3848,7 @@ msgstr "這些待辦沒有被合併。"
 #. module: dobtor_mail_activity
 #. odoo-python
 #: code:addons/dobtor_mail_activity/models/mail_activity.py:0
-msgid ""
-"These activities were merged into another one and cannot be restored "
-"directly. Use \"Unmerge\" instead: %(summaries)s"
+msgid "These activities were merged into another one and cannot be restored directly. Use \"Unmerge\" instead: %(summaries)s"
 msgstr "這些待辦已經被合併到別的待辦裡，不能直接還原。請到主待辦上用「解除合併」。"
 
 #. module: dobtor_mail_activity
@@ -3919,6 +3920,11 @@ msgid "This activity is archived and cannot be transferred."
 msgstr "此待辦已封存，無法轉移。"
 
 #. module: dobtor_mail_activity
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity.mail_activity_merge_into_wizard_view_form
+msgid "This activity is archived and points at the one you choose; its notes, feedback and time are added there. It can be undone with \"Unmerge\"."
+msgstr "本筆待辦會封存並指向你選的待辦，註記、完成回饋與工時都會併過去；之後可以用「解除合併」復原。"
+
+#. module: dobtor_mail_activity
 #. odoo-python
 #: code:addons/dobtor_mail_activity/wizards/mail_activity_postpone_wizard.py:0
 msgid "This activity is not scheduled yet, no need to postpone."
@@ -3926,15 +3932,12 @@ msgstr "此待辦尚未排程，無需延期。"
 
 #. module: dobtor_mail_activity
 #: model_terms:ir.ui.view,arch_db:dobtor_mail_activity.weekly_report_view_form
-msgid ""
-"This snapshot will be used for next week report comparison. Cannot be "
-"modified after confirmation."
+msgid "This snapshot will be used for next week report comparison. Cannot be modified after confirmation."
 msgstr "此快照將用於下週週報比較。確認後無法修改。"
 
 #. module: dobtor_mail_activity
 #: model_terms:ir.actions.act_window,help:dobtor_mail_activity.action_mail_activity_all
-msgid ""
-"This view shows all activities from all users, accessible by managers only."
+msgid "This view shows all activities from all users, accessible by managers only."
 msgstr "此視圖顯示所有使用者的所有待辦，僅管理員可存取。"
 
 #. module: dobtor_mail_activity
@@ -4430,9 +4433,7 @@ msgstr "週計畫設定"
 
 #. module: dobtor_mail_activity
 #: model:ir.model.fields,help:dobtor_mail_activity.field_res_users__weekly_committed_hours
-msgid ""
-"Weekly committed working hours, used for weekly report and efficiency "
-"metrics calculation"
+msgid "Weekly committed working hours, used for weekly report and efficiency metrics calculation"
 msgstr "每週承諾工時，用於週報和效率指標計算"
 
 #. module: dobtor_mail_activity
@@ -4443,23 +4444,17 @@ msgstr "週效率指標計算期間 %(start)s 至 %(end)s"
 
 #. module: dobtor_mail_activity
 #: model_terms:ir.actions.act_window,help:dobtor_mail_activity.action_weekly_report
-msgid ""
-"Weekly reports help you track weekly work execution, including last week "
-"review and this week plan."
+msgid "Weekly reports help you track weekly work execution, including last week review and this week plan."
 msgstr "週報幫助您追蹤每週工作執行情況，包含上週回顧和本週計畫。"
 
 #. module: dobtor_mail_activity
 #: model:ir.model.fields,help:dobtor_mail_activity.field_mail_activity_type__use_custom_notify
-msgid ""
-"When enabled, activity assignment notifications will use the email template "
-"above instead of the system default notification format."
+msgid "When enabled, activity assignment notifications will use the email template above instead of the system default notification format."
 msgstr "啟用時，待辦指派通知將使用上方的郵件範本，而非系統預設的通知格式。"
 
 #. module: dobtor_mail_activity
 #: model_terms:ir.ui.view,arch_db:dobtor_mail_activity.res_config_settings_view_form_inherit_productivity
-msgid ""
-"When enabled, weekly report menus, views and related design are shown. "
-"Disabling hides all weekly-report features."
+msgid "When enabled, weekly report menus, views and related design are shown. Disabling hides all weekly-report features."
 msgstr "啟用後，將顯示週報選單、視圖與相關設計。停用則隱藏所有週報功能。"
 
 #. module: dobtor_mail_activity
@@ -4469,9 +4464,7 @@ msgstr "啟用時，將自動建立週計畫待辦"
 
 #. module: dobtor_mail_activity
 #: model:ir.model.fields,help:dobtor_mail_activity.field_mail_activity_create_wizard__target_required
-msgid ""
-"When set (e.g. created from a note editor), a target document must be chosen"
-" instead of falling back to the personal note."
+msgid "When set (e.g. created from a note editor), a target document must be chosen instead of falling back to the personal note."
 msgstr "設定後（例如從筆記編輯器建立），必須選擇目標文件，而不會回退至個人筆記。"
 
 #. module: dobtor_mail_activity
@@ -4482,9 +4475,7 @@ msgstr "工作時數設定"
 #. module: dobtor_mail_activity
 #. odoo-python
 #: code:addons/dobtor_mail_activity/models/mail_activity_merge.py:0
-msgid ""
-"You can only merge activities you created or are assigned to. "
-"\"%(summary)s\" belongs to %(owner)s."
+msgid "You can only merge activities you created or are assigned to. \"%(summary)s\" belongs to %(owner)s."
 msgstr "只能合併自己建立或被指派的待辦。「%(summary)s」屬於 %(owner)s。"
 
 #. module: dobtor_mail_activity

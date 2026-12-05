@@ -1458,6 +1458,21 @@ class MailActivity(models.Model):
         }
 
 
+    def action_merge_into(self):
+        """表單上的「併入」：選一筆進行中的待辦，把本筆併進去。"""
+        self.ensure_one()
+        if not self.active or self.merged_into_id:
+            raise UserError(_('Only in-progress activities can be merged.'))
+        return {
+            'type': 'ir.actions.act_window',
+            'name': _('Merge Into'),
+            'res_model': 'mail.activity.merge.into.wizard',
+            'view_mode': 'form',
+            'views': [(False, 'form')],
+            'target': 'new',
+            'context': {'default_activity_id': self.id},
+        }
+
     def action_transfer_activity(self):
         """開啟轉移 wizard"""
         self.ensure_one()

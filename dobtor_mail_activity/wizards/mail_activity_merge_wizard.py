@@ -114,3 +114,52 @@ class MailActivityMergeWizard(models.TransientModel):
                 'dobtor_mail_activity.mail_activity_view_form_schedule').id, 'form')],
             'target': 'current',
         }
+
+
+class MailActivityMergeIntoWizard(models.TransientModel):
+    """併入：從單筆待辦把它併進另一筆進行中的待辦（表單上的「併入」）。
+
+    與清單多選的「合併待辦」走同一套 action_merge 規則：本筆封存並指向目標，可解除合併。
+    預設只列同一張單據上的待辦，可關掉改搜尋全部。
+    """
+    _name = 'mail.activity.merge.into.wizard'
+    _description = 'Merge Into'
+
+    activity_id = fields.Many2one('mail.activity', string='Activity', required=True, readonly=True)
+    source_res_model = fields.Char(related='activity_id.res_model')
+    source_res_id = fields.Many2oneReference(related='activity_id.res_id', model_field='source_res_model')
+    same_document = fields.Boolean(string='Same Document Only', default=True)
+    target_id = fields.Many2one(
+        'mail.activity', string='Merge Into', required=True,
+        domain="[('active', '=', True), ('merged_into_id', '=', False), ('id', '!=', activity_id)]"
+               " + ([('res_model', '=', source_res_model), ('res_id', '=', source_res_id)]"
+               " if same_document and source_res_model else [])")
+    other_assignee_warning = fields.Char(compute='_compute_warnings')
+
+    @api.depends('activity_id', 'target_id')
+    def _compute_warnings(self):
+        for wiz in self:
+            src = wiz.activity_id
+            wiz.other_assignee_warning = (
+                src.user_id.name if src.user_id and wiz.target_id and src.user_id != wiz.target_id.user_id
+                else False)
+
+    def _validate(self):
+        self.ensure_one()
+        if not self.target_id.active or self.target_id.merged_into_id:
+            raise UserError(_('Choose an in-progress activity to merge into.'))
+
+    def action_merge(self):
+        self.ensure_one()
+        self._validate()
+        target = self.target_id
+        self.activity_id.action_merge(target)
+        return {
+            'type': 'ir.actions.act_window',
+            'name': _('Merged Activity'),
+            'res_model': 'mail.activity',
+            'res_id': target.id,
+            'view_mode': 'form',
+            'views': [(self.env.ref('dobtor_mail_activity.mail_activity_view_form_schedule').id, 'form')],
+            'target': 'current',
+        }

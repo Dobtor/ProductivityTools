@@ -990,6 +990,7 @@ msgstr "客戶入口網址"
 #. module: dobtor_meeting_minutes
 #. odoo-python
 #: code:addons/dobtor_meeting_minutes/controllers/portal.py:0
+#: model_terms:ir.ui.view,arch_db:dobtor_meeting_minutes.mail_activity_view_form_schedule_note
 msgid "Date"
 msgstr "日期"
 
@@ -1582,11 +1583,15 @@ msgstr "會議"
 #. odoo-javascript
 #. odoo-python
 #: code:addons/dobtor_meeting_minutes/models/calendar_event.py:0
+#: code:addons/dobtor_meeting_minutes/models/mail_activity_note.py:0
 #: code:addons/dobtor_meeting_minutes/models/res_users.py:0
 #: code:addons/dobtor_meeting_minutes/static/src/views/calendar_popover/calendar_popover_patch.xml:0
 #: model:ir.actions.act_window,name:dobtor_meeting_minutes.action_meeting_minutes
 #: model:ir.actions.report,name:dobtor_meeting_minutes.action_report_meeting_minutes
 #: model:ir.model.fields,field_description:dobtor_meeting_minutes.field_calendar_event__note_ids
+#: model:ir.model.fields,field_description:dobtor_meeting_minutes.field_mail_activity__note_ids
+#: model:ir.model.fields,field_description:dobtor_meeting_minutes.field_mail_activity_create_wizard__note_ids
+#: model:ir.model.fields,field_description:dobtor_meeting_minutes.field_note_glossary_term__note_id
 #: model:ir.model.fields,field_description:dobtor_meeting_minutes.field_note_recording__note_id
 #: model:ir.model.fields,field_description:dobtor_meeting_minutes.field_note_signature__note_id
 #: model:ir.model.fields,field_description:dobtor_meeting_minutes.field_note_speaker_mapping__note_id
@@ -1594,8 +1599,10 @@ msgstr "會議"
 #: model:ir.model.fields,field_description:dobtor_meeting_minutes.field_note_transcribe_log__note_id
 #: model:ir.model.fields,field_description:dobtor_meeting_minutes.field_note_transcript_segment__note_id
 #: model:ir.model.fields.selection,name:dobtor_meeting_minutes.selection__note_note__note_type__meeting
+#: model:ir.model.fields.selection,name:dobtor_meeting_minutes.selection__note_template__note_type__meeting
 #: model:ir.ui.menu,name:dobtor_meeting_minutes.menu_meeting_minutes
 #: model:ir.ui.menu,name:dobtor_meeting_minutes.menu_notebook_root
+#: model_terms:ir.ui.view,arch_db:dobtor_meeting_minutes.mail_activity_view_form_schedule_note
 #: model_terms:ir.ui.view,arch_db:dobtor_meeting_minutes.portal_my_home_meeting
 #: model_terms:ir.ui.view,arch_db:dobtor_meeting_minutes.portal_my_home_menu_meeting
 #: model_terms:ir.ui.view,arch_db:dobtor_meeting_minutes.portal_my_meetings
@@ -1604,8 +1611,7 @@ msgstr "會議"
 #: model_terms:ir.ui.view,arch_db:dobtor_meeting_minutes.view_note_signature_form
 #: model_terms:ir.ui.view,arch_db:dobtor_meeting_minutes.view_note_signature_list
 #: model_terms:ir.ui.view,arch_db:dobtor_meeting_minutes.view_note_signature_search
-#: model:ir.model.fields,field_description:dobtor_meeting_minutes.field_mail_activity__note_ids
-#: model:ir.model.fields,field_description:dobtor_meeting_minutes.field_mail_activity_create_wizard__note_ids
+#: model_terms:ir.ui.view,arch_db:dobtor_meeting_minutes.view_note_template_search
 msgid "Meeting Minutes"
 msgstr "會議記錄"
 
@@ -1979,8 +1985,10 @@ msgstr "僅用於 Remote whisperX 模式。"
 
 #. module: dobtor_meeting_minutes
 #: model:ir.model.fields,field_description:dobtor_meeting_minutes.field_note_note__open
+#: model_terms:ir.ui.view,arch_db:dobtor_meeting_minutes.mail_activity_view_form_schedule_note
 #: model_terms:ir.ui.view,arch_db:dobtor_meeting_minutes.view_note_note_list
 #: model_terms:ir.ui.view,arch_db:dobtor_meeting_minutes.view_note_note_search
+#: model_terms:ir.ui.view,arch_db:dobtor_meeting_minutes.view_note_summary_log_list
 #: model_terms:ir.ui.view,arch_db:dobtor_meeting_minutes.view_note_transcribe_log_list
 msgid "Open"
 msgstr "開啟"
@@ -2948,6 +2956,7 @@ msgstr "逾時"
 #: model_terms:ir.ui.view,arch_db:dobtor_meeting_minutes.view_note_note_form
 #: model_terms:ir.ui.view,arch_db:dobtor_meeting_minutes.view_note_note_list
 #: model_terms:ir.ui.view,arch_db:dobtor_meeting_minutes.view_note_note_search
+#: model_terms:ir.ui.view,arch_db:dobtor_meeting_minutes.mail_activity_view_form_schedule_note
 msgid "Title"
 msgstr "標題"
 
@@ -4102,3 +4111,32 @@ msgstr "例如：金喜, 金璽"
 #: model:ir.model.fields,help:dobtor_meeting_minutes.field_mail_activity_create_wizard__note_ids
 msgid "Meeting minutes (notes) this to-do belongs to; several can be chosen."
 msgstr "這筆待辦所屬的會議記錄，可以選多份。"
+
+
+#. module: dobtor_meeting_minutes
+#: model:ir.model.fields,field_description:dobtor_meeting_minutes.field_mail_activity__note_hidden_count
+msgid "Hidden Meeting Minutes"
+msgstr "看不到的會議記錄"
+
+#. module: dobtor_meeting_minutes
+#: model_terms:ir.ui.view,arch_db:dobtor_meeting_minutes.mail_activity_view_kanban_schedule_note
+msgid "Open the meeting minutes"
+msgstr "開啟會議記錄"
+
+#. module: dobtor_meeting_minutes
+#: model:ir.model.fields,field_description:dobtor_meeting_minutes.field_note_note__activity_preview
+msgid "Preview"
+msgstr "摘要"
+
+#. module: dobtor_meeting_minutes
+#. odoo-python
+#: code:addons/dobtor_meeting_minutes/models/mail_activity_note.py:0
+msgid "You do not have access to this meeting minutes."
+msgstr "你沒有權限查看這份會議記錄。"
+
+#. module: dobtor_meeting_minutes
+#: model_terms:ir.ui.view,arch_db:dobtor_meeting_minutes.mail_activity_view_form_schedule_note
+msgid ""
+"<span class=\"ms-1\">more meeting minutes are linked that you are not "
+"allowed to see.</span>"
+msgstr "<span class=\"ms-1\">份會議記錄掛在這筆待辦上，但你沒有權限查看。</span>"

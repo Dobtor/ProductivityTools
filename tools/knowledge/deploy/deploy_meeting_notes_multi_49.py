@@ -8,7 +8,12 @@ Helpdesk 7cc4cb0＋（提報按鈕精簡）：dobtor_helpdesk 18.0.4.0.2
    18.0.4.0.3：提報上隱藏「相關待辦」分頁、拿掉「工作待辦」統計按鈕；
    18.0.4.0.4：拿掉提報的「拆分」，改為工作待辦「轉成獨立提報」；
    18.0.4.0.5：「相關待辦」統一，提報與工作待辦＝提報＋它底下的工作，取代「工作待辦」分頁）
-PT dobtor_mail_activity 18.0.3.0.5：「新增相關待辦」改走建立待辦精靈（帶入同一張單據）。
+   18.0.4.0.5 另含改歸屬與轉移分工；18.0.4.0.6：「併入」取代「併入既有提報」
+PT dobtor_mail_activity 18.0.3.0.5：「新增相關待辦」改走建立待辦精靈（帶入同一張單據）；
+                        18.0.3.0.6：所有待辦表單加「併入」、表單加統計按鈕區。
+PT dobtor_meeting_minutes 18.0.4.5.2：待辦的會議記錄改成分頁清單（日期、標題、客戶、摘要、整頁開啟）、
+                        統計按鈕「會議記錄 N」、看板點來源會議記錄可開啟。
+★ 順序：dobtor_mail_activity（統計按鈕區）要先於 dobtor_meeting_minutes 與 dobtor_helpdesk。
 只補議題核心時用 --skip-mm（略過第 4 步會議記錄）。
 主機版本 → HEAD 之間只有上述 commit（已確認：c4eca08／aec4d8f）。dobtor_helpdesk_repair 在 admin 未安裝。
 只改畫面、欄位標籤與精靈欄位（新增一張精靈關聯表），預設不備份（--backup 可先做更新前備份）。
@@ -37,9 +42,9 @@ HELPDESK = v2.HELPDESK
 MA_ROW, MM_ROW, CORE_ROW = 3955, 3958, 21827
 ROWS = {MM_ROW: 'dobtor_meeting_minutes', MA_ROW: 'dobtor_mail_activity', CORE_ROW: 'dobtor_helpdesk'}
 VERSIONS = {
-    'dobtor_meeting_minutes': ('pt', '18.0.4.5.1'),
-    'dobtor_mail_activity': ('pt', '18.0.3.0.5'),
-    'dobtor_helpdesk': ('hd', '18.0.4.0.5'),
+    'dobtor_meeting_minutes': ('pt', '18.0.4.5.2'),
+    'dobtor_mail_activity': ('pt', '18.0.3.0.6'),
+    'dobtor_helpdesk': ('hd', '18.0.4.0.6'),
 }
 
 SQL = r'''
@@ -99,8 +104,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--from', dest='start', type=int, default=1)
     ap.add_argument('--backup', action='store_true')
-    ap.add_argument('--skip-mm', action='store_true', help='略過第 4 步（會議記錄已是新版）')
-    ap.add_argument('--skip-ma', action='store_true', help='略過第 5 步（待辦已是新版）')
+    ap.add_argument('--skip-mm', action='store_true', help='略過會議記錄（已是新版）')
+    ap.add_argument('--skip-ma', action='store_true', help='略過待辦（已是新版）')
     args = ap.parse_args()
     start = args.start
 
@@ -132,15 +137,15 @@ def main():
         if wait_rows([MA_ROW], '更新（含備份）')[0]['op_state'] != 'done':
             raise SystemExit('備份沒有完成，停止（還沒動到任何程式）')
 
-    if start <= 4 and not args.skip_mm:
-        base.step(4, '下載 dobtor_meeting_minutes → 更新')
-        download(MM_ROW, 'dobtor_meeting_minutes', 4)
-        update(MM_ROW, 'dobtor_meeting_minutes', 4)
+    if start <= 4 and not args.skip_ma:
+        base.step(4, '下載 dobtor_mail_activity → 更新（相關待辦、併入、統計按鈕區）')
+        download(MA_ROW, 'dobtor_mail_activity', 4)
+        update(MA_ROW, 'dobtor_mail_activity', 4)
 
-    if start <= 5 and not args.skip_ma:
-        base.step(5, '下載 dobtor_mail_activity → 更新（新增相關待辦走精靈）')
-        download(MA_ROW, 'dobtor_mail_activity', 5)
-        update(MA_ROW, 'dobtor_mail_activity', 5)
+    if start <= 5 and not args.skip_mm:
+        base.step(5, '下載 dobtor_meeting_minutes → 更新（會議記錄分頁）')
+        download(MM_ROW, 'dobtor_meeting_minutes', 5)
+        update(MM_ROW, 'dobtor_meeting_minutes', 5)
 
     if start <= 6:
         base.step(6, '下載 dobtor_helpdesk → 更新（相關待辦統一）')

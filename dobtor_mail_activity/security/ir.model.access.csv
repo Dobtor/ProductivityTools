@@ -21,3 +21,4 @@ access_weekly_schedule_config_user,weekly.schedule.config.user,model_weekly_sche
 access_weekly_schedule_config_admin,weekly.schedule.config.admin,model_weekly_schedule_config,base.group_system,1,1,1,1
 access_ir_model_user,ir.model.user,base.model_ir_model,base.group_user,1,0,0,0
 access_mail_activity_merge_wizard,mail.activity.merge.wizard,model_mail_activity_merge_wizard,base.group_user,1,1,1,1
+access_mail_activity_merge_into_wizard,mail.activity.merge.into.wizard,model_mail_activity_merge_into_wizard,base.group_user,1,1,1,1
