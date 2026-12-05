@@ -1436,8 +1436,21 @@ class MailActivity(models.Model):
     # ========== 合併 ==========
 
 
+    def action_open_relation(self):
+        """表單上的「關聯」：開精靈顯示掛載的單據與客戶，可開啟單據；修改關聯的入口（如改歸屬）放在精靈裡。"""
+        self.ensure_one()
+        return {
+            'type': 'ir.actions.act_window',
+            'name': _('Relation'),
+            'res_model': 'mail.activity.relation.wizard',
+            'view_mode': 'form',
+            'views': [(False, 'form')],
+            'target': 'new',
+            'context': {'default_activity_id': self.id},
+        }
+
     def action_open_document(self):
-        """打開相關文件"""
+        """「關聯」按鈕：以彈窗打開掛載的單據"""
         self.ensure_one()
         # 需求七：獨立待辦（res 為空）無關聯文件，改開啟待辦本身，避免回傳
         # res_model=False 造成前端動作錯誤。
@@ -1449,12 +1462,15 @@ class MailActivity(models.Model):
                 'view_mode': 'form',
                 'target': 'current',
             }
+        # 「關聯」：在彈窗開啟掛載的單據，看完關掉就回到原畫面，不切換頁面
         return {
             'type': 'ir.actions.act_window',
+            'name': self.res_name or _('Related Document'),
             'res_model': self.res_model,
             'res_id': self.res_id,
             'view_mode': 'form',
-            'target': 'current',
+            'views': [(False, 'form')],
+            'target': 'new',
         }
 
 

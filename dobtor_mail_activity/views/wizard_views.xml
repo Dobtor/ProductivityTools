@@ -432,4 +432,29 @@
         </field>
     </record>
 
+    <!-- 關聯（表單上的「關聯」按鈕） -->
+    <record id="mail_activity_relation_wizard_view_form" model="ir.ui.view">
+        <field name="name">mail.activity.relation.wizard.form</field>
+        <field name="model">mail.activity.relation.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Relation">
+                <field name="activity_id" invisible="1"/>
+                <field name="has_document" invisible="1"/>
+                <div class="oe_title">
+                    <h3><field name="summary" readonly="1"/></h3>
+                </div>
+                <group name="relation_info">
+                    <field name="res_display" invisible="not has_document"/>
+                    <div colspan="2" class="text-muted" invisible="has_document">This to-do is not linked to any document yet.</div>
+                    <field name="partner_id" readonly="1" invisible="not partner_id"/>
+                </group>
+                <footer>
+                    <button name="action_open_document" type="object" string="Open Document"
+                            class="btn-primary" invisible="not has_document"/>
+                    <button string="Close" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
 </odoo>

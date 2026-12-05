@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-05 22:23+0000\n"
+"POT-Creation-Date: 2026-12-05 23:38+0000\n"
 "PO-Revision-Date: 2026-09-29 16:06+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -498,6 +498,7 @@ msgstr "要合併的待辦"
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_postpone_history__activity_id
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_postpone_wizard__activity_id
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_reassign_wizard__activity_id
+#: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_relation_wizard__activity_id
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_transfer_wizard__activity_id
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_weekly_report_review_line__activity_id
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_weekly_report_snapshot_line__activity_id
@@ -569,6 +570,11 @@ msgid "Activity Postpone History"
 msgstr "待辦延期歷史"
 
 #. module: dobtor_mail_activity
+#: model:ir.model,name:dobtor_mail_activity.model_mail_activity_relation_wizard
+msgid "Activity Relation"
+msgstr "待辦關聯"
+
+#. module: dobtor_mail_activity
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_weekly_report__activity_state
 msgid "Activity State"
 msgstr "待辦狀態"
@@ -592,6 +598,7 @@ msgstr "待辦狀態"
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_done_wizard__summary
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_postpone_wizard__summary
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_reassign_wizard__summary
+#: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_relation_wizard__summary
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_transfer_wizard__summary
 msgid "Activity Summary"
 msgstr "待辦摘要"
@@ -610,6 +617,7 @@ msgstr "待辦轉移設定"
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_done_wizard__activity_type_name
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_postpone_wizard__activity_type_name
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_reassign_wizard__activity_type_name
+#: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_relation_wizard__activity_type_name
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_transfer_wizard__activity_type_name
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_weekly_schedule_config__activity_type_id
 msgid "Activity Type"
@@ -1131,6 +1139,11 @@ msgid "Click a node to link it as the related document."
 msgstr "點選節點以連結為關聯文件。"
 
 #. module: dobtor_mail_activity
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity.mail_activity_relation_wizard_view_form
+msgid "Close"
+msgstr "關閉"
+
+#. module: dobtor_mail_activity
 #. odoo-javascript
 #: code:addons/dobtor_mail_activity/static/src/views/fields/relation_diagram/relation_diagram_field.js:0
 msgid "Collapse all to-dos"
@@ -1418,6 +1431,7 @@ msgstr "建立日期"
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_postpone_history__create_uid
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_postpone_wizard__create_uid
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_reassign_wizard__create_uid
+#: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_relation_wizard__create_uid
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_transfer_config__create_uid
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_transfer_wizard__create_uid
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_weekly_report__create_uid
@@ -1443,6 +1457,7 @@ msgstr "我建立的"
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_postpone_history__create_date
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_postpone_wizard__create_date
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_reassign_wizard__create_date
+#: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_relation_wizard__create_date
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_transfer_config__create_date
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_transfer_wizard__create_date
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_weekly_report__create_date
@@ -1458,6 +1473,7 @@ msgstr "建立於"
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_done_wizard__assignee_id
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_postpone_wizard__assignee_id
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_reassign_wizard__assignee_id
+#: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_relation_wizard__assignee_id
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_transfer_wizard__assignee_id
 #: model_terms:ir.ui.view,arch_db:dobtor_mail_activity.mail_activity_reassign_wizard_view_form
 msgid "Current Assignee"
@@ -1472,6 +1488,7 @@ msgstr "自訂通知已停用，但通知範本設定仍保留。如需完全移
 #. module: dobtor_mail_activity
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity__partner_id
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_create_wizard__partner_id
+#: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_relation_wizard__partner_id
 #: model_terms:ir.ui.view,arch_db:dobtor_mail_activity.mail_activity_view_kanban_schedule
 #: model_terms:ir.ui.view,arch_db:dobtor_mail_activity.mail_activity_view_search_inherit
 msgid "Customer"
@@ -1484,6 +1501,7 @@ msgstr "客戶"
 #: model:ir.model.fields,help:dobtor_mail_activity.field_mail_activity_done_wizard__planned_date
 #: model:ir.model.fields,help:dobtor_mail_activity.field_mail_activity_postpone_wizard__planned_date
 #: model:ir.model.fields,help:dobtor_mail_activity.field_mail_activity_reassign_wizard__planned_date
+#: model:ir.model.fields,help:dobtor_mail_activity.field_mail_activity_relation_wizard__planned_date
 #: model:ir.model.fields,help:dobtor_mail_activity.field_mail_activity_transfer_wizard__planned_date
 msgid "Date scheduled for this week plan"
 msgstr "本週計畫排定日期"
@@ -1552,6 +1570,7 @@ msgstr "停用"
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_postpone_history__display_name
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_postpone_wizard__display_name
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_reassign_wizard__display_name
+#: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_relation_wizard__display_name
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_transfer_config__display_name
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_transfer_wizard__display_name
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_weekly_report__display_name
@@ -1576,7 +1595,7 @@ msgstr "區分訊息來自文件 Chatter 還是討論頻道"
 #: model_terms:ir.ui.view,arch_db:dobtor_mail_activity.mail_activity_view_form_schedule
 #: model_terms:ir.ui.view,arch_db:dobtor_mail_activity.mail_activity_view_form_unassigned
 msgid "Document"
-msgstr "文件"
+msgstr "關聯"
 
 #. module: dobtor_mail_activity
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_create_wizard__res_ids
@@ -1629,6 +1648,7 @@ msgstr "草稿"
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_done_wizard__date_deadline
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_postpone_wizard__date_deadline
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_reassign_wizard__date_deadline
+#: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_relation_wizard__date_deadline
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_transfer_wizard__date_deadline
 #: model_terms:ir.ui.view,arch_db:dobtor_mail_activity.mail_activity_create_wizard_view_form
 #: model_terms:ir.ui.view,arch_db:dobtor_mail_activity.mail_activity_view_form_created
@@ -1755,6 +1775,7 @@ msgstr "錯誤"
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_done_wizard__estimated_hours
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_postpone_wizard__estimated_hours
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_reassign_wizard__estimated_hours
+#: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_relation_wizard__estimated_hours
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_transfer_wizard__estimated_hours
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_weekly_report_snapshot_line__estimated_hours
 #: model_terms:ir.ui.view,arch_db:dobtor_mail_activity.mail_activity_create_wizard_view_form
@@ -1776,6 +1797,7 @@ msgstr "預估工時"
 #: model:ir.model.fields,help:dobtor_mail_activity.field_mail_activity_done_wizard__estimated_hours
 #: model:ir.model.fields,help:dobtor_mail_activity.field_mail_activity_postpone_wizard__estimated_hours
 #: model:ir.model.fields,help:dobtor_mail_activity.field_mail_activity_reassign_wizard__estimated_hours
+#: model:ir.model.fields,help:dobtor_mail_activity.field_mail_activity_relation_wizard__estimated_hours
 #: model:ir.model.fields,help:dobtor_mail_activity.field_mail_activity_transfer_wizard__estimated_hours
 msgid "Estimated time required for execution (hours)"
 msgstr "預估執行所需時間（小時）"
@@ -1964,6 +1986,11 @@ msgid "Group By"
 msgstr "群組依據"
 
 #. module: dobtor_mail_activity
+#: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_relation_wizard__has_document
+msgid "Has Document"
+msgstr "有關聯單據"
+
+#. module: dobtor_mail_activity
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_create_wizard__has_error
 msgid "Has Error"
 msgstr "有錯誤"
@@ -2016,6 +2043,7 @@ msgstr "工時統計"
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_postpone_history__id
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_postpone_wizard__id
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_reassign_wizard__id
+#: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_relation_wizard__id
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_transfer_config__id
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_transfer_wizard__id
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_weekly_report__id
@@ -2057,6 +2085,7 @@ msgstr "如果勾選，部分訊息有傳送錯誤。"
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_done_wizard__importance
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_postpone_wizard__importance
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_reassign_wizard__importance
+#: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_relation_wizard__importance
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_transfer_wizard__importance
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_weekly_report_snapshot_line__importance
 #: model_terms:ir.ui.view,arch_db:dobtor_mail_activity.mail_activity_create_wizard_view_form
@@ -2150,6 +2179,7 @@ msgstr "最後建立日期"
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_postpone_history__write_uid
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_postpone_wizard__write_uid
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_reassign_wizard__write_uid
+#: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_relation_wizard__write_uid
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_transfer_config__write_uid
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_transfer_wizard__write_uid
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_weekly_report__write_uid
@@ -2170,6 +2200,7 @@ msgstr "最後更新者"
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_postpone_history__write_date
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_postpone_wizard__write_date
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_reassign_wizard__write_date
+#: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_relation_wizard__write_date
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_transfer_config__write_date
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_transfer_wizard__write_date
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_weekly_report__write_date
@@ -2798,6 +2829,7 @@ msgid "Only the creator or assignee can change the related document or note."
 msgstr "只有建立者或負責人可以更換相關單據或筆記。"
 
 #. module: dobtor_mail_activity
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity.mail_activity_relation_wizard_view_form
 #: model_terms:ir.ui.view,arch_db:dobtor_mail_activity.mail_activity_view_kanban_created
 #: model_terms:ir.ui.view,arch_db:dobtor_mail_activity.mail_activity_view_kanban_schedule
 msgid "Open Document"
@@ -2957,6 +2989,7 @@ msgstr "計畫數量"
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_done_wizard__planned_date
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_postpone_wizard__planned_date
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_reassign_wizard__planned_date
+#: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_relation_wizard__planned_date
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_transfer_wizard__planned_date
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_weekly_report_review_line__planned_date
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_weekly_report_snapshot_line__planned_date
@@ -3323,12 +3356,15 @@ msgid "Related Activity Count"
 msgstr "相關待辦數量"
 
 #. module: dobtor_mail_activity
+#. odoo-python
+#: code:addons/dobtor_mail_activity/models/mail_activity.py:0
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity__res_document_display
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_action_wizard_mixin__res_display
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_cancel_wizard__res_display
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_done_wizard__res_display
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_postpone_wizard__res_display
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_reassign_wizard__res_display
+#: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_relation_wizard__res_display
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_transfer_wizard__res_display
 #: model_terms:ir.ui.view,arch_db:dobtor_mail_activity.mail_activity_create_wizard_view_form
 #: model_terms:ir.ui.view,arch_db:dobtor_mail_activity.mail_activity_merge_wizard_view_form
@@ -3345,7 +3381,6 @@ msgstr "相關文件"
 #. module: dobtor_mail_activity
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity__res_id
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_create_wizard__res_id
-#: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_merge_into_wizard__source_res_id
 msgid "Related Document ID"
 msgstr "相關單據編號"
 
@@ -3365,6 +3400,13 @@ msgstr "關聯文件模型"
 #: model_terms:ir.ui.view,arch_db:dobtor_mail_activity.mail_activity_view_form_unassigned
 msgid "Related Information"
 msgstr "相關資訊"
+
+#. module: dobtor_mail_activity
+#. odoo-python
+#: code:addons/dobtor_mail_activity/models/mail_activity.py:0
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity.mail_activity_relation_wizard_view_form
+msgid "Relation"
+msgstr "關聯"
 
 #. module: dobtor_mail_activity
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity__relation_diagram_anchor
@@ -3619,6 +3661,11 @@ msgstr "來源模型"
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_transfer_wizard__source_id
 msgid "Source Record ID"
 msgstr "來源記錄 ID"
+
+#. module: dobtor_mail_activity
+#: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_merge_into_wizard__source_res_id
+msgid "Source Res"
+msgstr "來源單據編號"
 
 #. module: dobtor_mail_activity
 #: model_terms:ir.ui.view,arch_db:dobtor_mail_activity.mail_activity_view_form_schedule
@@ -3924,6 +3971,11 @@ msgid "This snapshot will be used for next week report comparison. Cannot be mod
 msgstr "此快照將用於下週週報比較。確認後無法修改。"
 
 #. module: dobtor_mail_activity
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity.mail_activity_relation_wizard_view_form
+msgid "This to-do is not linked to any document yet."
+msgstr "這筆待辦還沒有關聯任何單據。"
+
+#. module: dobtor_mail_activity
 #: model_terms:ir.actions.act_window,help:dobtor_mail_activity.action_mail_activity_all
 msgid "This view shows all activities from all users, accessible by managers only."
 msgstr "此視圖顯示所有使用者的所有待辦，僅管理員可存取。"
@@ -4191,6 +4243,7 @@ msgstr "未排程"
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_done_wizard__urgency
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_postpone_wizard__urgency
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_reassign_wizard__urgency
+#: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_relation_wizard__urgency
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_transfer_wizard__urgency
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_weekly_report_snapshot_line__urgency
 #: model_terms:ir.ui.view,arch_db:dobtor_mail_activity.mail_activity_create_wizard_view_form

@@ -157,7 +157,8 @@
                     <button name="action_merge_into" type="object"
                             string="Merge Into"
                             invisible="not active or merged_into_id"/>
-                    <button name="action_open_document" type="object"
+                    <!-- 「關聯」：精靈顯示掛載單據與客戶，可開啟單據；改歸屬等修改入口在精靈裡 -->
+                    <button name="action_open_relation" type="object"
                             string="Document"/>
                     <!-- 我的待辦已合併歷史，會直接開到已封存記錄：需要還原入口
                          （原本只存在於 mail_activity_view_list_history）。
@@ -245,21 +246,8 @@
                         </group>
                     </group>
 
-                    <!-- 需求二/三：專案關聯 + 向右邏輯圖（點節點回填相關文件）
-                         位於左右資訊 group 與 關聯/排程 group 之間 -->
-                    <group string="Object Relation" name="activity_project_relation">
-                        <!-- 客戶+專案各置於獨立巢狀 group → 等寬各占 1/2；關聯圖橫跨兩欄。
-                             res_model 由 widget fieldDependencies 自動取得。 -->
-                        <group>
-                            <field name="partner_id"
-                                   readonly="not (can_edit_as_creator or can_edit_as_assignee)"/>
-                        </group>
-                        <!-- 專案（project_id）由 dobtor_mail_activity_project 插入 -->
-                        <field name="relation_diagram_anchor" widget="activity_relation_diagram"
-                               nolabel="1" colspan="2"/>
-                    </group>
 
-                    <group>
+                    <group name="activity_info_schedule">
                         <!-- 關聯資訊 -->
                         <group string="Related Information">
                             <!-- 未關聯 → 目標文件選取器；已關聯 → 相關文件唯讀標籤。互斥 -->
@@ -283,6 +271,20 @@
                             <field name="schedule_warning" string="Warning"
                                    invisible="not schedule_warning" readonly="1"/>
                         </group>
+                    </group>
+
+                    <!-- 需求二/三：專案關聯 + 向右邏輯圖（點節點回填相關文件）
+                         統一放在最後、分頁（書籤）上方 -->
+                    <group string="Object Relation" name="activity_project_relation">
+                        <!-- 客戶+專案各置於獨立巢狀 group → 等寬各占 1/2；關聯圖橫跨兩欄。
+                             res_model 由 widget fieldDependencies 自動取得。 -->
+                        <group>
+                            <field name="partner_id"
+                                   readonly="not (can_edit_as_creator or can_edit_as_assignee)"/>
+                        </group>
+                        <!-- 專案（project_id）由 dobtor_mail_activity_project 插入 -->
+                        <field name="relation_diagram_anchor" widget="activity_relation_diagram"
+                               nolabel="1" colspan="2"/>
                     </group>
 
                     <notebook>
