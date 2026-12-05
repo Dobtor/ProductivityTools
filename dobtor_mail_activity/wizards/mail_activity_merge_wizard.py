@@ -127,7 +127,9 @@ class MailActivityMergeIntoWizard(models.TransientModel):
 
     activity_id = fields.Many2one('mail.activity', string='Activity', required=True, readonly=True)
     source_res_model = fields.Char(related='activity_id.res_model')
-    source_res_id = fields.Many2oneReference(related='activity_id.res_id', model_field='source_res_model')
+    # 用一般整數（非 Many2oneReference）：網頁端的 many2one_reference 值是物件，放進 domain 會送出 dict
+    # → 伺服器 int() 失敗（admin 12/05 併入下拉搜尋報錯）
+    source_res_id = fields.Integer(compute='_compute_source_res_id')
     same_document = fields.Boolean(string='Same Document Only', default=True)
     target_id = fields.Many2one(
         'mail.activity', string='Merge Into', required=True,
@@ -135,6 +137,11 @@ class MailActivityMergeIntoWizard(models.TransientModel):
                " + ([('res_model', '=', source_res_model), ('res_id', '=', source_res_id)]"
                " if same_document and source_res_model else [])")
     other_assignee_warning = fields.Char(compute='_compute_warnings')
+
+    @api.depends('activity_id')
+    def _compute_source_res_id(self):
+        for wiz in self:
+            wiz.source_res_id = wiz.activity_id.res_id or 0
 
     @api.depends('activity_id', 'target_id')
     def _compute_warnings(self):

@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-05 21:36+0000\n"
+"POT-Creation-Date: 2026-12-05 22:23+0000\n"
 "PO-Revision-Date: 2026-09-29 16:06+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -546,7 +546,6 @@ msgstr "待辦例外裝飾"
 #. module: dobtor_mail_activity
 #: model_terms:ir.ui.view,arch_db:dobtor_mail_activity.mail_activity_cancel_wizard_view_form
 #: model_terms:ir.ui.view,arch_db:dobtor_mail_activity.mail_activity_create_wizard_view_form
-#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity.mail_activity_done_wizard_view_form
 #: model_terms:ir.ui.view,arch_db:dobtor_mail_activity.mail_activity_postpone_wizard_view_form
 #: model_terms:ir.ui.view,arch_db:dobtor_mail_activity.mail_activity_reassign_wizard_view_form
 #: model_terms:ir.ui.view,arch_db:dobtor_mail_activity.mail_activity_transfer_wizard_view_form
@@ -1018,7 +1017,7 @@ msgstr "取消"
 #: model_terms:ir.ui.view,arch_db:dobtor_mail_activity.mail_activity_view_form_popup_inherit
 #: model_terms:ir.ui.view,arch_db:dobtor_mail_activity.mail_activity_view_form_schedule
 msgid "Cancel Activity"
-msgstr "取消待辦"
+msgstr "取消"
 
 #. module: dobtor_mail_activity
 #: model:ir.model,name:dobtor_mail_activity.model_mail_activity_cancel_wizard
@@ -2288,29 +2287,20 @@ msgid "Master activity this one was merged into."
 msgstr "這一筆被合併進去的主待辦。"
 
 #. module: dobtor_mail_activity
-#. odoo-javascript
-#: code:addons/dobtor_mail_activity/static/src/views/activity_list/activity_list_controller.xml:0
-#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity.mail_activity_merge_wizard_view_form
-msgid "Merge"
-msgstr "合併"
-
-#. module: dobtor_mail_activity
-#: model:ir.actions.act_window,name:dobtor_mail_activity.action_mail_activity_merge_wizard
-#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity.mail_activity_merge_wizard_view_form
-msgid "Merge Activities"
-msgstr "合併待辦"
-
-#. module: dobtor_mail_activity
 #: model:ir.model,name:dobtor_mail_activity.model_mail_activity_merge_wizard
 msgid "Merge Activities Wizard"
 msgstr "合併待辦精靈"
 
 #. module: dobtor_mail_activity
+#. odoo-javascript
 #. odoo-python
 #: code:addons/dobtor_mail_activity/models/mail_activity.py:0
+#: code:addons/dobtor_mail_activity/static/src/views/activity_list/activity_list_controller.xml:0
+#: model:ir.actions.act_window,name:dobtor_mail_activity.action_mail_activity_merge_wizard
 #: model:ir.model,name:dobtor_mail_activity.model_mail_activity_merge_into_wizard
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_merge_into_wizard__target_id
 #: model_terms:ir.ui.view,arch_db:dobtor_mail_activity.mail_activity_merge_into_wizard_view_form
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity.mail_activity_merge_wizard_view_form
 #: model_terms:ir.ui.view,arch_db:dobtor_mail_activity.mail_activity_view_form_schedule
 msgid "Merge Into"
 msgstr "併入"
@@ -3217,7 +3207,6 @@ msgstr "優先順序"
 #. module: dobtor_mail_activity
 #: model_terms:ir.ui.view,arch_db:dobtor_mail_activity.mail_activity_cancel_wizard_view_form
 #: model_terms:ir.ui.view,arch_db:dobtor_mail_activity.mail_activity_create_wizard_view_form
-#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity.mail_activity_done_wizard_view_form
 #: model_terms:ir.ui.view,arch_db:dobtor_mail_activity.mail_activity_postpone_wizard_view_form
 #: model_terms:ir.ui.view,arch_db:dobtor_mail_activity.mail_activity_reassign_wizard_view_form
 #: model_terms:ir.ui.view,arch_db:dobtor_mail_activity.mail_activity_transfer_wizard_view_form
@@ -3293,13 +3282,13 @@ msgstr "原因：%(reason)s"
 #: model_terms:ir.ui.view,arch_db:dobtor_mail_activity.mail_activity_view_form_schedule
 #: model_terms:ir.ui.view,arch_db:dobtor_mail_activity.mail_activity_view_list_created
 msgid "Reassign"
-msgstr "重新指派"
+msgstr "改派"
 
 #. module: dobtor_mail_activity
 #: model:ir.actions.act_window,name:dobtor_mail_activity.action_mail_activity_reassign_wizard
 #: model_terms:ir.ui.view,arch_db:dobtor_mail_activity.mail_activity_reassign_wizard_view_form
 msgid "Reassign Activity"
-msgstr "重新指派待辦"
+msgstr "改派"
 
 #. module: dobtor_mail_activity
 #: model:ir.model,name:dobtor_mail_activity.model_mail_activity_reassign_wizard
@@ -3368,7 +3357,6 @@ msgstr "關聯文件模型"
 #. module: dobtor_mail_activity
 #: model_terms:ir.ui.view,arch_db:dobtor_mail_activity.mail_activity_cancel_wizard_view_form
 #: model_terms:ir.ui.view,arch_db:dobtor_mail_activity.mail_activity_create_wizard_view_form
-#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity.mail_activity_done_wizard_view_form
 #: model_terms:ir.ui.view,arch_db:dobtor_mail_activity.mail_activity_postpone_wizard_view_form
 #: model_terms:ir.ui.view,arch_db:dobtor_mail_activity.mail_activity_reassign_wizard_view_form
 #: model_terms:ir.ui.view,arch_db:dobtor_mail_activity.mail_activity_transfer_wizard_view_form

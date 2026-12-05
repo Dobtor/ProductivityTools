@@ -343,7 +343,7 @@
         <field name="name">mail.activity.merge.wizard.form</field>
         <field name="model">mail.activity.merge.wizard</field>
         <field name="arch" type="xml">
-            <form string="Merge Activities">
+            <form string="Merge Into">
                 <div class="alert alert-info" role="alert">
                     <i class="fa fa-info-circle"/>
                     <span class="ms-1" name="merge_intro">
@@ -391,7 +391,7 @@
                 </field>
 
                 <footer>
-                    <button name="action_merge" string="Merge" type="object" class="btn-primary"/>
+                    <button name="action_merge" string="Merge Into" type="object" class="btn-primary"/>
                     <button string="Cancel" class="btn-secondary" special="cancel"/>
                 </footer>
             </form>
@@ -399,7 +399,7 @@
     </record>
 
     <record id="action_mail_activity_merge_wizard" model="ir.actions.act_window">
-        <field name="name">Merge Activities</field>
+        <field name="name">Merge Into</field>
         <field name="res_model">mail.activity.merge.wizard</field>
         <field name="view_mode">form</field>
         <field name="target">new</field>

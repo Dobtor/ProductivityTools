@@ -18,7 +18,7 @@
                 <button class="btn btn-sm btn-secondary"
                         t-att-disabled="model.root.selection.length &lt; 2"
                         t-on-click="() => this.onBatchMerge()">
-                    <i class="fa fa-compress me-1"/>Merge
+                    <i class="fa fa-compress me-1"/>Merge Into
                 </button>
             </div>
             <!-- Week Selector -->
