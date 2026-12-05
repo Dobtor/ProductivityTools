@@ -1629,21 +1629,23 @@ class MailActivity(models.Model):
     # ========== 相關待辦方法 ==========
 
     def action_create_related_activity(self):
-        """建立同文件的新待辦"""
+        """新增相關待辦：走建立待辦精靈，掛在同一張單據上（沿用精靈的歸屬、類型、會議記錄等欄位），
+        不再開陽春的待辦表單。沒有掛單據的獨立待辦 → 建立另一筆獨立待辦。"""
         self.ensure_one()
+        ctx = {
+            'default_partner_id': self.partner_id.id or False,
+            # 預設排序為當前最大 sequence + 10（排在相關待辦清單最後）
+            'default_sequence': max(self.related_activity_ids.mapped('sequence') or [0]) + 10,
+        }
+        if self.res_model and self.res_id:
+            ctx.update(active_model=self.res_model, active_id=self.res_id, active_ids=[self.res_id])
         return {
             'type': 'ir.actions.act_window',
             'name': _('New Activity'),
-            'res_model': 'mail.activity',
+            'res_model': 'mail.activity.create.wizard',
             'view_mode': 'form',
+            'views': [(False, 'form')],
             'target': 'new',
-            'context': {
-                'default_res_model_id': self.res_model_id.id,
-                'default_res_id': self.res_id,
-                # 預設排序為當前最大 sequence + 10
-                'default_sequence': max(
-                    self.related_activity_ids.mapped('sequence') or [0]
-                ) + 10,
-            },
+            'context': ctx,
         }
 

@@ -669,8 +669,8 @@ msgstr "實際工時 - 計畫工時"
 
 #. module: dobtor_mail_activity
 #: model_terms:ir.ui.view,arch_db:dobtor_mail_activity.mail_activity_view_form_schedule
-msgid "Add Activity"
-msgstr "新增待辦"
+msgid "Add Related To-do"
+msgstr "新增相關待辦"
 
 #. module: dobtor_mail_activity
 #: model_terms:ir.actions.act_window,help:dobtor_mail_activity.action_mail_activity_transfer_config

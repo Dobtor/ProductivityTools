@@ -321,7 +321,7 @@
                             <field name="related_activity_count" invisible="1"/>
                             <group>
                                 <button name="action_create_related_activity" type="object"
-                                        string="Add Activity" class="btn-primary" icon="fa-plus"/>
+                                        string="Add Related To-do" class="btn-primary" icon="fa-plus"/>
                             </group>
                             <field name="related_activity_ids" readonly="1">
                                 <list default_order="sequence, id"

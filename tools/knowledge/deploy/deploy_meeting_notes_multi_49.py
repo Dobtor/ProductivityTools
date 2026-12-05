@@ -1,0 +1,159 @@
+"""實例 49 Dobtor18-Prod_admin（admin.dobtor.com）：待辦「會議記錄」可掛多份＋拿掉「歸屬」標題（2026-12-05）。
+
+PT 858cc6e：dobtor_meeting_minutes 18.0.4.5.1（待辦／建立待辦精靈的「會議記錄」可選多份）
+Helpdesk 7cc4cb0＋（提報按鈕精簡）：dobtor_helpdesk 18.0.4.0.2
+  （18.0.4.0.1：建立待辦精靈拿掉「歸屬」標題；
+   18.0.4.0.2：提報上方只留回覆／完成確認／指派、狀態列改 SLA 狀態、統計按鈕、完成確認可選棄案／客戶取消、
+   「轉成服務提報」併入改歸屬；
+   18.0.4.0.3：提報上隱藏「相關待辦」分頁、拿掉「工作待辦」統計按鈕；
+   18.0.4.0.4：拿掉提報的「拆分」，改為工作待辦「轉成獨立提報」；
+   18.0.4.0.5：「相關待辦」統一，提報與工作待辦＝提報＋它底下的工作，取代「工作待辦」分頁）
+PT dobtor_mail_activity 18.0.3.0.5：「新增相關待辦」改走建立待辦精靈（帶入同一張單據）。
+只補議題核心時用 --skip-mm（略過第 4 步會議記錄）。
+主機版本 → HEAD 之間只有上述 commit（已確認：c4eca08／aec4d8f）。dobtor_helpdesk_repair 在 admin 未安裝。
+只改畫面、欄位標籤與精靈欄位（新增一張精靈關聯表），預設不備份（--backup 可先做更新前備份）。
+
+  1. 確認：實例、兩個模組列、無進行中作業
+  2. 掃描 ProductivityTools 與 Helpdesk，確認目錄版本
+  3. （--backup）以現有程式更新 dobtor_mail_activity，做更新前備份
+  4. 下載 dobtor_meeting_minutes → 更新
+  5. 下載 dobtor_helpdesk → 更新
+  6. 驗證：版本、登入頁
+中途停止：修正後用 --from N 接著跑。
+"""
+import argparse
+import os
+import subprocess
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+import deploy_meeting_minutes_49 as base  # noqa: E402
+from deploy_meeting_minutes_49 import ro, rw, wait_rows, login_ok  # noqa: E402
+import deploy_helpdesk_v2_49 as v2  # noqa: E402
+
+PT = base.PT
+HELPDESK = v2.HELPDESK
+MA_ROW, MM_ROW, CORE_ROW = 3955, 3958, 21827
+ROWS = {MM_ROW: 'dobtor_meeting_minutes', MA_ROW: 'dobtor_mail_activity', CORE_ROW: 'dobtor_helpdesk'}
+VERSIONS = {
+    'dobtor_meeting_minutes': ('pt', '18.0.4.5.1'),
+    'dobtor_mail_activity': ('pt', '18.0.3.0.5'),
+    'dobtor_helpdesk': ('hd', '18.0.4.0.5'),
+}
+
+SQL = r'''
+import configparser, psycopg2
+c = configparser.ConfigParser(); c.read("/etc/odoo/odoo.conf"); o = c["options"]
+cn = psycopg2.connect(host=o.get("db_host"), port=o.get("db_port") or 5432, user=o.get("db_user"),
+                      password=o.get("db_password"), dbname="Dobtor18_admin")
+cn.set_session(readonly=True); cr = cn.cursor()
+cr.execute("SELECT name, state, latest_version FROM ir_module_module WHERE name IN %s ORDER BY name", (NAMES,))
+for name, state, ver in cr.fetchall():
+    print("MODULE", name, state, ver)
+cr.execute("""SELECT 1 FROM information_schema.tables WHERE table_name = 'mail_activity_create_wizard_note_rel'""")
+print("NOTE_REL", bool(cr.fetchone()))
+'''.replace('NAMES,', repr(tuple(VERSIONS)) + ',')
+
+
+def host():
+    out = subprocess.run(base.SSH + ['docker', 'exec', '-i', base.CONTAINER, 'python3', '-'],
+                         input=SQL, capture_output=True, text=True, timeout=120)
+    print(out.stdout.strip() or out.stderr.strip())
+    return out.stdout
+
+
+def module_state(out, name):
+    for line in out.splitlines():
+        parts = line.split()
+        if len(parts) >= 3 and parts[0] == 'MODULE' and parts[1] == name:
+            return parts[2], (parts[3] if len(parts) > 3 else None)
+    return None, None
+
+
+def scan(branch_id):
+    try:
+        rw('github.repository.branch', 'action_scan_now', [branch_id], unsafe=True)
+    except Exception as e:  # noqa: BLE001
+        print('  掃描回報：', str(e)[:300])
+
+
+def download(row_id, name, step):
+    rw('infrastructure.instance_module', 'action_direct_download', [row_id], unsafe=True)
+    if wait_rows([row_id], f'下載 {name}')[0]['op_state'] != 'done':
+        raise SystemExit(f'★ {name} 下載失敗，停止；修正後 --from {step}')
+
+
+def update(row_id, name, step, also=()):
+    rw('infrastructure.instance_module', 'action_direct_update', [row_id], unsafe=True)
+    wait_rows([row_id], f'更新 {name}')
+    out = host()
+    v2.host_log_tail()
+    for n in (name,) + tuple(also):
+        if module_state(out, n) != ('installed', VERSIONS[n][1]):
+            raise SystemExit(f'★ {n} 沒升到 {VERSIONS[n][1]}，先看上面 log；修正後 --from {step}')
+    print('  登入頁 200：', login_ok())
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--from', dest='start', type=int, default=1)
+    ap.add_argument('--backup', action='store_true')
+    ap.add_argument('--skip-mm', action='store_true', help='略過第 4 步（會議記錄已是新版）')
+    ap.add_argument('--skip-ma', action='store_true', help='略過第 5 步（待辦已是新版）')
+    args = ap.parse_args()
+    start = args.start
+
+    base.step(1, '確認目標')
+    inst = ro('infrastructure.instance', 'read', [base.INSTANCE], fields=['display_name'])[0]
+    assert inst['display_name'] == base.INSTANCE_NAME, inst
+    for r in ro('infrastructure.instance_module', 'read', list(ROWS) + [MA_ROW],
+                fields=['technical_name', 'instance_id', 'op_state', 'current_revision']):
+        assert r['instance_id'][0] == base.INSTANCE, r
+        assert r['id'] not in ROWS or r['technical_name'] == ROWS[r['id']], r
+        assert r['op_state'] not in ('queued', 'running'), f'有進行中作業，停止：{r}'
+        print(f'  列 {r["id"]} {r["technical_name"]} {r["current_revision"]}')
+    print(f'  實例 49 {inst["display_name"]}')
+    host()
+
+    if start <= 2:
+        base.step(2, '掃描目錄')
+        scan(PT['branch'])
+        scan(HELPDESK['branch'])
+        for name, (repo, ver) in VERSIONS.items():
+            v = base.module_version_id(name, PT if repo == 'pt' else HELPDESK)
+            assert v['version'] == ver, f'{name} 目錄版本 {v["version"]}，不是 {ver}，停止'
+        print('  目錄版本正確')
+
+    if start <= 3 and args.backup:
+        base.step(3, '先備份（以現有程式更新 dobtor_mail_activity，網站照常）')
+        rw('infrastructure.instance_module', 'action_direct_update', [MA_ROW],
+           unsafe=True, context={'pre_update_backup': True})
+        if wait_rows([MA_ROW], '更新（含備份）')[0]['op_state'] != 'done':
+            raise SystemExit('備份沒有完成，停止（還沒動到任何程式）')
+
+    if start <= 4 and not args.skip_mm:
+        base.step(4, '下載 dobtor_meeting_minutes → 更新')
+        download(MM_ROW, 'dobtor_meeting_minutes', 4)
+        update(MM_ROW, 'dobtor_meeting_minutes', 4)
+
+    if start <= 5 and not args.skip_ma:
+        base.step(5, '下載 dobtor_mail_activity → 更新（新增相關待辦走精靈）')
+        download(MA_ROW, 'dobtor_mail_activity', 5)
+        update(MA_ROW, 'dobtor_mail_activity', 5)
+
+    if start <= 6:
+        base.step(6, '下載 dobtor_helpdesk → 更新（相關待辦統一）')
+        download(CORE_ROW, 'dobtor_helpdesk', 6)
+        update(CORE_ROW, 'dobtor_helpdesk', 6)
+
+    base.step(7, '驗證')
+    out = host()
+    ok = all(module_state(out, n) == ('installed', v) for n, (_r, v) in VERSIONS.items()) \
+        and 'NOTE_REL True' in out
+    print('  登入頁 200：', login_ok())
+    print('\n結果：', '✅ 已上線（重新整理後台即可）' if ok else '⚠ 看上面輸出（版本與 NOTE_REL True）')
+
+
+if __name__ == '__main__':
+    main()
