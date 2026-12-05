@@ -22,7 +22,7 @@
                             <field name="active" widget="boolean_toggle"/>
                             <field name="user_id" widget="many2one_avatar_user"
                                    options="{'no_create': True}"/>
-                            <field name="activity_type_id" options="{'no_create': True}"/>
+                            <field name="activity_type_id" string="Action Type" options="{'no_create': True}"/>
                         </group>
                         <group name="schedule" string="Schedule Settings">
                             <field name="schedule_day"/>
@@ -67,7 +67,7 @@
             <list>
                 <field name="user_id" widget="many2one_avatar_user"/>
                 <field name="active" widget="boolean_toggle"/>
-                <field name="activity_type_id"/>
+                <field name="activity_type_id" string="Action Type"/>
                 <field name="schedule_day"/>
                 <field name="schedule_time"/>
                 <field name="target_model"/>
@@ -86,7 +86,7 @@
         <field name="arch" type="xml">
             <search string="Weekly Schedule Config">
                 <field name="user_id"/>
-                <field name="activity_type_id"/>
+                <field name="activity_type_id" string="Action Type"/>
                 <separator/>
                 <filter string="Enabled" name="active" domain="[('active', '=', True)]"/>
                 <filter string="Disabled" name="inactive" domain="[('active', '=', False)]"/>

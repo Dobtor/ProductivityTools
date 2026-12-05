@@ -6,10 +6,11 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-29 16:06+0000\n"
+"POT-Creation-Date: 2026-12-05 05:54+0000\n"
 "PO-Revision-Date: 2026-09-29 16:06+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
+"Language: \n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
@@ -279,6 +280,21 @@ msgstr ""
 "                        <span class=\"ms-1\">您是此待辦的發起人。排程操作（計畫日期、排程狀態）只能由負責人設定。</span>"
 
 #. module: dobtor_mail_activity
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity.mail_activity_merge_wizard_view_form
+msgid ""
+"<i class=\"fa fa-info-circle\"/>\n"
+"                    <span class=\"ms-1\" name=\"merge_intro\">\n"
+"                        The master activity survives. All other selected activities are\n"
+"                        archived and point at the master. This can be undone from the\n"
+"                        merged activity (\"Unmerge\").\n"
+"                    </span>"
+msgstr ""
+"<i class=\"fa fa-info-circle\"/>\n"
+"                    <span class=\"ms-1\" name=\"merge_intro\">\n"
+"                        主待辦保留；其餘選取的待辦會封存並指向主待辦。可在被併入的待辦上按「解除合併」復原。\n"
+"                    </span>"
+
+#. module: dobtor_mail_activity
 #: model_terms:ir.ui.view,arch_db:dobtor_mail_activity.mail_activity_transfer_wizard_view_form
 msgid ""
 "<i class=\"fa fa-info-circle\"/>\n"
@@ -308,8 +324,8 @@ msgstr "<i class=\"fa fa-star me-1\"/>重要"
 
 #. module: dobtor_mail_activity
 #: model_terms:ir.ui.view,arch_db:dobtor_mail_activity.mail_activity_view_kanban_schedule
-msgid "<i class=\"fa fa-tag\" title=\"Activity Type\"/>"
-msgstr "<i class=\"fa fa-tag\" title=\"待辦類型\"/>"
+msgid "<i class=\"fa fa-tag\" title=\"Action Type\"/>"
+msgstr "<i class=\"fa fa-tag\" title=\"安排動作\"/>"
 
 #. module: dobtor_mail_activity
 #: model_terms:ir.ui.view,arch_db:dobtor_mail_activity.mail_activity_view_kanban_created
@@ -411,6 +427,24 @@ msgstr "動作"
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_weekly_report__message_needaction
 msgid "Action Needed"
 msgstr "需要處理"
+
+#. module: dobtor_mail_activity
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity.mail_activity_create_wizard_view_form
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity.mail_activity_merge_wizard_view_form
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity.mail_activity_view_calendar_schedule
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity.mail_activity_view_form_created
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity.mail_activity_view_form_popup_inherit
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity.mail_activity_view_form_schedule
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity.mail_activity_view_form_unassigned
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity.mail_activity_view_kanban_created
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity.mail_activity_view_kanban_schedule
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity.mail_activity_view_list_created
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity.mail_activity_view_list_history
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity.weekly_schedule_config_view_form
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity.weekly_schedule_config_view_list
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity.weekly_schedule_config_view_search
+msgid "Action Type"
+msgstr "安排動作"
 
 #. module: dobtor_mail_activity
 #: model:ir.model.fields,help:dobtor_mail_activity.field_mail_activity_create_wizard__activity_category
@@ -570,10 +604,6 @@ msgstr "待辦轉移設定"
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_reassign_wizard__activity_type_name
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_transfer_wizard__activity_type_name
 #: model:ir.model.fields,field_description:dobtor_mail_activity.field_weekly_schedule_config__activity_type_id
-#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity.mail_activity_create_wizard_view_form
-#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity.mail_activity_view_form_created
-#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity.mail_activity_view_form_schedule
-#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity.mail_activity_view_form_unassigned
 msgid "Activity Type"
 msgstr "活動類型"
 
@@ -1951,6 +1981,11 @@ msgid "Has on demand responsible"
 msgstr "有隨需負責人"
 
 #. module: dobtor_mail_activity
+#: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity_create_wizard__hide_project_field
+msgid "Hide Project Field"
+msgstr "隱藏專案欄位"
+
+#. module: dobtor_mail_activity
 #: model_terms:ir.ui.view,arch_db:dobtor_mail_activity.activity_efficiency_metrics_view_search
 msgid "High Efficiency (>=4)"
 msgstr "高效率 (>=4)"
@@ -3070,6 +3105,17 @@ msgid "Postpone"
 msgstr "延期"
 
 #. module: dobtor_mail_activity
+#. odoo-javascript
+#. odoo-python
+#: code:addons/dobtor_mail_activity/models/mail_activity.py:0
+#: code:addons/dobtor_mail_activity/static/src/web/activity/activity_markasdone_patch.xml:0
+#: model:ir.actions.act_window,name:dobtor_mail_activity.action_mail_activity_postpone_wizard
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity.mail_activity_done_wizard_view_form
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity.mail_activity_postpone_wizard_view_form
+msgid "Postpone (Back to Waiting)"
+msgstr "延後（移回等待中）"
+
+#. module: dobtor_mail_activity
 #: model:ir.model,name:dobtor_mail_activity.model_mail_activity_postpone_wizard
 msgid "Postpone Activity Wizard"
 msgstr "延期待辦精靈"
@@ -3101,17 +3147,6 @@ msgstr "延期率"
 #: model_terms:ir.ui.view,arch_db:dobtor_mail_activity.mail_activity_postpone_wizard_view_form
 msgid "Postpone Reason"
 msgstr "延期原因"
-
-#. module: dobtor_mail_activity
-#. odoo-javascript
-#. odoo-python
-#: code:addons/dobtor_mail_activity/models/mail_activity.py:0
-#: code:addons/dobtor_mail_activity/static/src/web/activity/activity_markasdone_patch.xml:0
-#: model:ir.actions.act_window,name:dobtor_mail_activity.action_mail_activity_postpone_wizard
-#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity.mail_activity_done_wizard_view_form
-#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity.mail_activity_postpone_wizard_view_form
-msgid "Postpone (Back to Waiting)"
-msgstr "延後（移回等待中）"
 
 #. module: dobtor_mail_activity
 #: model:ir.model.fields.selection,name:dobtor_mail_activity.selection__mail_activity__schedule_origin__postponed
@@ -3216,6 +3251,12 @@ msgstr "快速操作"
 #: code:addons/dobtor_mail_activity/static/src/views/activity_kanban/activity_kanban_header.xml:0
 msgid "Quick add"
 msgstr "快速新增"
+
+#. module: dobtor_mail_activity
+#: model:ir.model.fields,field_description:dobtor_mail_activity.field_mail_activity__rating_ids
+#: model:ir.model.fields,field_description:dobtor_mail_activity.field_weekly_report__rating_ids
+msgid "Ratings"
+msgstr "評分"
 
 #. module: dobtor_mail_activity
 #. odoo-javascript
@@ -4098,13 +4139,6 @@ msgid "Turn this line into a to-do activity"
 msgstr "將這一行變成待辦"
 
 #. module: dobtor_mail_activity
-#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity.mail_activity_view_form_popup_inherit
-#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity.mail_activity_view_form_schedule
-#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity.mail_activity_view_list_history
-msgid "Type"
-msgstr "類型"
-
-#. module: dobtor_mail_activity
 #: model:ir.model.fields,help:dobtor_mail_activity.field_weekly_report__activity_exception_decoration
 msgid "Type of the exception activity on record."
 msgstr "記錄上的例外待辦類型。"
@@ -4501,18 +4535,3 @@ msgstr "次"
 #: model_terms:ir.ui.view,arch_db:dobtor_mail_activity.mail_activity_postpone_wizard_view_form
 msgid "times."
 msgstr "次。"
-
-#. module: dobtor_mail_activity
-#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity.mail_activity_merge_wizard_view_form
-msgid ""
-"<i class=\"fa fa-info-circle\"/>\n"
-"                    <span class=\"ms-1\" name=\"merge_intro\">\n"
-"                        The master activity survives. All other selected activities are\n"
-"                        archived and point at the master. This can be undone from the\n"
-"                        merged activity (\"Unmerge\").\n"
-"                    </span>"
-msgstr ""
-"<i class=\"fa fa-info-circle\"/>\n"
-"                    <span class=\"ms-1\" name=\"merge_intro\">\n"
-"                        主待辦保留；其餘選取的待辦會封存並指向主待辦。可在被併入的待辦上按「解除合併」復原。\n"
-"                    </span>"

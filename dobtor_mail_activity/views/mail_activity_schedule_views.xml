@@ -203,7 +203,7 @@
                     <group>
                         <!-- 左側 -->
                         <group>
-                            <field name="activity_type_id" string="Activity Type" options="{'no_create': True}"
+                            <field name="activity_type_id" string="Action Type" options="{'no_create': True}"
                                    readonly="not can_edit_as_creator"/>
                             <field name="date_deadline" string="Due Date"
                                    readonly="not can_edit_as_creator"/>
@@ -316,7 +316,7 @@
                 <field name="can_edit_as_assignee" column_invisible="1"/>
                 <field name="create_uid" string="Created By" widget="many2one_avatar_user" optional="show"/>
                 <field name="summary"/>
-                <field name="activity_type_id"/>
+                <field name="activity_type_id" string="Action Type"/>
                 <field name="user_id" string="Assign To" widget="many2one_avatar_user"
                        readonly="id"/>
                 <field name="urgency" widget="badge"
@@ -362,7 +362,7 @@
         <field name="arch" type="xml">
             <kanban default_group_by="user_id" class="o_kanban_mobile">
                 <field name="id"/>
-                <field name="activity_type_id"/>
+                <field name="activity_type_id" string="Action Type"/>
                 <field name="res_document_display"/>
                 <field name="summary"/>
                 <field name="date_deadline"/>
@@ -407,7 +407,7 @@
                                         <i class="fa fa-exclamation-circle"/> Urgent
                                     </span>
                                     <span class="badge rounded-pill text-bg-light">
-                                        <field name="activity_type_id"/>
+                                        <field name="activity_type_id" string="Action Type"/>
                                     </span>
                                 </div>
                             </div>
@@ -616,7 +616,7 @@
                     <group>
                         <!-- 左側 -->
                         <group>
-                            <field name="activity_type_id" string="Activity Type" options="{'no_create': True}"
+                            <field name="activity_type_id" string="Action Type" options="{'no_create': True}"
                                    readonly="not can_edit_as_creator"/>
                             <field name="date_deadline" string="Due Date"
                                    readonly="not can_edit_as_creator"/>
