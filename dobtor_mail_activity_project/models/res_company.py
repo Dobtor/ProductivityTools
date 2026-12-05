@@ -28,6 +28,15 @@ class ResCompany(models.Model):
              'is unaffected.',
     )
 
+    # 待辦隱藏「專案」（與 _crm 的「商機」）欄位：專案、商機改由關聯文件／心智圖推算。
+    # 預設關閉（其他實例不受影響）；dobtor_helpdesk 安裝／升級時打開。
+    dobtor_activity_hide_project_fields = fields.Boolean(
+        string='Hide Project / Opportunity on To-dos',
+        help='Hide the Project and Opportunity fields on to-dos and the Create To-do dialog: they are '
+             'derived from the linked document. Timesheets still go to the derived project, '
+             'otherwise to the default timesheet project.',
+    )
+
     # 注意：domain 不以 allow_timesheets 過濾（該欄位由 hr_timesheet 提供）；
     # 建立工時表記錄時於完成精靈驗證 project.allow_timesheets。
     default_timesheet_project_id = fields.Many2one(
@@ -153,6 +162,8 @@ class ResConfigSettings(models.TransientModel):
         readonly=False,
         domain="['|', ('company_id', '=', False), ('company_id', '=', company_id)]",
     )
+    dobtor_activity_hide_project_fields = fields.Boolean(
+        related='company_id.dobtor_activity_hide_project_fields', readonly=False)
     activity_cost_center_plan_id = fields.Many2one(
         related='company_id.activity_cost_center_plan_id', readonly=False)
     activity_personnel_cost_account_ids = fields.Many2many(

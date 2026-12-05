@@ -636,3 +636,28 @@ msgstr "簡易版：不分假別、加班與應計。裝了工時成本模組時
 #: model:ir.ui.menu,name:dobtor_mail_activity_project.menu_activity_cost_coverage
 msgid "Timesheet Coverage (Simple)"
 msgstr "工時覆蓋率（簡易）"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_res_company__dobtor_activity_hide_project_fields
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_res_config_settings__dobtor_activity_hide_project_fields
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_project.res_config_settings_view_form_activity_timesheet
+msgid "Hide Project / Opportunity on To-dos"
+msgstr "待辦隱藏專案／商機欄位"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,help:dobtor_mail_activity_project.field_res_company__dobtor_activity_hide_project_fields
+#: model:ir.model.fields,help:dobtor_mail_activity_project.field_res_config_settings__dobtor_activity_hide_project_fields
+msgid ""
+"Hide the Project and Opportunity fields on to-dos and the Create To-do "
+"dialog: they are derived from the linked document. Timesheets still go to "
+"the derived project, otherwise to the default timesheet project."
+msgstr "待辦與「建立待辦」不顯示專案、商機欄位，改由關聯文件推算。工時照樣記到推算出的專案，推算不出時記到預設工時專案。"
+
+#. module: dobtor_mail_activity_project
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_project.res_config_settings_view_form_activity_timesheet
+msgid ""
+"Project and opportunity are derived from the linked document (or the "
+"ownership mind map); timesheets go to the derived project, otherwise to the "
+"default timesheet project."
+msgstr "專案、商機由關聯文件（或歸屬心智圖）推算；工時記到推算出的專案，推算不出時記到預設工時專案。"
+

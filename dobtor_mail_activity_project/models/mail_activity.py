@@ -40,6 +40,8 @@ class MailActivity(models.Model):
         string='Timesheet Feature Enabled',
         compute='_compute_timesheet_feature_enabled',
     )
+    # 非儲存：公司設定「待辦隱藏專案／商機欄位」，供表單 invisible 綁定
+    hide_project_fields = fields.Boolean(compute='_compute_hide_project_fields')
     # 找得到工時專案才可登錄工時（完成時找不到會跳過工時，之後掛上專案可補登）
     can_log_timesheet = fields.Boolean(
         string='Can Log Timesheet',
@@ -51,6 +53,11 @@ class MailActivity(models.Model):
         """執行工時 = 所有登錄工時的總合。"""
         for activity in self:
             activity.actual_hours = sum(activity.timesheet_ids.mapped('unit_amount'))
+
+    def _compute_hide_project_fields(self):
+        hide = self.env.company.dobtor_activity_hide_project_fields
+        for activity in self:
+            activity.hide_project_fields = hide
 
     def _compute_timesheet_feature_enabled(self):
         enabled = self.env.company.dobtor_activity_timesheet_enabled

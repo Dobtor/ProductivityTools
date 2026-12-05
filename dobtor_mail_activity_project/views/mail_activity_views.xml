@@ -13,7 +13,8 @@
         <field name="inherit_id" ref="dobtor_mail_activity.mail_activity_view_form_popup_inherit"/>
         <field name="arch" type="xml">
             <xpath expr="//group[@name='activity_project_relation']/field[@name='partner_id']" position="after">
-                <field name="project_id" options="{'no_create': True}"/>
+                <field name="hide_project_fields" invisible="1"/>
+                <field name="project_id" options="{'no_create': True}" invisible="hide_project_fields"/>
             </xpath>
         </field>
     </record>
@@ -25,7 +26,8 @@
         <field name="inherit_id" ref="dobtor_mail_activity.mail_activity_view_form_schedule"/>
         <field name="arch" type="xml">
             <xpath expr="//group[@name='activity_project_relation']/group[field[@name='partner_id']]" position="after">
-                <group>
+                <group invisible="hide_project_fields">
+                    <field name="hide_project_fields" invisible="1"/>
                     <field name="project_id" options="{'no_create': True}"
                            readonly="not (can_edit_as_creator or can_edit_as_assignee)"/>
                 </group>

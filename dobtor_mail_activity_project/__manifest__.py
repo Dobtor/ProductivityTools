@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'Advanced Activity Management - Project & Timesheet',
-    'version': '18.0.1.2.1',
+    'version': '18.0.1.3.0',
     'category': 'Productivity',
     'summary': 'Project link and timesheet logging for Advanced Activity Management',
     'description': """

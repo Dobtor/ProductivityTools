@@ -88,7 +88,7 @@
         <field name="arch" type="xml">
             <xpath expr="//field[@name='project_id']" position="after">
                 <field name="lead_id" options="{'no_create': True}"
-                       domain="[('type', '=', 'opportunity')]"
+                       domain="[('type', '=', 'opportunity')]" invisible="hide_project_fields"
                        readonly="not (can_edit_as_creator or can_edit_as_assignee)"/>
             </xpath>
         </field>

@@ -9,6 +9,13 @@ class MailActivityCreateWizard(models.TransientModel):
 
     project_id = fields.Many2one('project.project', string='Project')
 
+    @api.model
+    def default_get(self, fields_list):
+        res = super().default_get(fields_list)
+        if self.env.company.dobtor_activity_hide_project_fields:
+            res['hide_project_field'] = True
+        return res
+
     @api.onchange('project_id')
     def _onchange_wizard_project(self):
         """選/改專案 → 客戶空則以專案客戶帶入（不覆蓋已選客戶）。"""

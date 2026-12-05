@@ -20,6 +20,11 @@
                         <field name="timesheet_project_id"
                                domain="['|', ('company_id', '=', False), ('company_id', '=', company_id)]"/>
                     </setting>
+                    <setting id="activity_hide_project_fields_setting"
+                             string="Hide Project / Opportunity on To-dos"
+                             help="Project and opportunity are derived from the linked document (or the ownership mind map); timesheets go to the derived project, otherwise to the default timesheet project.">
+                        <field name="dobtor_activity_hide_project_fields"/>
+                    </setting>
                     <setting id="activity_cost_center_setting"
                              string="Cost Center Analytic Plan"
                              help="Payroll is recorded on the cost centers; timesheets never carry them (they go to the project plan), so labour cost is not counted twice.">
