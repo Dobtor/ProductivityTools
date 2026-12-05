@@ -26,6 +26,12 @@ class MailActivityCreateWizard(models.TransientModel):
         help='Note whose to-do list will show this activity '
              '(independent of the target document).',
     )
+    # 會議記錄（可多份）：預設帶入來源筆記；建立後成為待辦的 note_ids
+    note_ids = fields.Many2many(
+        'note.note', 'mail_activity_create_wizard_note_rel', 'wizard_id', 'note_id',
+        string='Meeting Minutes',
+        help='Meeting minutes (notes) this to-do belongs to; several can be chosen.',
+    )
 
     @api.model
     def default_get(self, fields_list):
@@ -38,12 +44,18 @@ class MailActivityCreateWizard(models.TransientModel):
                 res['note_id'] = note_id
             elif ctx.get('active_model') == 'note.note' and ctx.get('active_id'):
                 res['note_id'] = ctx['active_id']
+        if 'note_ids' in fields_list and res.get('note_id') and not res.get('note_ids'):
+            res['note_ids'] = [(6, 0, [res['note_id']])]
         return res
 
     def _prepare_extra_activity_values(self):
         vals = super()._prepare_extra_activity_values()
-        # 一律明寫（清空時為 False），避免 context 的 default_note_id 又被 ORM 套回去
-        vals['note_id'] = self.note_id.id or False
+        # 一律明寫（清空時為 False），避免 context 的 default_note_id 又被 ORM 套回去。
+        # 來源參考＝原本的來源筆記（仍在會議記錄裡）否則第一份；會議記錄全部帶入
+        notes = self.note_ids
+        source = self.note_id if self.note_id in notes else notes[:1]
+        vals['note_id'] = source.id or False
+        vals['note_ids'] = [(6, 0, notes.ids)]
         return vals
 
 

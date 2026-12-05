@@ -12,16 +12,12 @@
         <field name="inherit_id" ref="dobtor_mail_activity.mail_activity_view_form_schedule"/>
         <field name="arch" type="xml">
             <xpath expr="//field[@name='res_document_display']" position="after">
-                <field name="note_id"
-                       readonly="not (can_edit_as_creator or can_edit_as_assignee)"
-                       options="{'no_create': True}"/>
-                <!-- 合併會把被併入者的筆記併進來，故可能多於一張；note_id（來源）必定是其中一員 -->
+                <!-- 會議記錄（可多份）：來源參考 note_id 必定是其中一份，由模型維護（拿掉時自動改成剩下的第一份） -->
+                <field name="note_id" invisible="1"/>
                 <field name="note_count" invisible="1"/>
                 <field name="note_ids" widget="many2many_tags"
-                       string="Referenced Notes"
                        readonly="not (can_edit_as_creator or can_edit_as_assignee)"
-                       options="{'no_create': True}"
-                       invisible="note_count &lt; 2"/>
+                       options="{'no_create': True}"/>
             </xpath>
         </field>
     </record>
@@ -99,8 +95,12 @@
         <field name="model">mail.activity.create.wizard</field>
         <field name="inherit_id" ref="dobtor_mail_activity.mail_activity_create_wizard_view_form"/>
         <field name="arch" type="xml">
-            <xpath expr="//field[@name='res_display']" position="after">
-                <field name="note_id" options="{'no_create': True}"/>
+            <!-- 會議記錄（可多份）放在「項目關聯」：關聯由這裡建立，不受「相關資訊」區塊是否顯示影響 -->
+            <xpath expr="//group[@name='activity_project_relation']" position="inside">
+                <group name="meeting_notes" colspan="2">
+                    <field name="note_id" invisible="1"/>
+                    <field name="note_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                </group>
             </xpath>
         </field>
     </record>

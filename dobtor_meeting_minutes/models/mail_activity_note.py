@@ -39,7 +39,7 @@ class MailActivity(models.Model):
     note_ids = fields.Many2many(
         'note.note',
         'mail_activity_note_rel', 'activity_id', 'note_id',
-        string='Referenced Notes',
+        string='Meeting Minutes',
         help='All notes referencing this activity (always includes the source '
              'reference). Merging an activity moves its notes here.',
     )
@@ -64,6 +64,8 @@ class MailActivity(models.Model):
         可能繞過。不變式一破，note.note 端只看 note_ids 的計數與清單就會漏掉
         那筆待辦（筆記上明明有來源關聯，統計卻是 0）。
         """
+        if self.env.context.get('skip_note_source_check'):
+            return
         for activity in self:
             if activity.note_id and activity.note_id not in activity.note_ids:
                 raise ValidationError(_(
@@ -96,6 +98,15 @@ class MailActivity(models.Model):
         return super().create([self._link_source_note(vals) for vals in vals_list])
 
     def write(self, vals):
+        if 'note_ids' in vals and 'note_id' not in vals:
+            # 會議記錄可增減多份：移除的若是來源參考，來源改成剩下的第一份（或清空），
+            # 不讓不變式擋住使用者在畫面上拿掉一份會議記錄
+            res = super(MailActivity, self.with_context(skip_note_source_check=True)).write(vals)
+            for activity in self:
+                if activity.note_id and activity.note_id not in activity.note_ids:
+                    super(MailActivity, activity).write({'note_id': activity.note_ids[:1].id or False})
+            self._check_note_id_in_note_ids()
+            return res
         return super().write(self._link_source_note(vals))
 
     def _guarded_related_fields(self):

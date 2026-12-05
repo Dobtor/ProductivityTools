@@ -194,6 +194,13 @@ def main():
 
     if start <= 8 and args.with_c5:
         base.step(8, '下載 dobtor_contract_helpdesk（C5）→ 更新')
+        if start > 2:
+            # 從中途接著跑時也要確認 Contract 目錄已是新版 C5，否則下載到的還是舊程式
+            scan(CONTRACT['branch'])
+            v = base.module_version_id('dobtor_contract_helpdesk', CONTRACT)
+            if v['version'] != C5_VERSION[1]:
+                raise SystemExit(f'★ Contract 目錄的 C5 是 {v["version"]}，不是 {C5_VERSION[1]}：'
+                                 f'合約 session 還沒把 C5 合併推上 Contract dev-18.0，停止（沒有下載）')
         download(C5_ROW, 'dobtor_contract_helpdesk', 8)
         update(C5_ROW, 'dobtor_contract_helpdesk', C5_VERSION[1], 8)
 

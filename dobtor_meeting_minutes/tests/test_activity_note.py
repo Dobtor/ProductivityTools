@@ -122,7 +122,9 @@ class TestNoteReviewFixes(TransactionCase):
             'summary': 'cleared', 'date_deadline': date.today(),
         })
         self.assertEqual(wiz.note_id, note)
-        wiz.note_id = False
+        self.assertEqual(wiz.note_ids, note, '會議記錄預設帶入來源筆記')
+        # 畫面上清的是「會議記錄」（可多份）
+        wiz.note_ids = False
         act_id = wiz.action_create_todo()['infos']['activity_id']
         act = self.env['mail.activity'].browse(act_id)
         self.assertFalse(act.note_id)

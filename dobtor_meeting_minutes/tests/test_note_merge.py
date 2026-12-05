@@ -2,7 +2,6 @@
 
 from datetime import date
 
-from odoo.exceptions import ValidationError
 from odoo.tests.common import TransactionCase, tagged
 
 
@@ -47,11 +46,15 @@ class TestActivityNoteMerge(TransactionCase):
         self.assertIn(self.note_b, act.note_ids,
                       'write 應自動把 note_id 併入 note_ids')
 
-    def test_03_constraint_rejects_broken_invariant(self):
+    def test_03_removing_notes_keeps_invariant(self):
+        """會議記錄可增減：拿掉來源筆記時，來源改成剩下的第一份；全部清空時來源也清空（不報錯）。"""
         act = self._make('constrained', note_id=self.note_a.id)
-        with self.assertRaises(ValidationError):
-            # 直接清空 note_ids 會讓 note_id 落單
-            act.write({'note_ids': [(5, 0, 0)]})
+        act.write({'note_ids': [(4, self.note_b.id)]})
+        act.write({'note_ids': [(3, self.note_a.id)]})
+        self.assertEqual(act.note_id, self.note_b)
+        act.write({'note_ids': [(5, 0, 0)]})
+        self.assertFalse(act.note_id)
+        self.assertFalse(act.note_ids)
 
     # ===== 合併規則 =====
 
