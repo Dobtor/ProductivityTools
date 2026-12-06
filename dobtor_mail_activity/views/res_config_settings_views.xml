@@ -14,7 +14,7 @@
                     <block title="Templates" name="activity_template_settings">
                         <setting id="activity_template_setting"
                                  string="Industry Template"
-                                 help="Choose an industry template and save: activity types, state flow, types, progress, stages and activity plans are added. Only missing data is added; nothing you changed is overwritten.">
+                                 help="Choose an industry template and save: activity types, state flow, types, progress, stages and activity plans are added. Existing settings are kept; options an ownership does not use are hidden from it when no to-do uses them.">
                             <field name="dobtor_activity_template"/>
                         </setting>
                     </block>

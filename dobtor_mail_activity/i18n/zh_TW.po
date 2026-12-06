@@ -4528,18 +4528,19 @@ msgstr "次。"
 #. module: dobtor_mail_activity
 #: model:ir.model.fields,help:dobtor_mail_activity.field_res_config_settings__dobtor_activity_template
 msgid ""
-"Choose an industry template and save to load it. Only missing data is added;"
-" existing settings are never overwritten. Clearing the choice keeps the "
-"loaded data."
-msgstr "選擇產業範本並儲存即可載入。只會新增缺少的資料，不會覆寫既有設定；清除選擇時，已載入的資料會保留。"
+"Choose an industry template and save to load it. Missing data is added and "
+"existing settings are kept; options an ownership does not use are hidden "
+"from it when no to-do uses them. Clearing the choice keeps the loaded data."
+msgstr "選擇產業範本並儲存即可載入。會新增缺少的資料並保留既有設定；某個歸屬用不到、也沒有待辦在用的選項，會從該歸屬隱藏。清除選擇時，已載入的資料會保留。"
 
 #. module: dobtor_mail_activity
 #: model_terms:ir.ui.view,arch_db:dobtor_mail_activity.res_config_settings_view_form_inherit_productivity
 msgid ""
 "Choose an industry template and save: activity types, state flow, types, "
-"progress, stages and activity plans are added. Only missing data is added; "
-"nothing you changed is overwritten."
-msgstr "選擇產業範本並儲存：會新增安排動作設定、狀態流程、類型、進度、階段和活動計畫。只會新增缺少的資料，不會覆寫你改過的設定。"
+"progress, stages and activity plans are added. Existing settings are kept; "
+"options an ownership does not use are hidden from it when no to-do uses "
+"them."
+msgstr "選擇產業範本並儲存：會新增安排動作設定、狀態流程、類型、進度、階段和活動計畫。既有設定會保留；某個歸屬用不到、也沒有待辦在用的選項，會從該歸屬隱藏。"
 
 #. module: dobtor_mail_activity
 #: model_terms:ir.ui.view,arch_db:dobtor_mail_activity.res_config_settings_view_form_inherit_productivity

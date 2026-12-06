@@ -30,8 +30,9 @@ class ResConfigSettings(models.TransientModel):
         selection=lambda self: self.env['mail.activity']._dobtor_activity_template_options(),
         string='Load Template',
         config_parameter='dobtor_mail_activity.activity_template',
-        help='Choose an industry template and save to load it. Only missing data is added; '
-             'existing settings are never overwritten. Clearing the choice keeps the loaded data.')
+        help='Choose an industry template and save to load it. Missing data is added and existing settings are kept; '
+             'options an ownership does not use are hidden from it when no to-do uses them. '
+             'Clearing the choice keeps the loaded data.')
 
     def set_values(self):
         ICP = self.env['ir.config_parameter'].sudo()

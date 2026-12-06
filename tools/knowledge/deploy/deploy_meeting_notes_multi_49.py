@@ -53,10 +53,10 @@ ROWS = {MM_ROW: 'dobtor_meeting_minutes', MA_ROW: 'dobtor_mail_activity', CORE_R
         MAP_ROW: 'dobtor_mail_activity_project', MAC_ROW: 'dobtor_mail_activity_crm'}
 VERSIONS = {
     'dobtor_meeting_minutes': ('pt', '18.0.4.5.6'),
-    'dobtor_mail_activity': ('pt', '18.0.3.0.10'),
-    'dobtor_mail_activity_project': ('pt', '18.0.1.3.1'),
-    'dobtor_mail_activity_crm': ('pt', '18.0.1.2.2'),
-    'dobtor_helpdesk': ('hd', '18.0.4.1.1'),
+    'dobtor_mail_activity': ('pt', '18.0.3.0.11'),
+    'dobtor_mail_activity_project': ('pt', '18.0.1.3.2'),
+    'dobtor_mail_activity_crm': ('pt', '18.0.1.2.3'),
+    'dobtor_helpdesk': ('hd', '18.0.4.1.2'),
 }
 
 SQL = r'''

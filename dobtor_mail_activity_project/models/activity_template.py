@@ -4,9 +4,15 @@ used as work types, one activity plan per task stage, and the task's "Apply Acti
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
+# 生命週期：(名稱, 對應的原生階段, 順序, 收合)。有原生階段的就沿用（待辦事項＝待啟動、進行中＝執行中、
+# 完成＝已結案、已取消＝取消），只新增「驗收中」「維運交接」，排在進行中與完成之間
 SOFTWARE_PROJECT_STAGES = [
-    ('待啟動', 31, False), ('執行中', 32, False), ('驗收中', 33, False),
-    ('維運交接', 34, False), ('已結案', 35, True), ('取消', 36, True),
+    ('待啟動', 'project.project_project_stage_0', 10, False),
+    ('執行中', 'project.project_project_stage_1', 15, False),
+    ('驗收中', None, 17, False),
+    ('維運交接', None, 18, False),
+    ('已結案', 'project.project_project_stage_2', 20, True),
+    ('取消', 'project.project_project_stage_3', 25, True),
 ]
 SOFTWARE_TEMPLATE_PROJECT = '軟體導入專案範本'
 
@@ -90,7 +96,9 @@ class MailActivity(models.Model):
         if group and group not in user_group.implied_ids:
             user_group.write({'implied_ids': [(4, group.id)]})
         PStage = env['project.project.stage'].with_context(active_test=False)
-        for name, sequence, fold in SOFTWARE_PROJECT_STAGES:
+        for name, native, sequence, fold in SOFTWARE_PROJECT_STAGES:
+            if native and env.ref(native, raise_if_not_found=False):
+                continue
             if not PStage.search_count([('name', '=', name)]):
                 PStage.create({'name': name, 'sequence': sequence, 'fold': fold})
         # 2. 活動計畫：每個任務階段一組
