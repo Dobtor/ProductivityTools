@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'Meeting Minutes',
-    'version': '18.0.4.5.3',
+    'version': '18.0.4.5.4',
     'category': 'Productivity',
     'summary': 'Notes and meeting minutes: personal notes, recording, transcription, AI summary and signatures',
     'description': """

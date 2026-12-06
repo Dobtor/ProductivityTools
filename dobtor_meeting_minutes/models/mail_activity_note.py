@@ -75,20 +75,6 @@ class MailActivity(models.Model):
             'context': {'create': False},
         }
 
-    def action_create_meeting_note(self):
-        """參考資料的「新增會議記錄」：建立一份會議記錄掛在這筆待辦上（沒有來源時設為來源），整頁打開編輯。"""
-        self.ensure_one()
-        vals = {'name': self.summary or _('Meeting Minutes'), 'note_type': 'meeting'}
-        partner = self.partner_id.commercial_partner_id
-        if partner and 'customer_partner_ids' in self.env['note.note']._fields:
-            vals['customer_partner_ids'] = [(6, 0, partner.ids)]
-        note = self.env['note.note'].create(vals)
-        link = {'note_ids': [(4, note.id)]}
-        if not self.note_id:
-            link['note_id'] = note.id
-        self.write(link)
-        return note.action_open_note_page()
-
     def action_open_source_note(self):
         """看板卡片：點來源會議記錄直接整頁打開。"""
         self.ensure_one()
