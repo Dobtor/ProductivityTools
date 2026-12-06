@@ -5,9 +5,13 @@
       security add-generic-password -s corpaas-knowledge-rpc -a admin -w
 ☠️ 2026-10-09：原本放在 /tmp 的 ro.py／rw.py 被 macOS 定期清理刪掉，而且密碼以明文存檔。
 """
+import http.client
 import json
 import os
+import socket
 import subprocess
+import time
+import urllib.error
 import urllib.request
 
 SETTINGS = os.environ.get('CORPAAS_KB_SETTINGS',
@@ -93,21 +97,41 @@ _SESSION = {}
 def _uid():
     if 'uid' not in _SESSION:
         _SESSION['pw'] = _password()
-        _SESSION['uid'] = _call('common', 'authenticate', DB, LOGIN, _SESSION['pw'], {})
+        _SESSION['uid'] = _retry_read(lambda: _call('common', 'authenticate', DB, LOGIN, _SESSION['pw'], {}))
         if not _SESSION['uid']:
             raise SystemExit('登入失敗：帳號或密碼不對')
     return _SESSION['uid']
 
 
+# 網路斷線（熱點不穩、TLS 握手被重置、讀取逾時）：唯讀呼叫可以安全重試；寫入呼叫不重試，避免同一個動作送兩次
+NETWORK_ERRORS = (urllib.error.URLError, ConnectionError, TimeoutError, socket.timeout,
+                  http.client.RemoteDisconnected, http.client.IncompleteRead)
+READ_RETRIES = 5
+
+
+def _retry_read(fn, *args):
+    for attempt in range(1, READ_RETRIES + 1):
+        try:
+            return fn(*args)
+        except NETWORK_ERRORS as err:
+            if attempt == READ_RETRIES:
+                raise
+            wait = 5 * attempt
+            print(f'  ⚠ 網路斷線（{str(err)[:60]}），{wait} 秒後重試唯讀呼叫（{attempt}/{READ_RETRIES - 1}）', flush=True)
+            time.sleep(wait)
+
+
 def ro(model, method, *args, **kw):
-    """唯讀呼叫（只允許讀取方法）。"""
+    """唯讀呼叫（只允許讀取方法）。網路斷線會自動重試。"""
     if method not in READ_METHODS:
         raise ValueError('ro() 只允許讀取方法：%s' % method)
-    return _call('object', 'execute_kw', DB, _uid(), _SESSION['pw'], model, method, list(args), kw)
+    return _retry_read(lambda: _call('object', 'execute_kw', DB, _uid(), _SESSION['pw'],
+                                     model, method, list(args), kw))
 
 
 def rw(model, method, *args, unsafe=False, **kw):
-    """會寫入正式機的呼叫：只允許 WRITE_METHODS；其他方法（write、unlink…）要明確 unsafe=True。"""
+    """會寫入正式機的呼叫：只允許 WRITE_METHODS；其他方法（write、unlink…）要明確 unsafe=True。
+    網路斷線不自動重試（可能已經送出）：斷線時先用 ro 查控制台狀態，再決定要不要重送。"""
     if method not in WRITE_METHODS and not unsafe:
         raise ValueError('rw() 不允許 %s.%s（要改資料請明確傳 unsafe=True）' % (model, method))
     return _call('object', 'execute_kw', DB, _uid(), _SESSION['pw'], model, method, list(args), kw)
