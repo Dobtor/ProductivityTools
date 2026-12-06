@@ -12,9 +12,33 @@
         <field name="inherit_id" ref="dobtor_mail_activity.mail_activity_view_form_schedule"/>
         <field name="arch" type="xml">
             <xpath expr="//field[@name='res_document_display']" position="after">
-                <!-- 會議記錄（可多份）：來源參考 note_id 必定是其中一份，由模型維護（拿掉時自動改成剩下的第一份） -->
+                <!-- 會議記錄（可多份）：來源參考 note_id 必定是其中一份，由模型維護（拿掉時自動改成剩下的第一份）。
+                     放在「參考資料」相關文件下面：清單可整頁開啟，按鈕可新增會議記錄。 -->
                 <field name="note_id" invisible="1"/>
                 <field name="note_count" invisible="1"/>
+                <field name="note_hidden_count" invisible="1"/>
+                <div colspan="2" class="d-flex align-items-center justify-content-between mt-2">
+                    <span class="o_form_label">Meeting Minutes</span>
+                    <button name="action_create_meeting_note" type="object" string="New Meeting Minutes"
+                            class="btn-link p-0" icon="fa-plus"
+                            invisible="not (can_edit_as_creator or can_edit_as_assignee)"/>
+                </div>
+                <div colspan="2" class="alert alert-warning py-1 mb-1" role="status" invisible="not note_hidden_count">
+                    <field name="note_hidden_count" readonly="1" class="d-inline"/>
+                    <span class="ms-1">more meeting minutes are linked that you are not allowed to see.</span>
+                </div>
+                <field name="note_ids" nolabel="1" colspan="2"
+                       readonly="not (can_edit_as_creator or can_edit_as_assignee)"
+                       options="{'no_create': True}">
+                    <list editable="bottom" create="0" decoration-bf="id == parent.note_id">
+                        <field name="create_date" string="Date" options="{'show_time': False}" readonly="1"/>
+                        <field name="name" string="Title" readonly="1"/>
+                        <field name="customer_partner_ids" widget="many2many_tags" readonly="1" optional="hide"/>
+                        <field name="activity_preview" readonly="1" optional="hide"/>
+                        <button name="action_open_note_page" type="object" icon="fa-external-link"
+                                title="Open" string="Open"/>
+                    </list>
+                </field>
             </xpath>
             <!-- 會議記錄改成分頁清單：看得到日期、客戶、摘要，可整頁開啟（取代點不開的標籤） -->
             <xpath expr="//div[@name='button_box']" position="inside">
@@ -22,26 +46,6 @@
                         icon="fa-sticky-note-o" invisible="not note_count">
                     <field name="note_count" widget="statinfo" string="Meeting Minutes"/>
                 </button>
-            </xpath>
-            <xpath expr="//notebook/page[@name='note']" position="after">
-                <page string="Meeting Minutes" name="meeting_notes">
-                    <field name="note_hidden_count" invisible="1"/>
-                    <div class="alert alert-warning" role="status" invisible="not note_hidden_count">
-                        <field name="note_hidden_count" readonly="1" class="d-inline"/>
-                        <span class="ms-1">more meeting minutes are linked that you are not allowed to see.</span>
-                    </div>
-                    <field name="note_ids" readonly="not (can_edit_as_creator or can_edit_as_assignee)"
-                           options="{'no_create': True}">
-                        <list editable="bottom" create="0" decoration-bf="id == parent.note_id">
-                            <field name="create_date" string="Date" options="{'show_time': False}" readonly="1"/>
-                            <field name="name" string="Title" readonly="1"/>
-                            <field name="customer_partner_ids" widget="many2many_tags" readonly="1" optional="show"/>
-                            <field name="activity_preview" readonly="1"/>
-                            <button name="action_open_note_page" type="object" icon="fa-external-link"
-                                    title="Open" string="Open"/>
-                        </list>
-                    </field>
-                </page>
             </xpath>
         </field>
     </record>

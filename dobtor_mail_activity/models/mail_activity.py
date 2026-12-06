@@ -1437,17 +1437,8 @@ class MailActivity(models.Model):
 
 
     def action_open_relation(self):
-        """表單上的「關聯」：開精靈顯示掛載的單據與客戶，可開啟單據；修改關聯的入口（如改歸屬）放在精靈裡。"""
-        self.ensure_one()
-        return {
-            'type': 'ir.actions.act_window',
-            'name': _('Relation'),
-            'res_model': 'mail.activity.relation.wizard',
-            'view_mode': 'form',
-            'views': [(False, 'form')],
-            'target': 'new',
-            'context': {'default_activity_id': self.id},
-        }
+        """表單上的「關聯」：直接以彈窗打開掛載的單據（改歸屬改由提報上方的歸屬標籤進入）。"""
+        return self.action_open_document()
 
     def action_open_document(self):
         """「關聯」按鈕：以彈窗打開掛載的單據"""

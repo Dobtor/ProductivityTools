@@ -4140,3 +4140,13 @@ msgid ""
 "<span class=\"ms-1\">more meeting minutes are linked that you are not "
 "allowed to see.</span>"
 msgstr "<span class=\"ms-1\">份會議記錄掛在這筆待辦上，但你沒有權限查看。</span>"
+
+#. module: dobtor_meeting_minutes
+#: model_terms:ir.ui.view,arch_db:dobtor_meeting_minutes.mail_activity_view_form_schedule_note
+msgid "<span class=\"o_form_label\">Meeting Minutes</span>"
+msgstr "<span class=\"o_form_label\">會議記錄</span>"
+
+#. module: dobtor_meeting_minutes
+#: model_terms:ir.ui.view,arch_db:dobtor_meeting_minutes.mail_activity_view_form_schedule_note
+msgid "New Meeting Minutes"
+msgstr "新增會議記錄"

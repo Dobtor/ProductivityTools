@@ -157,9 +157,9 @@
                     <button name="action_merge_into" type="object"
                             string="Merge Into"
                             invisible="not active or merged_into_id"/>
-                    <!-- 「關聯」：精靈顯示掛載單據與客戶，可開啟單據；改歸屬等修改入口在精靈裡 -->
+                    <!-- 「關聯」：以彈窗打開掛載的單據；沒有掛單據的獨立待辦不顯示 -->
                     <button name="action_open_relation" type="object"
-                            string="Document"/>
+                            string="Document" invisible="not res_id"/>
                     <!-- 我的待辦已合併歷史，會直接開到已封存記錄：需要還原入口
                          （原本只存在於 mail_activity_view_list_history）。
                          已合併者不可單獨還原（會與主待辦重複）→ 改走解除合併。 -->
@@ -248,8 +248,8 @@
 
 
                     <group name="activity_info_schedule">
-                        <!-- 關聯資訊 -->
-                        <group string="Related Information">
+                        <!-- 參考資料：相關文件（會議記錄模組在下面加會議記錄） -->
+                        <group string="Reference Materials" name="reference_info">
                             <!-- 未關聯 → 目標文件選取器；已關聯 → 相關文件唯讀標籤。互斥 -->
                             <field name="target_ref" string="Target Document"
                                    invisible="res_model_id and res_id"

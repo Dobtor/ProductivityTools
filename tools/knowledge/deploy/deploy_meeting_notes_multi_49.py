@@ -8,12 +8,14 @@ Helpdesk 7cc4cb0＋（提報按鈕精簡）：dobtor_helpdesk 18.0.4.0.2
    18.0.4.0.3：提報上隱藏「相關待辦」分頁、拿掉「工作待辦」統計按鈕；
    18.0.4.0.4：拿掉提報的「拆分」，改為工作待辦「轉成獨立提報」；
    18.0.4.0.5：「相關待辦」統一，提報與工作待辦＝提報＋它底下的工作，取代「工作待辦」分頁）
-   18.0.4.0.5 另含改歸屬與轉移分工；18.0.4.0.6：「併入」取代「併入既有提報」；18.0.4.0.7：改歸屬心智圖全寬；18.0.4.0.8：結案（原完成確認）登記工時、一併取消工作待辦；遷移把殘留的「議題」中文改成「提報」；18.0.4.0.9：「預覽客戶畫面」改「網頁」
+   18.0.4.0.5 另含改歸屬與轉移分工；18.0.4.0.6：「併入」取代「併入既有提報」；18.0.4.0.7：改歸屬心智圖全寬；18.0.4.0.8：結案（原完成確認）登記工時、一併取消工作待辦；遷移把殘留的「議題」中文改成「提報」；18.0.4.0.9：「預覽客戶畫面」改「網頁」；18.0.4.0.10：標籤方塊置中、緊急程度／重要性標籤可點選切換
 PT dobtor_mail_activity 18.0.3.0.5：「新增相關待辦」改走建立待辦精靈（帶入同一張單據）；
                         18.0.3.0.6：所有待辦表單加「併入」、表單加統計按鈕區；
                         18.0.3.0.7：清單批次「合併待辦」改叫「併入」（post-migrate 改動作中文名）；修正併入下拉搜尋報錯；
+                        18.0.3.0.9：表單「相關資訊」改名「參考資料」；
                         18.0.3.0.8：「文件」按鈕改「關聯」，開關聯精靈（可彈窗開啟單據，改歸屬在精靈裡）；待辦表單「項目關聯」移到最後、分頁上方（議題核心 18.0.4.0.9 依賴其 activity_info_schedule 群組名，須先更新待辦模組）。
 只補待辦模組：--skip-mm --skip-hd
+PT dobtor_meeting_minutes 18.0.4.5.3：會議記錄從分頁移到「參考資料」相關文件下面，可「新增會議記錄」；
 PT dobtor_meeting_minutes 18.0.4.5.2：待辦的會議記錄改成分頁清單（日期、標題、客戶、摘要、整頁開啟）、
                         統計按鈕「會議記錄 N」、看板點來源會議記錄可開啟。
 ★ 順序：dobtor_mail_activity（統計按鈕區）要先於 dobtor_meeting_minutes 與 dobtor_helpdesk。
@@ -45,9 +47,9 @@ HELPDESK = v2.HELPDESK
 MA_ROW, MM_ROW, CORE_ROW = 3955, 3958, 21827
 ROWS = {MM_ROW: 'dobtor_meeting_minutes', MA_ROW: 'dobtor_mail_activity', CORE_ROW: 'dobtor_helpdesk'}
 VERSIONS = {
-    'dobtor_meeting_minutes': ('pt', '18.0.4.5.2'),
-    'dobtor_mail_activity': ('pt', '18.0.3.0.8'),
-    'dobtor_helpdesk': ('hd', '18.0.4.0.9'),
+    'dobtor_meeting_minutes': ('pt', '18.0.4.5.3'),
+    'dobtor_mail_activity': ('pt', '18.0.3.0.9'),
+    'dobtor_helpdesk': ('hd', '18.0.4.0.10'),
 }
 
 SQL = r'''
@@ -142,7 +144,16 @@ def main():
             raise SystemExit('備份沒有完成，停止（還沒動到任何程式）')
 
     if start <= 4 and not args.skip_ma:
-        base.step(4, '下載 dobtor_mail_activity → 更新（相關待辦、併入、統計按鈕區）')
+        # ★ 更新待辦模組時，依賴它的議題核心也會一起升級（用主機上的檔案）。議題核心的畫面錨定待辦模組的按鈕名稱，
+        #   主機上若還是舊版議題核心 → 新待辦畫面找不到舊錨點 → ParseError（12/06 18.0.3.0.8 第一次部署失敗）。
+        #   所以先只下載議題核心，讓兩邊檔案同時是新版，再更新待辦模組。
+        if not args.skip_hd:
+            base.step(4, '先下載 dobtor_helpdesk（只下載，讓依賴它的升級用新檔）')
+            download(CORE_ROW, 'dobtor_helpdesk', 4)
+        if not args.skip_mm:
+            base.step(4, '先下載 dobtor_meeting_minutes（只下載，理由同上）')
+            download(MM_ROW, 'dobtor_meeting_minutes', 4)
+        base.step(4, '下載 dobtor_mail_activity → 更新（議題核心一起升級）')
         download(MA_ROW, 'dobtor_mail_activity', 4)
         update(MA_ROW, 'dobtor_mail_activity', 4)
 

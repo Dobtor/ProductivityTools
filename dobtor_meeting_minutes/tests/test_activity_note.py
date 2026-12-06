@@ -61,6 +61,23 @@ class TestActivityNoteLink(TransactionCase):
         self.assertEqual(set(self.env['note.note'].search(activity.action_view_notes()['domain']).ids),
                          {self.note.id, other.id})
 
+    def test_12_create_meeting_note_from_activity(self):
+        """參考資料的「新增會議記錄」：建立會議記錄掛在待辦上，沒有來源時設為來源，整頁開啟。"""
+        activity = self.env['mail.activity'].create({
+            'summary': '新增會議記錄測試',
+            'activity_type_id': self.activity_type.id,
+            'res_model_id': self.env['ir.model']._get('note.note').id,
+            'res_id': self.note.id,
+            'date_deadline': date.today(),
+        })
+        action = activity.action_create_meeting_note()
+        note = self.env['note.note'].browse(action['res_id'])
+        self.assertEqual(note.note_type, 'meeting')
+        self.assertEqual(note.name, '新增會議記錄測試')
+        self.assertIn(note, activity.note_ids)
+        self.assertEqual(activity.note_id, note)
+        self.assertEqual(action['target'], 'current')
+
     def test_13_transfer_activity(self):
         """測試轉移待辦功能"""
         # 建立另一個目標文件 (res.partner)
