@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="dobtor_meeting_minutes.NoteLinksField">
+        <div class="o_note_links d-flex flex-column gap-1 w-100">
+            <t t-foreach="notes" t-as="note" t-key="note.id">
+                <div class="d-flex align-items-center gap-2">
+                    <a href="#" class="o_note_link text-truncate" t-on-click.prevent="() => this.openNote(note)"
+                       t-esc="note.data.display_name"/>
+                    <button t-if="!props.readonly" type="button" class="btn btn-link p-0 text-muted o_note_unlink"
+                            title="Unlink" aria-label="Unlink" t-on-click="() => this.unlink(note)">
+                        <i class="fa fa-times" aria-hidden="true"/>
+                    </button>
+                </div>
+            </t>
+            <button t-if="!props.readonly" type="button" class="btn btn-link p-0 align-self-start o_note_add"
+                    t-on-click="openSelect">
+                <i class="fa fa-plus me-1" aria-hidden="true"/>Add Existing Meeting Minutes
+            </button>
+        </div>
+    </t>
+</templates>

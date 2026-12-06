@@ -4142,6 +4142,14 @@ msgid ""
 msgstr "<span class=\"ms-1\">份會議記錄掛在這筆待辦上，但你沒有權限查看。</span>"
 
 #. module: dobtor_meeting_minutes
-#: model_terms:ir.ui.view,arch_db:dobtor_meeting_minutes.mail_activity_view_form_schedule_note
-msgid "Add existing meeting minutes…"
-msgstr "加入既有的會議記錄…"
+#. odoo-javascript
+#: code:addons/dobtor_meeting_minutes/static/src/web/note_links/note_links_field.js:0
+#: code:addons/dobtor_meeting_minutes/static/src/web/note_links/note_links_field.xml:0
+msgid "Add Existing Meeting Minutes"
+msgstr "加入既有會議記錄"
+
+#. module: dobtor_meeting_minutes
+#. odoo-javascript
+#: code:addons/dobtor_meeting_minutes/static/src/web/note_links/note_links_field.xml:0
+msgid "Unlink"
+msgstr "解除關聯"
