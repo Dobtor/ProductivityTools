@@ -272,6 +272,7 @@ msgstr ""
 
 #. module: dobtor_mail_activity
 #: model_terms:ir.ui.view,arch_db:dobtor_mail_activity.mail_activity_view_form_created
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity.mail_activity_view_form_schedule
 msgid ""
 "<i class=\"fa fa-info-circle\"/>\n"
 "                        <span class=\"ms-1\">You are the creator of this activity. Schedule operations (planned date, schedule status) can only be set by the assignee.</span>"

@@ -131,16 +131,17 @@
             <form string="Activity" js_class="activity_form" class="o_activity_form_view">
                 <header>
                     <!-- 操作按鈕置於 header 最左（與 statusbar 同排，Odoo 標準位置） -->
+                    <!-- 「待辦總覽」也用這張表單：指派給別人的待辦，完成、延後、排程只給負責人 -->
                     <button name="action_done_wizard" type="object"
                             string="Complete" class="btn-primary"
-                            invisible="not active"/>
+                            invisible="not active or (user_id and not can_edit_as_assignee)"/>
                     <!-- 已完成待辦：延續新增待辦（帶入標題/類型/關聯開建立精靈）-->
                     <button name="action_continue_new_activity" type="object"
                             string="Continue with New To-do" class="btn-primary"
                             invisible="activity_status != 'done'"/>
                     <button name="action_postpone_wizard" type="object"
                             string="Postpone"
-                            invisible="not active or not planned_date"/>
+                            invisible="not active or not planned_date or not can_edit_as_assignee"/>
                     <button name="action_transfer_activity" type="object"
                             string="Transfer"/>
                     <button name="action_claim_activity" type="object"
@@ -170,7 +171,7 @@
                             string="Unmerge"
                             invisible="not merged_into_id"/>
                     <field name="schedule_status" widget="statusbar"
-                           options="{'clickable': '1'}"/>
+                           options="{'clickable': '1'}" readonly="not can_edit_as_assignee"/>
                 </header>
                 <sheet>
                     <!-- 統計按鈕區：由延伸模組（會議記錄、服務支援…）放按鈕 -->
@@ -195,6 +196,13 @@
                     <field name="user_id" invisible="1"/>
                     <field name="source_message_id" invisible="1"/>
                     <field name="activity_status" invisible="1"/>
+
+                    <!-- 「待辦總覽」開到自己建立、指派給別人的待辦：提示排程只能由負責人設定 -->
+                    <div class="alert alert-info" role="alert"
+                         invisible="can_edit_as_assignee or not can_edit_as_creator">
+                        <i class="fa fa-info-circle"/>
+                        <span class="ms-1">You are the creator of this activity. Schedule operations (planned date, schedule status) can only be set by the assignee.</span>
+                    </div>
 
                     <!-- 隱藏欄位 -->
                     <field name="id" invisible="1"/>

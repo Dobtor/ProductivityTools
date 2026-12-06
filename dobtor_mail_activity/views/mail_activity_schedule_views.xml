@@ -796,7 +796,7 @@
         <field name="view_ids" eval="[(5, 0, 0),
             (0, 0, {'view_mode': 'list', 'view_id': ref('mail_activity_view_list_created')}),
             (0, 0, {'view_mode': 'kanban', 'view_id': ref('mail_activity_view_kanban_created')}),
-            (0, 0, {'view_mode': 'form', 'view_id': ref('mail_activity_view_form_created')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('mail_activity_view_form_schedule')}),
         ]"/>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">No activities yet</p>
