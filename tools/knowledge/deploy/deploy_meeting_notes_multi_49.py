@@ -56,7 +56,7 @@ VERSIONS = {
     'dobtor_mail_activity': ('pt', '18.0.3.0.12'),
     'dobtor_mail_activity_project': ('pt', '18.0.1.3.2'),
     'dobtor_mail_activity_crm': ('pt', '18.0.1.2.3'),
-    'dobtor_helpdesk': ('hd', '18.0.4.1.2'),
+    'dobtor_helpdesk': ('hd', '18.0.4.2.0'),
 }
 
 SQL = r'''
