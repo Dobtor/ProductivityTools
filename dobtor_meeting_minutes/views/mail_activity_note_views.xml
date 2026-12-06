@@ -18,18 +18,18 @@
                 <field name="note_count" invisible="1"/>
                 <field name="note_hidden_count" invisible="1"/>
                 <!-- 參考資料（會議記錄）：一行一個可點的標題（整頁開啟）、同列後方 × 解除關聯；「加入既有會議記錄」開選擇視窗 -->
-                <field name="note_ids" string="Meeting Minutes" widget="note_links"
+                <field name="note_ids" string="Reference Materials" widget="note_links"
                        readonly="not (can_edit_as_creator or can_edit_as_assignee)"/>
                 <div colspan="2" class="alert alert-warning py-1 mb-1" role="status" invisible="not note_hidden_count">
                     <field name="note_hidden_count" readonly="1" class="d-inline"/>
-                    <span class="ms-1">more meeting minutes are linked that you are not allowed to see.</span>
+                    <span class="ms-1">more reference materials are linked that you are not allowed to see.</span>
                 </div>
             </xpath>
             <!-- 會議記錄改成分頁清單：看得到日期、客戶、摘要，可整頁開啟（取代點不開的標籤） -->
             <xpath expr="//div[@name='button_box']" position="inside">
                 <button name="action_view_notes" type="object" class="oe_stat_button"
                         icon="fa-sticky-note-o" invisible="not note_count">
-                    <field name="note_count" widget="statinfo" string="Meeting Minutes"/>
+                    <field name="note_count" widget="statinfo" string="Reference Materials"/>
                 </button>
             </xpath>
         </field>
@@ -115,7 +115,7 @@
             <xpath expr="//group[@name='activity_project_relation']" position="inside">
                 <group name="meeting_notes" colspan="2">
                     <field name="note_id" invisible="1"/>
-                    <field name="note_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                    <field name="note_ids" string="Reference Materials" widget="many2many_tags" options="{'no_create': True}"/>
                 </group>
             </xpath>
         </field>

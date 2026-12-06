@@ -7,3 +7,4 @@ from . import mail_activity
 from . import project_project
 from . import res_company
 from . import sale_order
+from . import activity_template

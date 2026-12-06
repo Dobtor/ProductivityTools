@@ -1583,9 +1583,9 @@ msgstr "會議"
 #. odoo-javascript
 #. odoo-python
 #: code:addons/dobtor_meeting_minutes/models/calendar_event.py:0
-#: code:addons/dobtor_meeting_minutes/models/mail_activity_note.py:0
 #: code:addons/dobtor_meeting_minutes/models/res_users.py:0
 #: code:addons/dobtor_meeting_minutes/static/src/views/calendar_popover/calendar_popover_patch.xml:0
+#: code:addons/dobtor_meeting_minutes/static/src/web/note_links/note_links_field.js:0
 #: model:ir.actions.act_window,name:dobtor_meeting_minutes.action_meeting_minutes
 #: model:ir.actions.report,name:dobtor_meeting_minutes.action_report_meeting_minutes
 #: model:ir.model.fields,field_description:dobtor_meeting_minutes.field_calendar_event__note_ids
@@ -1602,7 +1602,6 @@ msgstr "會議"
 #: model:ir.model.fields.selection,name:dobtor_meeting_minutes.selection__note_template__note_type__meeting
 #: model:ir.ui.menu,name:dobtor_meeting_minutes.menu_meeting_minutes
 #: model:ir.ui.menu,name:dobtor_meeting_minutes.menu_notebook_root
-#: model_terms:ir.ui.view,arch_db:dobtor_meeting_minutes.mail_activity_view_form_schedule_note
 #: model_terms:ir.ui.view,arch_db:dobtor_meeting_minutes.portal_my_home_meeting
 #: model_terms:ir.ui.view,arch_db:dobtor_meeting_minutes.portal_my_home_menu_meeting
 #: model_terms:ir.ui.view,arch_db:dobtor_meeting_minutes.portal_my_meetings
@@ -2391,6 +2390,8 @@ msgid "Related Events"
 msgstr "相關活動"
 
 #. module: dobtor_meeting_minutes
+#. odoo-javascript
+#: code:addons/dobtor_meeting_minutes/static/src/web/note_links/note_links_field.js:0
 #: model:ir.model.fields,field_description:dobtor_meeting_minutes.field_mail_activity_action_wizard_mixin__note_id
 #: model:ir.model.fields,field_description:dobtor_meeting_minutes.field_mail_activity_cancel_wizard__note_id
 #: model:ir.model.fields,field_description:dobtor_meeting_minutes.field_mail_activity_create_wizard__note_id
@@ -4135,21 +4136,29 @@ msgid "You do not have access to this meeting minutes."
 msgstr "你沒有權限查看這份會議記錄。"
 
 #. module: dobtor_meeting_minutes
+#. odoo-javascript
+#: code:addons/dobtor_meeting_minutes/static/src/web/note_links/note_links_field.xml:0
+msgid "Unlink"
+msgstr "解除關聯"
+
+#. module: dobtor_meeting_minutes
+#. odoo-python
+#: code:addons/dobtor_meeting_minutes/models/mail_activity_note.py:0
+#: model_terms:ir.ui.view,arch_db:dobtor_meeting_minutes.mail_activity_create_wizard_view_form_note
+#: model_terms:ir.ui.view,arch_db:dobtor_meeting_minutes.mail_activity_view_form_schedule_note
+msgid "Reference Materials"
+msgstr "參考資料"
+
+#. module: dobtor_meeting_minutes
 #: model_terms:ir.ui.view,arch_db:dobtor_meeting_minutes.mail_activity_view_form_schedule_note
 msgid ""
-"<span class=\"ms-1\">more meeting minutes are linked that you are not "
+"<span class=\"ms-1\">more reference materials are linked that you are not "
 "allowed to see.</span>"
-msgstr "<span class=\"ms-1\">份會議記錄掛在這筆待辦上，但你沒有權限查看。</span>"
+msgstr "<span class=\"ms-1\">份參考資料掛在這筆待辦上，但你沒有權限查看。</span>"
 
 #. module: dobtor_meeting_minutes
 #. odoo-javascript
 #: code:addons/dobtor_meeting_minutes/static/src/web/note_links/note_links_field.js:0
 #: code:addons/dobtor_meeting_minutes/static/src/web/note_links/note_links_field.xml:0
-msgid "Add Existing Meeting Minutes"
-msgstr "加入既有會議記錄"
-
-#. module: dobtor_meeting_minutes
-#. odoo-javascript
-#: code:addons/dobtor_meeting_minutes/static/src/web/note_links/note_links_field.xml:0
-msgid "Unlink"
-msgstr "解除關聯"
+msgid "Add Existing Reference Materials"
+msgstr "加入既有的參考資料"

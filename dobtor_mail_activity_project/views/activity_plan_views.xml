@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- 任務階段＝類型：階段的預設活動計畫（決策 66） -->
+    <record id="task_type_edit_dobtor_activity_plan" model="ir.ui.view">
+        <field name="name">project.task.type.form.dobtor.activity.plan</field>
+        <field name="model">project.task.type</field>
+        <field name="inherit_id" ref="project.task_type_edit"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='fold']" position="after">
+                <field name="dobtor_activity_plan_id" options="{'no_create': True}"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- 任務上的「套用活動計畫」：依目前階段帶入計畫，一次建立整組待辦 -->
+    <record id="view_task_form2_dobtor_activity_plan" model="ir.ui.view">
+        <field name="name">project.task.form.dobtor.activity.plan</field>
+        <field name="model">project.task</field>
+        <field name="inherit_id" ref="project.view_task_form2"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_dobtor_apply_activity_plan" type="object" string="Apply Activity Plan"
+                        class="btn-secondary" invisible="not id or not project_id"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

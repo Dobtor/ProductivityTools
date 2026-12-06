@@ -11,6 +11,7 @@ from . import mail_activity_merge
 from . import mail_activity_relation_diagram
 from . import mail_activity_source
 from . import mail_activity_week
+from . import mail_activity_template
 from . import mail_activity_type
 from . import mail_activity_assignment_history
 from . import mail_activity_postpone_history

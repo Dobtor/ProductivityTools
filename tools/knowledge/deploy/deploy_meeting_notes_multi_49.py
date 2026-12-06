@@ -8,13 +8,15 @@ Helpdesk 7cc4cb0＋（提報按鈕精簡）：dobtor_helpdesk 18.0.4.0.2
    18.0.4.0.3：提報上隱藏「相關待辦」分頁、拿掉「工作待辦」統計按鈕；
    18.0.4.0.4：拿掉提報的「拆分」，改為工作待辦「轉成獨立提報」；
    18.0.4.0.5：「相關待辦」統一，提報與工作待辦＝提報＋它底下的工作，取代「工作待辦」分頁）
-   18.0.4.0.5 另含改歸屬與轉移分工；18.0.4.0.6：「併入」取代「併入既有提報」；18.0.4.0.7：改歸屬心智圖全寬；18.0.4.0.8：結案（原完成確認）登記工時、一併取消工作待辦；遷移把殘留的「議題」中文改成「提報」；18.0.4.0.9：「預覽客戶畫面」改「網頁」；18.0.4.0.10：標籤方塊置中、緊急程度／重要性標籤可點選切換；18.0.4.0.11：狀態／緊急程度／重要性改成上方標籤、SLA 狀態標籤只列下一步直接切換、原因分類與處理方式改成標籤；18.0.4.0.12：狀態只當分類、選進度帶入，選單不放結案；回覆改用「回覆後進度」（同一份選項）；補「重新確認」進度
+   18.0.4.0.5 另含改歸屬與轉移分工；18.0.4.0.6：「併入」取代「併入既有提報」；18.0.4.0.7：改歸屬心智圖全寬；18.0.4.0.8：結案（原完成確認）登記工時、一併取消工作待辦；遷移把殘留的「議題」中文改成「提報」；18.0.4.0.9：「預覽客戶畫面」改「網頁」；18.0.4.0.10：標籤方塊置中、緊急程度／重要性標籤可點選切換；18.0.4.0.11：狀態／緊急程度／重要性改成上方標籤、SLA 狀態標籤只列下一步直接切換、原因分類與處理方式改成標籤；18.0.4.0.12：狀態只當分類、選進度帶入，選單不放結案；回覆改用「回覆後進度」（同一份選項）；補「重新確認」進度；18.0.4.0.13：承接人看板（SLA 倒數、需付費、來源標籤、資料品質提醒）；18.0.4.1.1：狀態流程擴大到商機、專案、內部（依歸屬設定），完成時工時自動帶入「我方處理中」的時間
 PT dobtor_mail_activity 18.0.3.0.5：「新增相關待辦」改走建立待辦精靈（帶入同一張單據）；
                         18.0.3.0.6：所有待辦表單加「併入」、表單加統計按鈕區；
                         18.0.3.0.7：清單批次「合併待辦」改叫「併入」（post-migrate 改動作中文名）；修正併入下拉搜尋報錯；
                         18.0.3.0.9：表單「相關資訊」改名「參考資料」；
+                        18.0.3.0.10：完成時預設工時延伸點 _suggest_done_hours（_project 18.0.1.3.1 使用）；
                         18.0.3.0.8：「文件」按鈕改「關聯」，開關聯精靈（可彈窗開啟單據，改歸屬在精靈裡）；待辦表單「項目關聯」移到最後、分頁上方（議題核心 18.0.4.0.9 依賴其 activity_info_schedule 群組名，須先更新待辦模組）。
 只補待辦模組：--skip-mm --skip-hd
+PT dobtor_meeting_minutes 18.0.4.5.6：「會議記錄」改名「參考資料」、「加入既有的參考資料」，每筆標示類型（相關筆記／會議記錄）；
 PT dobtor_meeting_minutes 18.0.4.5.5：會議記錄改成一行一個可點標題＋同列 ×，「加入既有會議記錄」開選擇視窗（note_links）；
 PT dobtor_meeting_minutes 18.0.4.5.4：會議記錄改成可點標題的標籤（點標題整頁開啟、× 移除、輸入框加入既有的），拿掉「新增會議記錄」；
 PT dobtor_meeting_minutes 18.0.4.5.3：會議記錄從分頁移到「參考資料」相關文件下面，可「新增會議記錄」；
@@ -46,12 +48,15 @@ import deploy_helpdesk_v2_49 as v2  # noqa: E402
 
 PT = base.PT
 HELPDESK = v2.HELPDESK
-MA_ROW, MM_ROW, CORE_ROW = 3955, 3958, 21827
-ROWS = {MM_ROW: 'dobtor_meeting_minutes', MA_ROW: 'dobtor_mail_activity', CORE_ROW: 'dobtor_helpdesk'}
+MA_ROW, MM_ROW, CORE_ROW, MAP_ROW, MAC_ROW = 3955, 3958, 21827, 18486, 18469
+ROWS = {MM_ROW: 'dobtor_meeting_minutes', MA_ROW: 'dobtor_mail_activity', CORE_ROW: 'dobtor_helpdesk',
+        MAP_ROW: 'dobtor_mail_activity_project', MAC_ROW: 'dobtor_mail_activity_crm'}
 VERSIONS = {
-    'dobtor_meeting_minutes': ('pt', '18.0.4.5.5'),
-    'dobtor_mail_activity': ('pt', '18.0.3.0.9'),
-    'dobtor_helpdesk': ('hd', '18.0.4.0.12'),
+    'dobtor_meeting_minutes': ('pt', '18.0.4.5.6'),
+    'dobtor_mail_activity': ('pt', '18.0.3.0.10'),
+    'dobtor_mail_activity_project': ('pt', '18.0.1.3.1'),
+    'dobtor_mail_activity_crm': ('pt', '18.0.1.2.2'),
+    'dobtor_helpdesk': ('hd', '18.0.4.1.1'),
 }
 
 SQL = r'''
@@ -155,9 +160,13 @@ def main():
         if not args.skip_mm:
             base.step(4, '先下載 dobtor_meeting_minutes（只下載，理由同上）')
             download(MM_ROW, 'dobtor_meeting_minutes', 4)
+        base.step(4, '先下載 dobtor_mail_activity_project（只下載，隨待辦模組一起升級）')
+        download(MAP_ROW, 'dobtor_mail_activity_project', 4)
+        base.step(4, '先下載 dobtor_mail_activity_crm（只下載，隨待辦模組一起升級：產業範本的商機階段）')
+        download(MAC_ROW, 'dobtor_mail_activity_crm', 4)
         base.step(4, '下載 dobtor_mail_activity → 更新（議題核心一起升級）')
         download(MA_ROW, 'dobtor_mail_activity', 4)
-        update(MA_ROW, 'dobtor_mail_activity', 4)
+        update(MA_ROW, 'dobtor_mail_activity', 4, also=('dobtor_mail_activity_project', 'dobtor_mail_activity_crm'))
 
     if start <= 5 and not args.skip_mm:
         base.step(5, '下載 dobtor_meeting_minutes → 更新（會議記錄分頁）')

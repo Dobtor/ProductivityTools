@@ -67,7 +67,7 @@ class MailActivity(models.Model):
         self.ensure_one()
         return {
             'type': 'ir.actions.act_window',
-            'name': _('Meeting Minutes'),
+            'name': _('Reference Materials'),
             'res_model': 'note.note',
             'view_mode': 'list,kanban,form',
             'views': [(False, 'list'), (False, 'kanban'), (False, 'form')],

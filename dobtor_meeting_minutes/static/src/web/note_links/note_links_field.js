@@ -1,6 +1,6 @@
 /** @odoo-module **/
 /**
- * 參考資料（會議記錄）：一行一個可點的標題，同列後方 × 解除關聯；下方「加入既有會議記錄」開選擇視窗加入。
+ * 參考資料（會議記錄、相關筆記）：一行一個「類型＋可點的標題」，同列後方 × 解除關聯；下方「加入既有會議記錄」開選擇視窗加入。
  * 點標題整頁打開那份會議記錄（先存未儲存的變更）。加入、解除後立即存檔。
  */
 import { Component } from "@odoo/owl";
@@ -31,6 +31,11 @@ export class NoteLinksField extends Component {
         return this.list.records;
     }
 
+    typeLabel(record) {
+        // 類型：會議記錄或相關筆記（筆記）
+        return record.data.note_type === "meeting" ? _t("Meeting Minutes") : _t("Related Note");
+    }
+
     async autosave() {
         if (this.props.record.resId) {
             await this.props.record.save();
@@ -41,7 +46,7 @@ export class NoteLinksField extends Component {
         this.selectCreate({
             domain: [["id", "not in", this.notes.map((r) => r.resId)]],
             context: {},
-            title: _t("Add Existing Meeting Minutes"),
+            title: _t("Add Existing Reference Materials"),
         });
     }
 
@@ -75,5 +80,8 @@ export class NoteLinksField extends Component {
 registry.category("fields").add("note_links", {
     component: NoteLinksField,
     supportedTypes: ["many2many"],
-    relatedFields: [{ name: "display_name", type: "char" }],
+    relatedFields: [
+        { name: "display_name", type: "char" },
+        { name: "note_type", type: "selection" },
+    ],
 });

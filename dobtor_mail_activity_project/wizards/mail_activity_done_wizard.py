@@ -52,11 +52,15 @@ class MailActivityDoneWizard(models.TransientModel):
 
     @api.model
     def default_get(self, fields_list):
-        """預填執行工時：預估工時減去已累計工時"""
+        """預填執行工時：有建議值（_suggest_done_hours）就用建議值，否則預估工時減去已累計工時"""
         res = super().default_get(fields_list)
         if res.get('activity_id'):
             activity = self.env['mail.activity'].browse(res['activity_id'])
-            if activity.exists() and activity.estimated_hours:
+            suggested = activity._suggest_done_hours() if activity.exists() else None
+            if suggested is not None:
+                # 其他模組依狀態流程算出的處理時間（例：服務支援「我方處理中」的時間）
+                res['actual_hours'] = suggested
+            elif activity.exists() and activity.estimated_hours:
                 remaining = activity.estimated_hours - activity.actual_hours
                 res['actual_hours'] = max(remaining, 0)
         return res

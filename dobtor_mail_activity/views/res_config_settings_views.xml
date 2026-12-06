@@ -11,6 +11,13 @@
         <field name="arch" type="xml">
             <xpath expr="//form" position="inside">
                 <app data-string="To-Do" string="To-Do" name="dobtor_mail_activity" groups="dobtor_mail_activity.group_activity_manager">
+                    <block title="Templates" name="activity_template_settings">
+                        <setting id="activity_template_setting"
+                                 string="Industry Template"
+                                 help="Choose an industry template and save: activity types, state flow, types, progress, stages and activity plans are added. Only missing data is added; nothing you changed is overwritten.">
+                            <field name="dobtor_activity_template"/>
+                        </setting>
+                    </block>
                     <block title="Weekly Report" name="activity_weekly_report_settings">
                         <setting id="activity_weekly_report_enabled_setting"
                                  string="Weekly Report Management"

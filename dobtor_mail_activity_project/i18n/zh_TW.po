@@ -661,3 +661,44 @@ msgid ""
 "default timesheet project."
 msgstr "專案、商機由關聯文件（或歸屬心智圖）推算；工時記到推算出的專案，推算不出時記到預設工時專案。"
 
+#. module: dobtor_mail_activity_project
+#. odoo-python
+#: code:addons/dobtor_mail_activity_project/models/activity_template.py:0
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_project.view_task_form2_dobtor_activity_plan
+msgid "Apply Activity Plan"
+msgstr "套用活動計畫"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_project_task_type__dobtor_activity_plan_id
+msgid "Default Activity Plan"
+msgstr "預設活動計畫"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_mail_activity__hide_project_fields
+msgid "Hide Project Fields"
+msgstr "隱藏專案欄位"
+
+#. module: dobtor_mail_activity_project
+#. odoo-python
+#: code:addons/dobtor_mail_activity_project/models/activity_template.py:0
+msgid ""
+"No activity plan for tasks yet. Create one in Project › Configuration › Task"
+" Plans."
+msgstr "還沒有任務用的活動計畫。請到「專案 › 設定 › 任務計畫」建立。"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,help:dobtor_mail_activity_project.field_project_task_type__dobtor_activity_plan_id
+msgid ""
+"Offered by the task's \"Apply Activity Plan\" button while the task is in "
+"this stage."
+msgstr "任務在這個階段時，「套用活動計畫」按鈕預設帶入這個計畫。"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model,name:dobtor_mail_activity_project.model_project_task
+msgid "Task"
+msgstr "任務"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model,name:dobtor_mail_activity_project.model_project_task_type
+msgid "Task Stage"
+msgstr "任務階段"

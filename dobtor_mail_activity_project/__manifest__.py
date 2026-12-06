@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'Advanced Activity Management - Project & Timesheet',
-    'version': '18.0.1.3.0',
+    'version': '18.0.1.3.1',
     'category': 'Productivity',
     'summary': 'Project link and timesheet logging for Advanced Activity Management',
     'description': """
@@ -35,6 +35,7 @@ Installed automatically when Project and Timesheets are installed.
         'views/res_config_settings_views.xml',
         'views/project_todo_override.xml',
         'views/activity_cost_coverage_views.xml',
+        'views/activity_plan_views.xml',
     ],
     'installable': True,
     'auto_install': True,

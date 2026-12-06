@@ -1436,6 +1436,11 @@ class MailActivity(models.Model):
     # ========== 合併 ==========
 
 
+    def _suggest_done_hours(self):
+        """完成時預設的登記工時（延伸點）。回傳 None＝沒有建議，由工時模組用「預估減已登記」。"""
+        self.ensure_one()
+        return None
+
     def action_open_relation(self):
         """表單上的「關聯」：直接以彈窗打開掛載的單據（改歸屬改由提報上方的歸屬標籤進入）。"""
         return self.action_open_document()
