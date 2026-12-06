@@ -1,7 +1,7 @@
 /** @odoo-module **/
 /**
  * 參考資料（會議記錄、相關筆記）：一行一個「類型＋可點的標題」，同列後方 × 解除關聯；下方「加入既有會議記錄」開選擇視窗加入。
- * 點標題整頁打開那份會議記錄（先存未儲存的變更）。加入、解除後立即存檔。
+ * 點標題以彈窗打開那份會議記錄或筆記，不切換畫面（先存未儲存的變更；關閉後重新讀取標題）。加入、解除後立即存檔。
  */
 import { Component } from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
@@ -67,13 +67,20 @@ export class NoteLinksField extends Component {
         if (this.props.record.isDirty && !(await this.props.record.save())) {
             return;
         }
-        await this.action.doAction({
-            type: "ir.actions.act_window",
-            res_model: "note.note",
-            res_id: record.resId,
-            views: [[false, "form"]],
-            target: "current",
-        });
+        await this.action.doAction(
+            {
+                type: "ir.actions.act_window",
+                name: record.data.display_name,
+                res_model: "note.note",
+                res_id: record.resId,
+                views: [[false, "form"]],
+                target: "new",
+            },
+            {
+                // 彈窗裡改了標題 → 關閉後重新讀取，清單顯示最新名稱
+                onClose: () => this.props.record.resId && this.props.record.load(),
+            }
+        );
     }
 }
 

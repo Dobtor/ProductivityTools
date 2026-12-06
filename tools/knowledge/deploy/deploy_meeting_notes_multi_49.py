@@ -52,7 +52,7 @@ MA_ROW, MM_ROW, CORE_ROW, MAP_ROW, MAC_ROW = 3955, 3958, 21827, 18486, 18469
 ROWS = {MM_ROW: 'dobtor_meeting_minutes', MA_ROW: 'dobtor_mail_activity', CORE_ROW: 'dobtor_helpdesk',
         MAP_ROW: 'dobtor_mail_activity_project', MAC_ROW: 'dobtor_mail_activity_crm'}
 VERSIONS = {
-    'dobtor_meeting_minutes': ('pt', '18.0.4.5.6'),
+    'dobtor_meeting_minutes': ('pt', '18.0.4.5.7'),
     'dobtor_mail_activity': ('pt', '18.0.3.0.11'),
     'dobtor_mail_activity_project': ('pt', '18.0.1.3.2'),
     'dobtor_mail_activity_crm': ('pt', '18.0.1.2.3'),
