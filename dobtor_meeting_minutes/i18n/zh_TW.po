@@ -4366,3 +4366,41 @@ msgstr "會議中說了或決定了什麼"
 #: code:addons/dobtor_meeting_minutes/static/src/editor/meeting_notes_plugin.js:0
 msgid "Your own judgement or question — kept internal, not shown to clients"
 msgstr "你自己的判斷或疑問——僅內部可見，不會給客戶看"
+
+#. module: dobtor_meeting_minutes
+#: model:ir.model.fields,help:dobtor_meeting_minutes.field_note_note__memo_original
+msgid ""
+"Content as it was before the AI summary was applied to the page. Used as "
+"your notes for later summaries; never shown to clients."
+msgstr "套用 AI 摘要前的會議內容。之後再產生摘要時會當作你的手記使用；不會給客戶看。"
+
+#. module: dobtor_meeting_minutes
+#: model:ir.model.fields,field_description:dobtor_meeting_minutes.field_note_note__memo_original
+#: model_terms:ir.ui.view,arch_db:dobtor_meeting_minutes.view_note_note_form_meeting_summary
+msgid "Original Record"
+msgstr "原始記錄"
+
+#. module: dobtor_meeting_minutes
+#: model_terms:ir.ui.view,arch_db:dobtor_meeting_minutes.view_note_note_form_meeting_summary
+msgid ""
+"Put the original record back as the meeting content? The current content "
+"(the applied summary) will be replaced."
+msgstr "要把原始記錄放回會議內容嗎？目前的內容（已套用的摘要）會被取代。"
+
+#. module: dobtor_meeting_minutes
+#: model_terms:ir.ui.view,arch_db:dobtor_meeting_minutes.view_note_note_form_meeting_summary
+msgid ""
+"Replace the whole meeting content with this summary? The current content is "
+"saved on the Original Record tab (only the first time you apply)."
+msgstr "要用這份摘要取代整頁會議內容嗎？目前的內容會存到「原始記錄」分頁（只在第一次套用時保存）。"
+
+#. module: dobtor_meeting_minutes
+#: model_terms:ir.ui.view,arch_db:dobtor_meeting_minutes.view_note_note_form_meeting_summary
+msgid "Restore to Content"
+msgstr "還原到內容"
+
+#. module: dobtor_meeting_minutes
+#. odoo-python
+#: code:addons/dobtor_meeting_minutes/models/note_meeting_notes.py:0
+msgid "There is no original record to restore."
+msgstr "沒有可還原的原始記錄。"

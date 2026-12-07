@@ -39,6 +39,10 @@ def _serialize(root):
 class NoteNote(models.Model):
     _inherit = 'note.note'
 
+    memo_original = fields.Html(
+        string='Original Record', copy=False,
+        help='Content as it was before the AI summary was applied to the page. '
+             'Used as your notes for later summaries; never shown to clients.')
     memo_external = fields.Html(
         string='Content (for clients)', compute='_compute_memo_external', sanitize=False,
         help='Meeting content without internal parts (recorder thoughts), shown on the portal and PDF.')
@@ -62,9 +66,11 @@ class NoteNote(models.Model):
     def _memo_notes_for_llm(self):
         """手記純文字（不含先前套用進來的 AI 摘要）；沒有實質內容回傳空字串。"""
         self.ensure_one()
-        if is_html_empty(self.memo):
+        # 摘要套用到整頁後，使用者的手記在「原始記錄」
+        source = self.memo if is_html_empty(self.memo_original) else self.memo_original
+        if is_html_empty(source):
             return ''
-        text = html2plaintext(self._strip_classes(self.memo, (AI_SUMMARY_CLASS,)))
+        text = html2plaintext(self._strip_classes(source, (AI_SUMMARY_CLASS,)))
         text = '\n'.join(line.rstrip() for line in text.splitlines())
         text = re.sub(r'\n{3,}', '\n\n', text).strip()
         # 只有範本章節標題、會議名稱、時間標記，沒寫實際內容的手記不算
@@ -122,25 +128,32 @@ class NoteNote(models.Model):
         return _serialize(root)
 
     def action_apply_summary_to_memo(self):
-        """摘要放在內容最上方，原本的手記完整保留在下方「原始手記」；重複套用會換掉上次的摘要。"""
+        """以 AI 摘要取代整頁內容；套用前的內容存進「原始記錄」（memo_original）。
+
+        只在第一次套用時存原始記錄：之後重新套用只換掉內容，原始記錄不會被摘要蓋掉。
+        """
         self.ensure_one()
         from odoo.exceptions import UserError
         if self.is_locked:
             raise UserError(_('Meeting minutes is locked. Cannot modify content.'))
         if is_html_empty(self.meeting_summary):
             raise UserError(_('No summary available to apply.'))
-        notes = self._strip_classes(self.memo, (AI_SUMMARY_CLASS,)) if self.memo else ''
-        notes_root = _parse(notes)
-        # 上次套用留下的「原始手記」標題不要重複
-        for el in list(notes_root):
-            if el.tag in ('h2', 'h3') and (el.text_content() or '').strip() == _('Original Notes'):
-                notes_root.remove(el)
-        notes = _serialize(notes_root)
-        parts = [
-            Markup('<div class="%s"><h2>%s</h2>%s</div>') % (
-                AI_SUMMARY_CLASS, _('AI Meeting Summary'), Markup(self.meeting_summary)),
-        ]
-        if not is_html_empty(notes):
-            parts.append(Markup('<h3>%s</h3>%s') % (_('Original Notes'), Markup(notes)))
-        self.memo = Markup('').join(parts)
+        vals = {'memo': self.meeting_summary}
+        if is_html_empty(self.memo_original) and not is_html_empty(self.memo):
+            vals['memo_original'] = self.memo
+        # 標題原本由內容第一行推導：換成摘要後會變成「會議重點」之類，先固定住
+        if not self.name_manual and self.name:
+            vals.update({'name': self.name, 'name_manual': True})
+        self.write(vals)
+        return True
+
+    def action_restore_memo_original(self):
+        """把原始記錄放回內容（目前的內容會被取代）。"""
+        self.ensure_one()
+        from odoo.exceptions import UserError
+        if self.is_locked:
+            raise UserError(_('Meeting minutes is locked. Cannot modify content.'))
+        if is_html_empty(self.memo_original):
+            raise UserError(_('There is no original record to restore.'))
+        self.write({'memo': self.memo_original, 'memo_original': False})
         return True

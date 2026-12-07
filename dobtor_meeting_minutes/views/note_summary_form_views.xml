@@ -16,6 +16,22 @@
                 <field name="summary_state" invisible="1"/>
             </xpath>
 
+            <!-- 原始記錄：套用摘要前的內容（只給內部看） -->
+            <xpath expr="//page[@name='content']" position="after">
+                <page string="Original Record" name="memo_original"
+                      invisible="note_type != 'meeting' or not memo_original">
+                    <div class="d-flex justify-content-end mb-2">
+                        <button name="action_restore_memo_original" type="object"
+                                string="Restore to Content" class="btn-secondary btn-sm"
+                                icon="fa-undo"
+                                invisible="is_locked or not can_edit_meeting"
+                                confirm="Put the original record back as the meeting content? The current content (the applied summary) will be replaced."/>
+                    </div>
+                    <field name="memo_original" readonly="is_locked or not can_edit_meeting"
+                           options="{'codeview': true}"/>
+                </page>
+            </xpath>
+
             <!-- Summary 分頁：放在 Signatures 分頁之前（維持原順序） -->
             <xpath expr="//page[@name='signatures']" position="before">
                 <page string="Summary" name="summary"
@@ -44,7 +60,7 @@
                                     string="Apply to Content" class="btn-secondary btn-sm"
                                     icon="fa-arrow-up"
                                     invisible="summary_state != 'done' or is_locked"
-                                    confirm="Put the summary at the top of the meeting content? Your notes are kept below it under Original Notes."/>
+                                    confirm="Replace the whole meeting content with this summary? The current content is saved on the Original Record tab (only the first time you apply)."/>
                         </div>
                     </div>
                     <field name="meeting_summary"

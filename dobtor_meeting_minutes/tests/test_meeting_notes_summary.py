@@ -76,26 +76,36 @@ class TestMeetingNotesSummary(TransactionCase):
         self.assertNotIn('待釐清', self.note.meeting_summary.split('o_mm_internal')[1].split('</div>')[0],
                          '只包住記錄者觀點那一節')
 
-    def test_apply_keeps_notes_and_replaces_previous_summary(self):
+    def test_apply_replaces_page_and_saves_original_record(self):
+        title = self.note.name
         self._capture(self.note)
         self.note.action_apply_summary_to_memo()
-        memo = str(self.note.memo)
-        self.assertLess(memo.index('o_mm_ai_summary'), memo.index('黑貓物流編號要回寫'), '摘要在上、手記在下')
+        self.assertNotIn('黑貓物流編號要回寫', str(self.note.memo), '整頁換成摘要')
+        self.assertIn('會議重點', str(self.note.memo))
+        self.assertIn('黑貓物流編號要回寫', str(self.note.memo_original), '原本內容存進原始記錄')
+        self.assertEqual(self.note.name, title, '標題不會變成摘要的第一行')
+        # 重新套用：只換內容，原始記錄不被摘要蓋掉；之後再摘要仍以原始記錄當手記
         self._capture(self.note, summary='<h2>會議重點</h2><p>第二版</p>')
         self.note.action_apply_summary_to_memo()
-        memo = str(self.note.memo)
-        self.assertEqual(memo.count('o_mm_ai_summary'), 1, '重新套用換掉舊摘要')
-        self.assertIn('第二版', memo)
-        self.assertEqual(memo.count('黑貓物流編號要回寫'), 1, '手記不重複')
-        self.assertNotIn('第二版', self.note._memo_notes_for_llm(), '再摘要時不把舊摘要當成手記')
+        self.assertIn('第二版', str(self.note.memo))
+        self.assertIn('黑貓物流編號要回寫', str(self.note.memo_original))
+        self.assertNotIn('第二版', str(self.note.memo_original))
+        self.assertIn('黑貓物流編號要回寫', self.note._memo_notes_for_llm())
+        # 還原
+        self.note.action_restore_memo_original()
+        self.assertIn('黑貓物流編號要回寫', str(self.note.memo))
+        self.assertFalse(self.note.memo_original)
 
     def test_client_view_hides_internal_parts(self):
         self._capture(self.note)
         self.note.action_apply_summary_to_memo()
         external = str(self.note.memo_external)
+        self.assertIn('會議重點', external)
+        self.assertNotIn('記錄者觀點', external, '摘要的記錄者觀點一節不給客戶看')
+        self.note.action_restore_memo_original()
+        external = str(self.note.memo_external)
         self.assertIn('黑貓物流編號要回寫', external)
         self.assertNotIn('刷卡機串接可能要另外報價', external, '💡 想法不給客戶看')
-        self.assertNotIn('記錄者觀點', external)
 
 
 @tagged('post_install', '-at_install')
