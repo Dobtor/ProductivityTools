@@ -227,8 +227,7 @@ class NoteRecording(models.Model):
         note = self.env['note.note'].browse(int(vals['note_id']))
         if not note.exists():
             raise UserError(_('Meeting minutes not found.'))
-        note.check_access_rights('write')
-        note.check_access_rule('write')
+        note.check_access('write')
 
         file_size = len(data or b'')
         if file_size > MAX_FILE_SIZE:

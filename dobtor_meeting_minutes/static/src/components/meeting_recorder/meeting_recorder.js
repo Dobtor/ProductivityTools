@@ -4,6 +4,7 @@ import { Component, useState, onWillUnmount } from "@odoo/owl";
 import { useService } from "@web/core/utils/hooks";
 import { _t } from "@web/core/l10n/translation";
 import { ConfirmationDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
+import { meetingNotesBus } from "@dobtor_meeting_minutes/editor/meeting_notes_bus";
 
 const UPLOAD_URL = "/meeting_minutes/recording/upload";
 
@@ -99,6 +100,11 @@ export class MeetingRecorder extends Component {
 
     get queuedCount() {
         return this.state.segments.filter((s) => s.status === "queued" || s.status === "uploading").length;
+    }
+
+    /** 在「內容」分頁的手記游標處插入目前時間（邊錄邊記用） */
+    insertTimeMarker() {
+        meetingNotesBus.trigger("INSERT_TIME", { noteId: this.props.noteId });
     }
 
     dismissError() {

@@ -21,3 +21,4 @@ from . import test_note_template
 from . import test_recording_upload
 from . import test_transcribe_queue
 from . import test_glossary
+from . import test_meeting_notes_summary

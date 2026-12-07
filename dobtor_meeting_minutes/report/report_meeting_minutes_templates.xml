@@ -90,7 +90,7 @@
                         <div class="mb-4">
                             <h5>會議內容</h5>
                             <hr class="mt-1 mb-2"/>
-                            <div t-field="doc.memo" class="o_report_memo"/>
+                            <div t-field="doc.memo_external" class="o_report_memo"/>
                         </div>
 
                         <!-- 逐字稿 -->
@@ -230,7 +230,7 @@
         <section id="meeting_content" class="mb-4">
             <h5 class="mb-1">會議內容</h5>
             <hr class="mt-1 mb-2"/>
-            <div t-field="note.memo" class="o_portal_meeting_memo"/>
+            <div t-field="note.memo_external" class="o_portal_meeting_memo"/>
         </section>
 
         <!-- 逐字稿 -->

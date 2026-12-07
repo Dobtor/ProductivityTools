@@ -19,7 +19,7 @@
             <!-- Summary 分頁：放在 Signatures 分頁之前（維持原順序） -->
             <xpath expr="//page[@name='signatures']" position="before">
                 <page string="Summary" name="summary"
-                      invisible="note_type != 'meeting' or (transcript_state != 'done' and summary_state == 'none')">
+                      invisible="note_type != 'meeting'">
                     <div class="d-flex justify-content-between align-items-center mb-3">
                         <div>
                             <span class="badge text-bg-warning"
@@ -44,11 +44,11 @@
                                     string="Apply to Content" class="btn-secondary btn-sm"
                                     icon="fa-arrow-up"
                                     invisible="summary_state != 'done' or is_locked"
-                                    confirm="This will append the summary to the meeting content. Continue?"/>
+                                    confirm="Put the summary at the top of the meeting content? Your notes are kept below it under Original Notes."/>
                         </div>
                     </div>
                     <field name="meeting_summary"
-                           placeholder="Click 'Generate Summary' to create a meeting summary from the transcript..."
+                           placeholder="Click 'Generate Summary': your notes and the transcript are combined into one summary..."
                            readonly="summary_state == 'processing'"/>
                 </page>
             </xpath>

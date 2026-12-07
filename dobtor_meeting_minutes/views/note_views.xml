@@ -151,6 +151,13 @@
                 <attribute name="readonly">note_type == 'meeting' and (is_locked or not can_edit_meeting)</attribute>
             </xpath>
 
+            <!-- ===== 錄音列：放在分頁上方、捲動時固定，切到「內容」分頁也能邊錄邊記 ===== -->
+            <xpath expr="//notebook" position="before">
+                <div class="o_mm_recorder_bar" invisible="note_type != 'meeting' or not can_edit_meeting or not id">
+                    <field name="recording_count" widget="meeting_recorder_widget" nolabel="1"/>
+                </div>
+            </xpath>
+
             <!-- ===== Notebook: Recordings page ===== -->
             <xpath expr="//page[@name='content']" position="after">
                 <page string="Recordings" name="recordings"
@@ -160,14 +167,11 @@
                              invisible="recording_count > 0">
                             <i class="fa fa-microphone fa-2x me-3" title="Recording"/>
                             <div>
-                                Use the recording button below to record meeting audio directly from your browser.
-                                After uploading, click "Start Transcription" to convert speech to text.
+                                Use the recording bar above the tabs to record the meeting from your browser — you can keep
+                                writing notes on the Content tab while recording. After uploading, click "Start Transcription".
                             </div>
                         </div>
                     </div>
-                    <!-- Recorder Widget -->
-                    <field name="recording_count" widget="meeting_recorder_widget"
-                           nolabel="1" class="mb-3"/>
                     <field name="recording_ids">
                         <list create="false" editable="bottom">
                             <field name="name" string="Name" readonly="1"/>

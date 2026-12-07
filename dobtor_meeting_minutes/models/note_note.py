@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 
 import base64
+from datetime import timedelta
 import logging
 import uuid
 import threading
@@ -771,14 +772,23 @@ class NoteNote(models.Model):
         secs, ms = divmod(remainder, 1000)
         return f'{hours:02d}:{minutes:02d}:{secs:02d},{ms:03d}'
 
-    def _format_transcript_for_llm(self):
-        """將逐字稿格式化為 LLM 輸入文字"""
+    def _format_transcript_for_llm(self, clock=False):
+        """將逐字稿格式化為 LLM 輸入文字。
+
+        clock=True：時間改成時鐘時間（錄音開始時刻＋偏移，使用者時區），
+        才對得上手記裡的 [HH:MM] 時間標記。
+        """
         self.ensure_one()
+        base = self._transcript_clock_base() if clock else False
         lines = []
         for seg in self.transcript_ids.sorted('time_start'):
             name = seg.speaker_name or seg.speaker_label or _('Unknown')
-            minutes = int(seg.time_start // 60)
-            seconds = int(seg.time_start % 60)
-            time_str = f'{minutes:02d}:{seconds:02d}'
+            if base:
+                at = fields.Datetime.context_timestamp(self, base + timedelta(seconds=seg.time_start or 0))
+                time_str = at.strftime('%H:%M:%S')
+            else:
+                minutes = int(seg.time_start // 60)
+                seconds = int(seg.time_start % 60)
+                time_str = f'{minutes:02d}:{seconds:02d}'
             lines.append(f'[{time_str}] {name}：{seg.text}')
         return '\n'.join(lines)

@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'Meeting Minutes',
-    'version': '18.0.4.5.8',
+    'version': '18.0.4.6.0',
     'category': 'Productivity',
     'summary': 'Notes and meeting minutes: personal notes, recording, transcription, AI summary and signatures',
     'description': """
@@ -92,6 +92,7 @@ to-do lists inside notes, weekly schedule notes.
             'dobtor_meeting_minutes/static/src/views/**/*',
             'dobtor_meeting_minutes/static/src/web/**/*',
             'dobtor_meeting_minutes/static/src/scss/**/*',
+            'dobtor_meeting_minutes/static/src/editor/**/*',
         ],
         'web.assets_tests': [
             'dobtor_meeting_minutes/static/tests/tours/**/*',

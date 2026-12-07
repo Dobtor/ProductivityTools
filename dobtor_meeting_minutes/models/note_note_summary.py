@@ -146,13 +146,13 @@ class NoteNote(models.Model):
     def action_generate_summary(self):
         """從逐字稿產生會議摘要（背景執行）"""
         self.ensure_one()
-        if not self.transcript_ids:
+        if not self.transcript_ids and not self._memo_notes_for_llm():
             return {
                 'type': 'ir.actions.client',
                 'tag': 'display_notification',
                 'params': {
                     'title': _('Warning'),
-                    'message': _('No transcript available. Please transcribe recordings first.'),
+                    'message': _('Nothing to summarize yet: transcribe a recording or write some notes first.'),
                     'type': 'warning',
                     'sticky': False,
                 }
@@ -254,14 +254,20 @@ class NoteNote(models.Model):
         }
         try:
             # 名詞對照放最前面：讓 AI 依此修正逐字稿裡的專有名詞錯字
-            instructions = self._summary_glossary_context() + (self._get_default_summary_prompt() or '')
-            transcript = self._format_transcript_for_llm()
+            notes = self._memo_notes_for_llm()
+            transcript = self._format_transcript_for_llm(clock=True)
+            if not transcript and not notes:
+                raise SummaryError('config_error', _('No transcript available.'))
+            if not transcript:
+                transcript = '（本次會議沒有錄音逐字稿，請只依記錄者手記整理）'
+            # 名詞對照、記錄者手記放最前面；AI 依此修正錯字並以手記決定重點
+            instructions = (self._summary_glossary_context()
+                            + self._summary_notes_context(notes)
+                            + (self._get_default_summary_prompt() or ''))
             log_vals.update({
                 'prompt_length': len(instructions or ''),
                 'transcript_length': len(transcript or ''),
             })
-            if not transcript:
-                raise SummaryError('config_error', _('No transcript available.'))
             status, payload = self._summary_dispatch_submit(provider, instructions, transcript)
         except SummaryError as e:
             return self._summary_fail(log_vals, e.code, e.message, t0, snippet=e.response_snippet)
@@ -294,7 +300,7 @@ class NoteNote(models.Model):
         return result
 
     def _summary_succeed(self, log_vals, content, t0, log=None):
-        html = self._summary_normalize_html(content)
+        html = self._summary_mark_internal(self._summary_normalize_html(content))
         if not html:
             return self._summary_fail(log_vals, 'empty_response', _('AI returned empty summary.'), t0, log=log)
         vals = {
@@ -456,16 +462,6 @@ class NoteNote(models.Model):
     # ------------------------------------------------------------------
     # 其他動作
     # ------------------------------------------------------------------
-    def action_apply_summary_to_memo(self):
-        """將摘要寫入 memo 欄位"""
-        self.ensure_one()
-        if self.is_locked:
-            raise UserError(_('Meeting minutes is locked. Cannot modify content.'))
-        if not self.meeting_summary:
-            raise UserError(_('No summary available to apply.'))
-        self.memo = (self.memo or '') + '<hr/>' + self.meeting_summary
-        return True
-
     def _get_default_summary_prompt(self):
         """取得摘要指示 — 優先順序：
         1. company.summary_prompt_template_id（管理員自定的範本）

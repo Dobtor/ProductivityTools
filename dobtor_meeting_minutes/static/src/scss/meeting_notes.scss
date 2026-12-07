@@ -1,0 +1,37 @@
+// 錄音列：捲動時固定在分頁上方，切到「內容」也看得到（邊錄邊記）
+.o_form_view .o_mm_recorder_bar {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    background-color: $o-view-background-color;
+    padding-bottom: .5rem;
+
+    .o_recorder_controls {
+        padding: .5rem .75rem !important;
+    }
+}
+
+// 手記標記
+.o_mm_point {
+    border-left: 3px solid $o-action;
+    padding-left: .5rem;
+}
+
+.o_mm_thought {
+    border-left: 3px solid $warning;
+    padding-left: .5rem;
+    background-color: rgba($warning, .08);
+}
+
+// 套用進內容的 AI 摘要與內部段落
+.o_mm_ai_summary {
+    border: 1px solid $border-color;
+    border-radius: .375rem;
+    padding: .5rem 1rem;
+    margin-bottom: 1rem;
+}
+
+.o_mm_internal {
+    border-left: 3px solid $warning;
+    padding-left: .5rem;
+}

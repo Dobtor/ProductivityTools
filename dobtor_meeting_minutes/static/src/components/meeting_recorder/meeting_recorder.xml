@@ -58,6 +58,11 @@
                                 title="Stop">
                             <i class="fa fa-stop"/>
                         </button>
+                        <button class="btn btn-outline-primary btn-sm"
+                                t-on-click="insertTimeMarker"
+                                title="Insert the current time into your notes on the Content tab (Ctrl/Cmd+Alt+T)">
+                            <i class="fa fa-thumb-tack me-1"/>Mark time
+                        </button>
                     </div>
                     <span class="o_recorder_timer font-monospace fs-5 text-danger fw-bold">
                         <t t-esc="formattedDuration"/>
@@ -79,6 +84,11 @@
                                 t-on-click="stopRecording"
                                 title="Stop">
                             <i class="fa fa-stop"/>
+                        </button>
+                        <button class="btn btn-outline-primary btn-sm"
+                                t-on-click="insertTimeMarker"
+                                title="Insert the current time into your notes on the Content tab (Ctrl/Cmd+Alt+T)">
+                            <i class="fa fa-thumb-tack me-1"/>Mark time
                         </button>
                     </div>
                     <span class="o_recorder_timer font-monospace fs-5 text-warning fw-bold">

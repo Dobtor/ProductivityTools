@@ -4162,3 +4162,207 @@ msgstr "<span class=\"ms-1\">份參考資料掛在這筆待辦上，但你沒有
 #: code:addons/dobtor_meeting_minutes/static/src/web/note_links/note_links_field.xml:0
 msgid "Add Existing Reference Materials"
 msgstr "加入既有的參考資料"
+
+#. module: dobtor_meeting_minutes
+#. odoo-python
+#: code:addons/dobtor_meeting_minutes/models/note_note_summary.py:0
+msgid "A summary is already being generated for this meeting."
+msgstr "這份會議記錄的摘要正在產生中。"
+
+#. module: dobtor_meeting_minutes
+#. odoo-python
+#: code:addons/dobtor_meeting_minutes/models/note_meeting_notes.py:0
+msgid "AI Meeting Summary"
+msgstr "AI 會議摘要"
+
+#. module: dobtor_meeting_minutes
+#. odoo-python
+#: code:addons/dobtor_meeting_minutes/models/note_note_summary.py:0
+msgid "AI returned empty summary."
+msgstr "AI 回傳的摘要是空的。"
+
+#. module: dobtor_meeting_minutes
+#. odoo-python
+#: code:addons/dobtor_meeting_minutes/models/note_note_summary.py:0
+msgid "Asynchronous provider returned no reference."
+msgstr "非同步服務商沒有回傳查詢編號。"
+
+#. module: dobtor_meeting_minutes
+#: model_terms:ir.ui.view,arch_db:dobtor_meeting_minutes.view_note_note_form_meeting_summary
+msgid ""
+"Click 'Generate Summary': your notes and the transcript are combined into "
+"one summary..."
+msgstr "按「產生摘要」：會把你的手記和逐字稿合併成一份摘要…"
+
+#. module: dobtor_meeting_minutes
+#: model:ir.model.fields,field_description:dobtor_meeting_minutes.field_note_note__memo_external
+msgid "Content (for clients)"
+msgstr "內容（給客戶）"
+
+#. module: dobtor_meeting_minutes
+#. odoo-python
+#: code:addons/dobtor_meeting_minutes/models/note_note_summary.py:0
+msgid "Generating summary in background. You will be notified when complete."
+msgstr "正在背景產生摘要，完成後會通知你。"
+
+#. module: dobtor_meeting_minutes
+#. odoo-javascript
+#: code:addons/dobtor_meeting_minutes/static/src/components/meeting_recorder/meeting_recorder.xml:0
+msgid ""
+"Insert the current time into your notes on the Content tab (Ctrl/Cmd+Alt+T)"
+msgstr "在「內容」分頁的手記游標處插入目前時間（Ctrl/Cmd+Alt+T）"
+
+#. module: dobtor_meeting_minutes
+#. odoo-javascript
+#: code:addons/dobtor_meeting_minutes/static/src/editor/meeting_notes_plugin.js:0
+msgid "Insert the current time, e.g. [14:05] (Ctrl/Cmd+Alt+T)"
+msgstr "插入目前時間，例如 [14:05]（Ctrl/Cmd+Alt+T）"
+
+#. module: dobtor_meeting_minutes
+#. odoo-javascript
+#: code:addons/dobtor_meeting_minutes/static/src/editor/meeting_notes_plugin.js:0
+msgid "Key Point"
+msgstr "重點"
+
+#. module: dobtor_meeting_minutes
+#. odoo-javascript
+#: code:addons/dobtor_meeting_minutes/static/src/editor/meeting_notes_plugin.js:0
+msgid "Key point"
+msgstr "重點"
+
+#. module: dobtor_meeting_minutes
+#. odoo-javascript
+#: code:addons/dobtor_meeting_minutes/static/src/components/meeting_recorder/meeting_recorder.xml:0
+msgid "Mark time"
+msgstr "標記時間"
+
+#. module: dobtor_meeting_minutes
+#. odoo-javascript
+#: code:addons/dobtor_meeting_minutes/static/src/editor/meeting_notes_plugin.js:0
+msgid "Meeting Notes"
+msgstr "會議手記"
+
+#. module: dobtor_meeting_minutes
+#: model:ir.model.fields,help:dobtor_meeting_minutes.field_note_note__memo_external
+msgid ""
+"Meeting content without internal parts (recorder thoughts), shown on the "
+"portal and PDF."
+msgstr "不含內部內容（記錄者想法）的會議內容，用於入口網站與 PDF。"
+
+#. module: dobtor_meeting_minutes
+#. odoo-python
+#: code:addons/dobtor_meeting_minutes/models/note_meeting_notes.py:0
+msgid "Meeting minutes is locked. Cannot modify content."
+msgstr "會議記錄已鎖定，無法修改內容。"
+
+#. module: dobtor_meeting_minutes
+#. odoo-javascript
+#: code:addons/dobtor_meeting_minutes/static/src/editor/meeting_notes_plugin.js:0
+msgid "My Thought"
+msgstr "我的想法"
+
+#. module: dobtor_meeting_minutes
+#. odoo-python
+#: code:addons/dobtor_meeting_minutes/models/note_note_summary.py:0
+msgid "No result from the provider after %d minutes."
+msgstr "服務商 %d 分鐘後仍沒有回傳結果。"
+
+#. module: dobtor_meeting_minutes
+#. odoo-python
+#: code:addons/dobtor_meeting_minutes/models/note_meeting_notes.py:0
+msgid "No summary available to apply."
+msgstr "沒有可套用的摘要。"
+
+#. module: dobtor_meeting_minutes
+#. odoo-python
+#: code:addons/dobtor_meeting_minutes/models/note_note_summary.py:0
+msgid "No transcript available."
+msgstr "沒有逐字稿。"
+
+#. module: dobtor_meeting_minutes
+#. odoo-python
+#: code:addons/dobtor_meeting_minutes/models/note_note_summary.py:0
+msgid ""
+"Nothing to summarize yet: transcribe a recording or write some notes first."
+msgstr "還沒有可摘要的內容：請先辨識錄音，或寫一些手記。"
+
+#. module: dobtor_meeting_minutes
+#. odoo-python
+#: code:addons/dobtor_meeting_minutes/models/note_meeting_notes.py:0
+msgid "Original Notes"
+msgstr "原始手記"
+
+#. module: dobtor_meeting_minutes
+#. odoo-python
+#: code:addons/dobtor_meeting_minutes/models/note_note_summary.py:0
+msgid "Please choose a Summary Provider in Settings > To-Do."
+msgstr "請到「設定 › 待辦」選擇摘要服務商。"
+
+#. module: dobtor_meeting_minutes
+#: model_terms:ir.ui.view,arch_db:dobtor_meeting_minutes.view_note_note_form_meeting_summary
+msgid ""
+"Put the summary at the top of the meeting content? Your notes are kept below"
+" it under Original Notes."
+msgstr "要把摘要放在會議內容最上方嗎？你的手記會完整保留在下方的「原始手記」。"
+
+#. module: dobtor_meeting_minutes
+#. odoo-python
+#: code:addons/dobtor_meeting_minutes/models/note_note_summary.py:0
+msgid "Summary Generation Started"
+msgstr "已開始產生摘要"
+
+#. module: dobtor_meeting_minutes
+#. odoo-python
+#: code:addons/dobtor_meeting_minutes/models/note_note_summary.py:0
+msgid ""
+"Summary provider \"%s\" is not available any more. Is its module installed?"
+msgstr "摘要服務商「%s」已無法使用，相關模組是否仍已安裝？"
+
+#. module: dobtor_meeting_minutes
+#. odoo-python
+#: code:addons/dobtor_meeting_minutes/models/note_note_summary.py:0
+msgid "Summary provider \"%s\" is not available. Is its module installed?"
+msgstr "摘要服務商「%s」無法使用，相關模組是否已安裝？"
+
+#. module: dobtor_meeting_minutes
+#. odoo-python
+#: code:addons/dobtor_meeting_minutes/models/note_note_summary.py:0
+msgid "Summary provider returned an invalid result."
+msgstr "摘要服務商回傳的結果格式不正確。"
+
+#. module: dobtor_meeting_minutes
+#. odoo-python
+#: code:addons/dobtor_meeting_minutes/models/note_note_summary.py:0
+msgid "Summary worker stopped without finishing."
+msgstr "摘要程序在完成前就停止了。"
+
+#. module: dobtor_meeting_minutes
+#. odoo-javascript
+#: code:addons/dobtor_meeting_minutes/static/src/editor/meeting_notes_plugin.js:0
+msgid "Thought"
+msgstr "想法"
+
+#. module: dobtor_meeting_minutes
+#. odoo-javascript
+#: code:addons/dobtor_meeting_minutes/static/src/editor/meeting_notes_plugin.js:0
+msgid "Time Marker"
+msgstr "時間標記"
+
+#. module: dobtor_meeting_minutes
+#: model_terms:ir.ui.view,arch_db:dobtor_meeting_minutes.view_note_note_form_meeting
+msgid ""
+"Use the recording bar above the tabs to record the meeting from your browser — you can keep\n"
+"                                writing notes on the Content tab while recording. After uploading, click \"Start Transcription\"."
+msgstr "用分頁上方的錄音列，直接在瀏覽器錄下會議——錄音時可以繼續在「內容」分頁寫手記。\n                                上傳完成後，按「開始辨識」。"
+
+#. module: dobtor_meeting_minutes
+#. odoo-javascript
+#: code:addons/dobtor_meeting_minutes/static/src/editor/meeting_notes_plugin.js:0
+msgid "What was said or decided in the meeting"
+msgstr "會議中說了或決定了什麼"
+
+#. module: dobtor_meeting_minutes
+#. odoo-javascript
+#: code:addons/dobtor_meeting_minutes/static/src/editor/meeting_notes_plugin.js:0
+msgid "Your own judgement or question — kept internal, not shown to clients"
+msgstr "你自己的判斷或疑問——僅內部可見，不會給客戶看"
