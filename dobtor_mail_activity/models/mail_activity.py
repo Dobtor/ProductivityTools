@@ -194,10 +194,10 @@ class MailActivity(models.Model):
     )
 
     schedule_origin = fields.Selection([
-        ('planned', 'Planned'),           # 建立週報告時在本週計畫內
-        ('inserted', 'Inserted'),         # 週間新增，不在週報告快照中
-        ('postponed', 'Postponed'),       # 從延期而來
-        ('transferred', 'Transferred'),   # 從其他文件轉移
+        ('planned', 'In the Weekly Plan'),           # 建立週報告時在本週計畫內（週計畫內）
+        ('inserted', 'Added Mid-week'),              # 週間新增，不在週報告快照中（臨時加入）
+        ('postponed', 'Rescheduled by Postponing'),  # 從延期而來（延期後重排）
+        ('transferred', 'Moved from Another Record'),  # 從其他文件轉移（從別處轉來）
     ], string='Origin')  # 建立時留空，排入週天時才標記
 
     original_schedule_week = fields.Char(

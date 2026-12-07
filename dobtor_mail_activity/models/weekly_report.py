@@ -646,8 +646,8 @@ class WeeklyReportReviewLine(models.Model):
 
     # 比對資訊
     source = fields.Selection([
-        ('planned', 'Planned'),
-        ('inserted', 'Inserted'),
+        ('planned', 'In the Weekly Plan'),
+        ('inserted', 'Added Mid-week'),
     ], string='Source')
 
     status = fields.Selection([

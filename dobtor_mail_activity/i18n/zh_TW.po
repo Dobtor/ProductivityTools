@@ -549,6 +549,7 @@ msgstr "待辦例外裝飾"
 #: model_terms:ir.ui.view,arch_db:dobtor_mail_activity.mail_activity_create_wizard_view_form
 #: model_terms:ir.ui.view,arch_db:dobtor_mail_activity.mail_activity_postpone_wizard_view_form
 #: model_terms:ir.ui.view,arch_db:dobtor_mail_activity.mail_activity_reassign_wizard_view_form
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity.mail_activity_view_form_schedule
 #: model_terms:ir.ui.view,arch_db:dobtor_mail_activity.mail_activity_transfer_wizard_view_form
 msgid "Activity Information"
 msgstr "待辦資訊"
@@ -2103,8 +2104,6 @@ msgid "Insert a live to-do list for this document"
 msgstr "為此文件插入即時待辦清單"
 
 #. module: dobtor_mail_activity
-#: model:ir.model.fields.selection,name:dobtor_mail_activity.selection__mail_activity__schedule_origin__inserted
-#: model:ir.model.fields.selection,name:dobtor_mail_activity.selection__weekly_report_review_line__source__inserted
 msgid "Inserted"
 msgstr "插入的"
 
@@ -2934,8 +2933,6 @@ msgid "Plan this week's work"
 msgstr "安排本週工作計畫"
 
 #. module: dobtor_mail_activity
-#: model:ir.model.fields.selection,name:dobtor_mail_activity.selection__mail_activity__schedule_origin__planned
-#: model:ir.model.fields.selection,name:dobtor_mail_activity.selection__weekly_report_review_line__source__planned
 msgid "Planned"
 msgstr "已計畫"
 
@@ -3146,7 +3143,6 @@ msgid "Postpone Reason"
 msgstr "延期原因"
 
 #. module: dobtor_mail_activity
-#: model:ir.model.fields.selection,name:dobtor_mail_activity.selection__mail_activity__schedule_origin__postponed
 #: model:ir.model.fields.selection,name:dobtor_mail_activity.selection__weekly_report_review_line__status__postponed
 #: model_terms:ir.ui.view,arch_db:dobtor_mail_activity.mail_activity_view_kanban_schedule
 msgid "Postponed"
@@ -4090,7 +4086,6 @@ msgid "Transfer to another document"
 msgstr "轉移至其他文件"
 
 #. module: dobtor_mail_activity
-#: model:ir.model.fields.selection,name:dobtor_mail_activity.selection__mail_activity__schedule_origin__transferred
 #: model_terms:ir.ui.view,arch_db:dobtor_mail_activity.mail_activity_view_kanban_schedule
 #: model_terms:ir.ui.view,arch_db:dobtor_mail_activity.mail_activity_view_search_inherit
 msgid "Transferred"
@@ -4563,3 +4558,25 @@ msgstr "軟體專案"
 #: model_terms:ir.ui.view,arch_db:dobtor_mail_activity.res_config_settings_view_form_inherit_productivity
 msgid "Templates"
 msgstr "範本"
+
+#. module: dobtor_mail_activity
+#: model:ir.model.fields.selection,name:dobtor_mail_activity.selection__mail_activity__schedule_origin__planned
+#: model:ir.model.fields.selection,name:dobtor_mail_activity.selection__weekly_report_review_line__source__planned
+msgid "In the Weekly Plan"
+msgstr "週計畫內"
+
+#. module: dobtor_mail_activity
+#: model:ir.model.fields.selection,name:dobtor_mail_activity.selection__mail_activity__schedule_origin__inserted
+#: model:ir.model.fields.selection,name:dobtor_mail_activity.selection__weekly_report_review_line__source__inserted
+msgid "Added Mid-week"
+msgstr "臨時加入"
+
+#. module: dobtor_mail_activity
+#: model:ir.model.fields.selection,name:dobtor_mail_activity.selection__mail_activity__schedule_origin__postponed
+msgid "Rescheduled by Postponing"
+msgstr "延期後重排"
+
+#. module: dobtor_mail_activity
+#: model:ir.model.fields.selection,name:dobtor_mail_activity.selection__mail_activity__schedule_origin__transferred
+msgid "Moved from Another Record"
+msgstr "從別處轉來"
