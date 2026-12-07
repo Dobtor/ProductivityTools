@@ -111,11 +111,12 @@
         <field name="model">mail.activity.create.wizard</field>
         <field name="inherit_id" ref="dobtor_mail_activity.mail_activity_create_wizard_view_form"/>
         <field name="arch" type="xml">
-            <!-- 會議記錄（可多份）放在「項目關聯」：關聯由這裡建立，不受「相關資訊」區塊是否顯示影響 -->
-            <xpath expr="//group[@name='activity_project_relation']" position="inside">
-                <group name="meeting_notes" colspan="2">
+            <!-- 參考資料放在客戶右邊，樣式同已建立的待辦（一行一個可點標題＋×、「加入既有的參考資料」）；
+                 客戶欄位隱藏時（內部）這一欄自動靠左 -->
+            <xpath expr="//group[@name='activity_project_relation']/group[field[@name='partner_id']]" position="after">
+                <group name="meeting_notes">
                     <field name="note_id" invisible="1"/>
-                    <field name="note_ids" string="Reference Materials" widget="many2many_tags" options="{'no_create': True}"/>
+                    <field name="note_ids" string="Reference Materials" widget="note_links"/>
                 </group>
             </xpath>
         </field>

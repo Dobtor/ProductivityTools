@@ -64,7 +64,8 @@ export class NoteLinksField extends Component {
     }
 
     async openNote(record) {
-        if (this.props.record.isDirty && !(await this.props.record.save())) {
+        // 已存在的記錄先存未儲存的變更；新建待辦的精靈不存（存了會先建出精靈記錄）
+        if (this.props.record.resId && this.props.record.isDirty && !(await this.props.record.save())) {
             return;
         }
         await this.action.doAction(
@@ -89,6 +90,7 @@ registry.category("fields").add("note_links", {
     supportedTypes: ["many2many"],
     relatedFields: [
         { name: "display_name", type: "char" },
-        { name: "note_type", type: "selection" },
+        // 只拿來判斷類型標籤；宣告成 selection 會因為沒有選項清單，在「加入」時 parseServerValue 報錯
+        { name: "note_type", type: "char" },
     ],
 });
