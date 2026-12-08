@@ -41,3 +41,20 @@ class NoteNote(models.Model):
             if project:
                 return project
         return Project
+
+    # ===== 追蹤事項：這個專案進行中的提報與待辦也列入 =====
+    def _meeting_tracking_domains(self):
+        domains = super()._meeting_tracking_domains()
+        if self.project_id:
+            domains.append([('project_id', '=', self.project_id._origin.id)])
+        return domains
+
+    def _meeting_previous_domains(self):
+        domains = super()._meeting_previous_domains()
+        if self.project_id:
+            domains.append([('project_id', '=', self.project_id._origin.id)])
+        return domains
+
+    @api.depends('project_id')
+    def _compute_meeting_tracking(self):
+        return super()._compute_meeting_tracking()

@@ -93,6 +93,15 @@
                             <div t-field="doc.memo_external" class="o_report_memo"/>
                         </div>
 
+                        <!-- 會議事項（客戶版；寄出簽核後為快照） -->
+                        <!-- 多家客戶公司時共用的 PDF 只列共同可見的，其餘依收件公司另寄 -->
+                        <t t-set="mm_items" t-value="doc._meeting_items_customer()"/>
+                        <t t-call="dobtor_meeting_minutes.meeting_items_table">
+                            <t t-set="rows" t-value="mm_items['rows']"/>
+                            <t t-set="split" t-value="mm_items['split']"/>
+                            <t t-set="audience" t-value="'customer'"/>
+                        </t>
+
                         <!-- 逐字稿 -->
                         <div t-if="doc.transcript_ids" class="mb-4">
                             <h5>會議逐字稿</h5>
@@ -101,7 +110,8 @@
                         </div>
 
                         <!-- 待辦事項 -->
-                        <t t-set="active_activities" t-value="doc.note_activity_ids.filtered(lambda a: a.active)"/>
+                        <!-- 只列客戶可見的（對外、未限定聯絡人的提報），不列內部待辦；已寄出簽核的以快照事項表為準 -->
+                        <t t-set="active_activities" t-value="doc._meeting_legacy_activities()"/>
                         <div t-if="active_activities" class="mb-4">
                             <h5>待辦事項</h5>
                             <table class="table table-sm">
@@ -233,12 +243,63 @@
             <div t-field="note.memo_external" class="o_portal_meeting_memo"/>
         </section>
 
+        <!-- 會議事項（客戶版） -->
+        <section id="meeting_items">
+            <!-- 入口頁：只列這位簽核人公司的事項（多家客戶公司時） -->
+            <t t-set="mm_items" t-value="note._meeting_items_customer(partner)"/>
+            <t t-call="dobtor_meeting_minutes.meeting_items_table">
+                <t t-set="rows" t-value="mm_items['rows']"/>
+                <t t-set="split" t-value="mm_items['split']"/>
+                <t t-set="audience" t-value="'customer'"/>
+            </t>
+        </section>
+
         <!-- 逐字稿 -->
         <section t-if="note.transcript_html" id="meeting_transcript" class="mb-4">
             <h5 class="mb-1">會議逐字稿</h5>
             <hr class="mt-1 mb-2"/>
             <div t-field="note.transcript_html"/>
         </section>
+    </template>
+
+    <!-- ============================================================ -->
+    <!-- 會議事項表（客戶版／內部版）：PDF、入口網站、簽核信件、表單共用     -->
+    <!-- 信件用 inline style（郵件軟體不吃 class）                       -->
+    <!-- rows：事項列；audience：customer／internal；split：多家客戶公司時有事項依收件公司另寄；title：表頭後綴 -->
+    <!-- ============================================================ -->
+    <template id="meeting_items_table">
+        <div t-if="rows or split" class="mb-4 o_mm_items_table">
+            <h5 t-if="audience == 'customer'" style="margin: 16px 0 8px 0;">會議事項<t t-if="title">：<t t-esc="title"/></t></h5>
+            <h5 t-else="" style="margin: 16px 0 8px 0;">會議事項（內部版）</h5>
+            <p t-if="split" style="margin: 0 0 8px 0; color: #6c757d; font-size: 13px;">事項表依收件公司另寄。</p>
+            <table t-if="rows" class="table table-sm" style="border-collapse: collapse; width: 100%; font-size: 13px;">
+                <thead>
+                    <tr style="background-color: #f5f5f5;">
+                        <th style="padding: 6px; border: 1px solid #ddd; text-align: left;">編號</th>
+                        <th style="padding: 6px; border: 1px solid #ddd; text-align: left;">事項</th>
+                        <th style="padding: 6px; border: 1px solid #ddd; text-align: left;">負責</th>
+                        <th style="padding: 6px; border: 1px solid #ddd; text-align: left;">期限</th>
+                        <th style="padding: 6px; border: 1px solid #ddd; text-align: left;">狀態</th>
+                        <th t-if="audience != 'customer'" style="padding: 6px; border: 1px solid #ddd; text-align: left;">客戶可見</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr t-foreach="rows" t-as="row">
+                        <td style="padding: 6px; border: 1px solid #ddd;"><t t-esc="row['ref']"/></td>
+                        <td style="padding: 6px; border: 1px solid #ddd;">
+                            <span t-if="audience != 'customer'" style="color: #6c757d;">[<t t-esc="row['kind']"/>] </span>
+                            <t t-esc="row['summary']"/>
+                        </td>
+                        <td style="padding: 6px; border: 1px solid #ddd;"><t t-esc="row['user']"/></td>
+                        <td style="padding: 6px; border: 1px solid #ddd;"><t t-esc="row['deadline']"/></td>
+                        <td style="padding: 6px; border: 1px solid #ddd;"><t t-esc="row['state']"/></td>
+                        <td t-if="audience != 'customer'" style="padding: 6px; border: 1px solid #ddd;">
+                            <t t-if="row['customer_visible']">是</t><t t-else="">否</t>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
     </template>
 
 </odoo>

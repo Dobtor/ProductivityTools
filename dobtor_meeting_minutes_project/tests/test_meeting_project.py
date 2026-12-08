@@ -92,3 +92,25 @@ class TestMeetingProject(TransactionCase):
         wizard = self.env['mail.activity.create.wizard'].with_context(
             default_note_id=note.id, default_project_id=other.id).create({'summary': 's'})
         self.assertEqual(wizard.project_id, other)
+
+    def test_tracking_items_include_project(self):
+        """追蹤事項：這個客戶的，加上這個專案的（客戶欄位沒填的專案待辦也列入）。"""
+        other = self.env['res.partner'].create({'name': 'C 其他客戶', 'is_company': True})
+        todo = self.env.ref('mail.mail_activity_data_todo')
+        model_id = self.env['ir.model']._get('res.partner').id
+
+        def act(summary, partner, **kw):
+            return self.env['mail.activity'].create(dict({
+                'summary': summary, 'activity_type_id': todo.id, 'res_model_id': model_id,
+                'res_id': partner.id, 'date_deadline': date.today(), 'user_id': self.env.uid}, **kw))
+
+        by_project = act('專案待辦', other, project_id=self.project.id)
+        by_project.partner_id = False
+        by_customer = act('客戶待辦', self.acme, partner_id=self.acme.id)
+        unrelated = act('無關', other, partner_id=other.id)
+        note = self._meeting(self.acme_contact)
+        self.assertEqual(note.project_id, self.project)
+        tracked = note.meeting_tracking_activity_ids
+        self.assertIn(by_project, tracked)
+        self.assertIn(by_customer, tracked)
+        self.assertNotIn(unrelated, tracked)

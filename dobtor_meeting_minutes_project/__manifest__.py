@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'Meeting Minutes: Project',
-    'version': '18.0.1.0.1',
+    'version': '18.0.1.1.0',
     'category': 'Productivity',
     'summary': 'Meeting minutes bring the customer project into their to-dos',
     'description': """

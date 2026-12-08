@@ -6,7 +6,7 @@ import logging
 import uuid
 import threading
 
-from markupsafe import escape as html_escape
+from markupsafe import Markup, escape as html_escape
 
 from odoo.tools import is_html_empty
 
@@ -599,8 +599,18 @@ class NoteNote(models.Model):
                 'partner_id': signer.id,
             } for signer in new_signers])
 
+        # 寄出前重新比對：已不是對外的提報（客戶不可見、改內部、改限定聯絡人）自動從客戶版排除
+        excluded = self._meeting_items_recheck()
+        # 沒指定所屬公司（簽核人分屬多家公司）、所屬公司沒有收件人的客戶可見事項：不會寄給任何人，一併提醒
+        unassigned = self._meeting_items_unassigned()
+        no_recipient = self._meeting_items_no_recipient()
         # 更新狀態
         self.write({'state': 'sent'})
+        # 會議事項凍結成快照：信件、PDF 與之後的簽核都用這一版（之後的變化反映在下次會議的追蹤事項）
+        self.meeting_item_ids._take_snapshot()
+        warnings = self._meeting_items_send_warnings(excluded, unassigned, no_recipient)
+        if warnings:
+            self.message_post(body='\n'.join(warnings), message_type='notification')
 
         # 為每位簽名者發送個別郵件
         template = self.env.ref(
@@ -613,9 +623,11 @@ class NoteNote(models.Model):
             for signature in self.signature_ids.filtered(lambda s: not s.is_signed):
                 signer_portal_url = signature._get_portal_url()
                 try:
-                    template.with_context(
+                    mail_id = template.with_context(
                         signer_portal_url=signer_portal_url,
                         signer_name=signature.partner_id.name,
+                        # 附的 PDF 也只列這位簽核人公司的事項（見 _meeting_items_customer）
+                        meeting_items_partner_id=signature.partner_id.id,
                     ).send_mail(
                         self.id,
                         force_send=False,
@@ -624,6 +636,12 @@ class NoteNote(models.Model):
                             'email_to': signature.partner_id.email,
                         },
                     )
+                    # 信件內文附客戶版事項表，只列這位簽核人公司的事項
+                    # （不改信件範本：範本是 noupdate、客戶可能改過）
+                    items_table = self._meeting_items_table('customer', partner=signature.partner_id)
+                    if items_table and mail_id:
+                        mail = self.env['mail.mail'].sudo().browse(mail_id)
+                        mail.body_html = Markup(mail.body_html or '') + items_table
                 except Exception as e:
                     _logger.warning(
                         'Failed to send meeting minutes email to %s: %s',
@@ -644,16 +662,33 @@ class NoteNote(models.Model):
                     message_type='notification',
                 )
 
+        message = _('Meeting minutes sent to %(count)d signer(s).', count=len(self.signer_ids))
+        if warnings:
+            message += '\n' + '\n'.join(warnings)
         return {
             'type': 'ir.actions.client',
             'tag': 'display_notification',
             'params': {
                 'title': _('Success'),
-                'message': _('Meeting minutes sent to %(count)d signer(s).', count=len(self.signer_ids)),
-                'type': 'success',
-                'sticky': False,
+                'message': message,
+                'type': 'warning' if warnings else 'success',
+                'sticky': bool(warnings),
             }
         }
+
+    def _meeting_items_send_warnings(self, excluded, unassigned, no_recipient):
+        names = lambda items: ', '.join(items.mapped(lambda i: i.display_summary or ''))
+        warnings = []
+        if excluded:
+            warnings.append(_('Removed from the customer version (no longer customer-facing): %(items)s',
+                              items=names(excluded)))
+        if unassigned:
+            warnings.append(_('Left out of the customer version until a customer company is set: %(items)s',
+                              items=names(unassigned)))
+        if no_recipient:
+            warnings.append(_('These customer-visible items have no recipient: %(items)s',
+                              items=names(no_recipient)))
+        return warnings
 
     def action_view_signatures(self):
         """查看簽名記錄"""
@@ -674,6 +709,8 @@ class NoteNote(models.Model):
             self.write({'state': 'draft'})
             # 清除現有簽名
             self.signature_ids.unlink()
+            # 會議事項回到即時
+            self.meeting_item_ids._clear_snapshot()
         return True
 
     def action_preview_portal(self):
