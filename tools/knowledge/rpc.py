@@ -47,6 +47,7 @@ READ_METHODS = {'search_read', 'search_count', 'read_group', 'fields_get', 'read
                 'kb_patch_brief'}
 #: rw() 允許的寫入方法（營運工具實際用到的）；其他方法要明確 unsafe=True
 WRITE_METHODS = {'action_approve', 'action_knowledge_ai_select', 'action_knowledge_refresh',
+                 'import_bundle',   # manual_import.py（維護模式，Knowledge D-KN-154）
                  'knowledge_enqueue_refresh',
                  # opt_patch.py（Knowledge 自我優化第 4 期）：修補驗證／推送／並版的寫回、並版檢查退役
                  'action_kb_patch_verified', 'action_kb_patch_pushed', 'action_kb_patch_merged',
