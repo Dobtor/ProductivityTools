@@ -4975,3 +4975,102 @@ msgid ""
 "more items are not listed (sorted by deadline); see the to-do center for all"
 " of them."
 msgstr "筆未列出（依期限排序）；完整清單請到待辦中心查看。"
+
+#. module: dobtor_meeting_minutes
+#. odoo-python
+#: code:addons/dobtor_meeting_minutes/models/note_meeting_item.py:0
+msgid "\"%(item)s\" is not a tracking item of these meeting minutes."
+msgstr "「%(item)s」不是這份會議記錄的追蹤事項。"
+
+#. module: dobtor_meeting_minutes
+#: model_terms:ir.ui.view,arch_db:dobtor_meeting_minutes.view_note_note_form_meeting_items
+msgid ""
+"<i class=\"fa fa-exclamation-triangle me-2\" title=\"Warning\"/>\n"
+"                        Signers come from several companies: set \"Belongs To\" for these items, otherwise they are\n"
+"                        left out of the customer version:"
+msgstr ""
+"<i class=\"fa fa-exclamation-triangle me-2\" title=\"注意\"/>\n"
+"                        簽核人分屬多家公司：請為這些事項指定「所屬公司」，否則不會列入客戶版："
+
+#. module: dobtor_meeting_minutes
+#: model_terms:ir.ui.view,arch_db:dobtor_meeting_minutes.view_note_note_form_meeting_items
+msgid ""
+"<i class=\"fa fa-exclamation-triangle me-2\" title=\"Warning\"/>\n"
+"                        These customer-visible items have no recipient (no signer from their company):"
+msgstr ""
+"<i class=\"fa fa-exclamation-triangle me-2\" title=\"注意\"/>\n"
+"                        以下客戶可見事項沒有任何收件人（所屬公司沒有簽核人）："
+
+#. module: dobtor_meeting_minutes
+#: model:ir.model.fields,field_description:dobtor_meeting_minutes.field_note_meeting_item__partner_id
+msgid "Belongs To"
+msgstr "所屬公司"
+
+#. module: dobtor_meeting_minutes
+#: model:ir.model.fields,field_description:dobtor_meeting_minutes.field_note_note__meeting_items_unassigned
+msgid "Company Not Set"
+msgstr "未指定所屬公司"
+
+#. module: dobtor_meeting_minutes
+#: model:ir.model.fields,help:dobtor_meeting_minutes.field_note_meeting_item__partner_id
+msgid ""
+"Customer company this item belongs to, when the report or to-do has no "
+"customer. With signers from several companies, the item is only sent to this"
+" company."
+msgstr "提報／待辦本身沒有客戶時，這筆事項屬於哪家客戶公司。簽核人分屬多家公司時，只寄給這家公司。"
+
+#. module: dobtor_meeting_minutes
+#: model:ir.model.fields,help:dobtor_meeting_minutes.field_note_note__meeting_items_no_recipient
+msgid ""
+"Customer-visible items whose company has no signer: nobody receives them."
+msgstr "所屬公司沒有簽核人的客戶可見事項：不會寄給任何人。"
+
+#. module: dobtor_meeting_minutes
+#: model:ir.model.fields,help:dobtor_meeting_minutes.field_note_note__meeting_items_unassigned
+msgid ""
+"Customer-visible items without a customer company while the signers belong "
+"to several companies: they are left out of the customer version until a "
+"company is set."
+msgstr "簽核人分屬多家公司時，沒有所屬公司的客戶可見事項：指定公司前不列入客戶版。"
+
+#. module: dobtor_meeting_minutes
+#. odoo-python
+#: code:addons/dobtor_meeting_minutes/models/note_note.py:0
+msgid ""
+"Left out of the customer version until a customer company is set: %(items)s"
+msgstr "指定所屬公司前不列入客戶版：%(items)s"
+
+#. module: dobtor_meeting_minutes
+#: model:ir.model.fields,field_description:dobtor_meeting_minutes.field_note_signature__meeting_items_json
+msgid "Meeting Items Seen"
+msgstr "簽核時看到的會議事項"
+
+#. module: dobtor_meeting_minutes
+#: model:ir.model.fields,field_description:dobtor_meeting_minutes.field_note_note__meeting_items_no_recipient
+msgid "No Recipient"
+msgstr "沒有收件人"
+
+#. module: dobtor_meeting_minutes
+#: model_terms:ir.ui.view,arch_db:dobtor_meeting_minutes.view_note_note_form_meeting_items
+msgid ""
+"Reports restricted to their contacts are never listed in the customer version.\n"
+"                        Each signer only gets the items of their own company."
+msgstr "限定聯絡人的提報一律不列入客戶版。每位簽核人只收到自己公司的事項。"
+
+#. module: dobtor_meeting_minutes
+#. odoo-python
+#: code:addons/dobtor_meeting_minutes/models/note_note.py:0
+msgid "These customer-visible items have no recipient: %(items)s"
+msgstr "以下客戶可見事項沒有任何收件人：%(items)s"
+
+#. module: dobtor_meeting_minutes
+#. odoo-python
+#: code:addons/dobtor_meeting_minutes/models/note_meeting_item.py:0
+msgid "Withdrawn"
+msgstr "已撤回"
+
+#. module: dobtor_meeting_minutes
+#. odoo-python
+#: code:addons/dobtor_meeting_minutes/models/note_meeting_item.py:0
+msgid "You cannot close \"%(item)s\" from this meeting."
+msgstr "不能從這場會議結案「%(item)s」。"

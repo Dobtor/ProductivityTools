@@ -601,16 +601,16 @@ class NoteNote(models.Model):
 
         # 寄出前重新比對：已不是對外的提報（客戶不可見、改內部、改限定聯絡人）自動從客戶版排除
         excluded = self._meeting_items_recheck()
+        # 沒指定所屬公司（簽核人分屬多家公司）、所屬公司沒有收件人的客戶可見事項：不會寄給任何人，一併提醒
+        unassigned = self._meeting_items_unassigned()
+        no_recipient = self._meeting_items_no_recipient()
         # 更新狀態
         self.write({'state': 'sent'})
         # 會議事項凍結成快照：信件、PDF 與之後的簽核都用這一版（之後的變化反映在下次會議的追蹤事項）
         self.meeting_item_ids._take_snapshot()
-        if excluded:
-            self.message_post(
-                body=_('Removed from the customer version because they are no longer customer-facing: '
-                       '%(items)s', items=', '.join(excluded.mapped(lambda i: i.display_summary or ''))),
-                message_type='notification',
-            )
+        warnings = self._meeting_items_send_warnings(excluded, unassigned, no_recipient)
+        if warnings:
+            self.message_post(body='\n'.join(warnings), message_type='notification')
 
         # 為每位簽名者發送個別郵件
         template = self.env.ref(
@@ -626,6 +626,8 @@ class NoteNote(models.Model):
                     mail_id = template.with_context(
                         signer_portal_url=signer_portal_url,
                         signer_name=signature.partner_id.name,
+                        # 附的 PDF 也只列這位簽核人公司的事項（見 _meeting_items_customer）
+                        meeting_items_partner_id=signature.partner_id.id,
                     ).send_mail(
                         self.id,
                         force_send=False,
@@ -661,19 +663,32 @@ class NoteNote(models.Model):
                 )
 
         message = _('Meeting minutes sent to %(count)d signer(s).', count=len(self.signer_ids))
-        if excluded:
-            message += '\n' + _('Removed from the customer version (no longer customer-facing): %(items)s',
-                                 items=', '.join(excluded.mapped(lambda i: i.display_summary or '')))
+        if warnings:
+            message += '\n' + '\n'.join(warnings)
         return {
             'type': 'ir.actions.client',
             'tag': 'display_notification',
             'params': {
                 'title': _('Success'),
                 'message': message,
-                'type': 'warning' if excluded else 'success',
-                'sticky': bool(excluded),
+                'type': 'warning' if warnings else 'success',
+                'sticky': bool(warnings),
             }
         }
+
+    def _meeting_items_send_warnings(self, excluded, unassigned, no_recipient):
+        names = lambda items: ', '.join(items.mapped(lambda i: i.display_summary or ''))
+        warnings = []
+        if excluded:
+            warnings.append(_('Removed from the customer version (no longer customer-facing): %(items)s',
+                              items=names(excluded)))
+        if unassigned:
+            warnings.append(_('Left out of the customer version until a customer company is set: %(items)s',
+                              items=names(unassigned)))
+        if no_recipient:
+            warnings.append(_('These customer-visible items have no recipient: %(items)s',
+                              items=names(no_recipient)))
+        return warnings
 
     def action_view_signatures(self):
         """查看簽名記錄"""

@@ -19,6 +19,7 @@ from markupsafe import Markup, escape
 from odoo import _, api, fields, models, Command
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.osv import expression
+from odoo.tools import SQL
 
 ITEM_KINDS = [
     ('report', 'Report'),
@@ -81,20 +82,56 @@ class MailActivity(models.Model):
             act.meeting_can_reassign = 'reassign' in modes
             act.meeting_can_change_state = 'change_state' in modes
 
-    def _meeting_allowed_modes(self, note):
-        """會中可以對這一筆做哪些更新。
+    def _meeting_allowed_modes(self, note, in_tracking=None):
+        """會中可以對這一筆做哪些更新（依每列計算）。
 
-        會議記錄擁有者（內部使用者，或管理者）在草稿時可更新追蹤事項裡的一般待辦：結案、延後、改派
-        （以 sudo 執行，會議確認留言是稽核紀錄）。寄出簽核（鎖定）後全部不可，改用一般流程。
-        提報由議題橋接覆寫：不能延後（期限由 SLA 決定），可變更狀態，仍照議題核心的負責人規則。
+        - 只限這份會議記錄的追蹤事項（客戶／專案＋範圍條件，含 note 的權限無關判斷）；其他待辦一律不行。
+        - 寄出簽核（鎖定）後全部不可，改用一般流程；外部（入口網站）使用者不可。
+        - 誰能做什麼見 _meeting_modes_for_user；簽核流程（BPMN／dobtor_approval）的待辦不能結案、改派。
         """
         self.ensure_one()
-        if (note.note_type != 'meeting' or note.is_locked or not note.can_edit_meeting
+        if (not note or note.note_type != 'meeting' or note.is_locked
                 or self.env.user.share or not self.active):
             return set()
+        if not (self._meeting_in_tracking(note) if in_tracking is None else in_tracking):
+            return set()
+        modes = self._meeting_modes_for_user(note)
+        if self._meeting_is_approval():
+            modes -= {'close', 'reassign'}
+        return modes
+
+    def _meeting_modes_for_user(self, note):
+        """一般待辦：會議記錄擁有者（或管理者）可結案、延後、改派；這筆自己的負責人或建立者，
+        只要看得到這份會議記錄，也可以對自己的事項延後、結案。提報由議題橋接覆寫。"""
+        self.ensure_one()
         if self.meeting_item_kind == 'report':
             return set()
-        return {'close', 'postpone', 'reassign'}
+        modes = set()
+        if note.can_edit_meeting:
+            modes |= {'close', 'postpone', 'reassign'}
+        if self.env.user in (self.user_id | self.create_uid) and note._meeting_user_can_read():
+            modes |= {'close', 'postpone'}
+        return modes
+
+    def _meeting_in_tracking(self, note, include_closed=False):
+        """這筆是不是這份會議記錄的追蹤事項（include_closed：剛結案的也算，用於結案後的確認紀錄）。"""
+        self.ensure_one()
+        domain = note._meeting_tracking_base_domain()
+        if domain is None:
+            return False
+        if not include_closed:
+            domain = expression.AND([domain, [('active', '=', True)]])
+        return bool(self.sudo().with_context(active_test=False).search_count(
+            expression.AND([[('id', '=', self.id)], domain])))
+
+    def _meeting_is_approval(self):
+        """簽核流程（dobtor_approval）的簽核待辦：要在簽核事件裡核准／駁回，不能從會議記錄結案。"""
+        self.ensure_one()
+        if 'is_bpmn_approval' in self._fields and self.sudo().is_bpmn_approval:
+            return True
+        if 'bpmn.activity.link' in self.env:
+            return bool(self.env['bpmn.activity.link'].sudo().search_count([('activity_id', '=', self.id)]))
+        return False
 
     def _meeting_check_mode(self, note, mode):
         self.ensure_one()
@@ -173,21 +210,26 @@ class MailActivity(models.Model):
         todos = self.filtered(lambda a: a.meeting_item_kind != 'report') if note else self.browse()
         if not todos:
             return super()._action_done(feedback=feedback, attachment_ids=attachment_ids)
-        # 會中結案（一般待辦）：會議記錄擁有者不一定是負責人 → 允許的話以 sudo 完成，確認留言是稽核紀錄
-        elevate = todos == self and all('close' in act._meeting_allowed_modes(note) for act in todos)
-        target = self.sudo() if elevate else self
-        res = super(MailActivity, target)._action_done(feedback=feedback, attachment_ids=attachment_ids)
+        # 會中結案（一般待辦）：只限這份會議記錄的追蹤事項、且這個人可以結案；會議記錄擁有者不一定是負責人
+        # → 以 sudo 完成，確認留言是稽核紀錄。工時（完成精靈）記在操作的人名下。
+        denied = todos.filtered(lambda act: 'close' not in act._meeting_allowed_modes(note))
+        if denied or todos != self:
+            raise AccessError(_('You cannot close "%(item)s" from this meeting.',
+                                item=(denied or (self - todos))[:1].summary or ''))
+        res = super(MailActivity, self.sudo())._action_done(feedback=feedback, attachment_ids=attachment_ids)
         for act in todos:
             act._meeting_item_confirmed(note, _('closed'), feedback)
         return res
 
-    def _meeting_item_postpone(self, deadline):
+    def _meeting_item_postpone(self, note, deadline):
         self.ensure_one()
+        self._meeting_check_mode(note, 'postpone')
         # 一般待辦的截止日原本只有建立者能改；會中入口已由 _meeting_allowed_modes 把關，以 sudo 寫入
         self.sudo().write({'date_deadline': deadline})
 
-    def _meeting_item_reassign(self, user):
+    def _meeting_item_reassign(self, note, user):
         self.ensure_one()
+        self._meeting_check_mode(note, 'reassign')
         # 與「領取」相同的放行旗標；write 會留指派歷史並通知新負責人（sudo 保留目前使用者為操作者）
         self.sudo().with_context(allow_user_change=True).write({'user_id': user.id})
 
@@ -198,6 +240,9 @@ class MailActivity(models.Model):
         （參考資料原本只限建立者／負責人修改，會議記錄者未必是），作者仍是目前使用者。
         """
         self.ensure_one()
+        if not self._meeting_in_tracking(note, include_closed=True):
+            raise AccessError(_('"%(item)s" is not a tracking item of these meeting minutes.',
+                                item=self.summary or self.id))
         text = _('Confirmed at the meeting on %(date)s (%(title)s): %(change)s',
                  date=note._meeting_date_str(), title=note.name or _('Meeting Minutes'), change=change)
         body = Markup('<p>%s</p>') % text
@@ -227,6 +272,11 @@ class NoteMeetingItem(models.Model):
         help='Listed in the customer version (signature e-mail, PDF and portal). '
              'Defaults on for customer-facing reports; turn it on for to-dos that need the customer. '
              'Reports restricted to their contacts can never be listed.')
+    # 事項所屬客戶公司：提報／待辦本身沒有客戶、而簽核人分屬多家公司時，要在這裡指定
+    partner_id = fields.Many2one(
+        'res.partner', string='Belongs To', domain="[('is_company', '=', True)]",
+        help='Customer company this item belongs to, when the report or to-do has no customer. '
+             'With signers from several companies, the item is only sent to this company.')
     customer_locked = fields.Boolean(
         string='Restricted to Contacts', compute='_compute_customer_locked',
         help='The report is restricted to its contacts, so it is never listed in the customer version.')
@@ -281,21 +331,26 @@ class NoteMeetingItem(models.Model):
                 raise ValidationError(_('"%(item)s" is restricted to its contacts and cannot be listed in '
                                         'the customer version.', item=item.display_summary or item.id))
 
+    def _customer_withdrawn(self):
+        """連結的提報／待辦現在是限定聯絡人、或提報已不對外（即時判斷）。"""
+        self.ensure_one()
+        if not self.activity_id:
+            return False
+        act = self.activity_id.sudo().with_context(active_test=False)
+        return bool(act.meeting_item_restricted
+                    or (act.meeting_item_kind == 'report' and not act.meeting_item_external))
+
     def _customer_eligible(self):
-        """目前能不能進客戶版：勾了客戶可見，且（未凍結時）提報仍是對外、沒有限定聯絡人。"""
+        """能不能進客戶版：勾了客戶可見；草稿時提報仍須對外、沒有限定聯絡人（寄出後由渲染時遮掉，見 _meeting_row）。"""
         self.ensure_one()
         if not self.customer_visible:
             return False
-        if self.snapshot_taken or not self.activity_id:
-            return True
-        act = self.activity_id.sudo().with_context(active_test=False)
-        return not (act.meeting_item_restricted
-                    or (act.meeting_item_kind == 'report' and not act.meeting_item_external))
+        return self.note_id.is_locked or not self._customer_withdrawn()
 
     @api.depends('activity_id', 'activity_id.summary', 'activity_id.user_id', 'activity_id.date_deadline',
                  'activity_id.active', 'snapshot_taken', 'snapshot_ref', 'snapshot_summary',
                  'snapshot_customer_summary', 'snapshot_user', 'snapshot_deadline', 'snapshot_state',
-                 'snapshot_customer_state', 'snapshot_partner_id', 'activity_id.partner_id')
+                 'snapshot_customer_state', 'snapshot_partner_id', 'activity_id.partner_id', 'partner_id')
     def _compute_display(self):
         for item in self:
             if item.snapshot_taken:
@@ -317,7 +372,7 @@ class NoteMeetingItem(models.Model):
             item.display_deadline = act.date_deadline
             item.display_state = act.meeting_item_state or False
             item.display_customer_state = act.meeting_item_customer_state or False
-            item.display_partner_id = act.partner_id.commercial_partner_id
+            item.display_partner_id = (item.partner_id or act.partner_id).commercial_partner_id
 
     # ===== 寄出簽核後凍結 =====
     def _check_unlocked(self, notes):
@@ -359,7 +414,9 @@ class NoteMeetingItem(models.Model):
             })
 
     def _clear_snapshot(self):
-        # 提報／待辦已被刪除的列沒有即時資料可讀 → 保留快照
+        # 提報／待辦已被刪除的列沒有即時資料可讀 → 保留快照，但客戶可見預設改為關
+        self.filtered(lambda i: not i.activity_id).with_context(meeting_item_snapshot=True).write(
+            {'customer_visible': False})
         self.filtered('activity_id').with_context(meeting_item_snapshot=True).write({
             'snapshot_taken': False, 'snapshot_ref': False, 'snapshot_summary': False,
             'snapshot_customer_summary': False, 'snapshot_user': False, 'snapshot_deadline': False,
@@ -369,6 +426,10 @@ class NoteMeetingItem(models.Model):
     def _meeting_row(self, audience):
         self.ensure_one()
         customer = audience == 'customer'
+        if customer and self.note_id.is_locked and self._customer_withdrawn():
+            # 凍結後才改成限定聯絡人或不對外：入口頁與 PDF 渲染時即時遮掉
+            return {'ref': '', 'summary': _('Withdrawn'), 'user': '', 'deadline': '', 'state': '',
+                    'kind': '', 'customer_visible': True, 'withdrawn': True}
         return {
             'ref': self.display_ref or '',
             'summary': (self.display_customer_summary if customer else self.display_summary) or '',
@@ -407,6 +468,13 @@ class NoteNote(models.Model):
         string='Leaving the Customer Version', compute='_compute_meeting_items_html',
         help='Items marked customer visible whose report is no longer customer-facing: '
              'they are removed from the customer version when sending for signature.')
+    meeting_items_unassigned = fields.Char(
+        string='Company Not Set', compute='_compute_meeting_items_html',
+        help='Customer-visible items without a customer company while the signers belong to several '
+             'companies: they are left out of the customer version until a company is set.')
+    meeting_items_no_recipient = fields.Char(
+        string='No Recipient', compute='_compute_meeting_items_html',
+        help='Customer-visible items whose company has no signer: nobody receives them.')
 
     # ===== 追蹤事項 =====
     def _meeting_tracking_domains(self):
@@ -416,9 +484,8 @@ class NoteNote(models.Model):
         return [[('partner_id', 'child_of', customers.ids)]] if customers else []
 
     def _meeting_tracking_type_domain(self):
-        """只列安排動作是「待辦」的（議題橋接加上提報）。"""
-        todo = self.env.ref('mail.mail_activity_data_todo', raise_if_not_found=False)
-        return [('activity_type_id', '=', todo.id if todo else False)]
+        """安排動作：所有類型都列（電話、會議、自訂類型）；保留為擴充點。"""
+        return []
 
     def _meeting_tracking_exclude_domain(self):
         """不列的：AI 草稿（議題核心有 helpdesk_draft 時）；議題橋接再排除提報底下的工作待辦。"""
@@ -429,6 +496,23 @@ class NoteNote(models.Model):
     def _meeting_tracking_scope_domain(self):
         return expression.AND([self._meeting_tracking_type_domain(), self._meeting_tracking_exclude_domain()])
 
+    def _meeting_tracking_base_domain(self):
+        """追蹤事項（不含進行中／已結案條件）的完整條件；沒有客戶也沒有專案時回 None。"""
+        self.ensure_one()
+        if self.note_type != 'meeting':
+            return None
+        domains = self._meeting_tracking_domains()
+        if not domains:
+            return None
+        return expression.AND([expression.OR(domains), self._meeting_tracking_scope_domain()])
+
+    def _meeting_user_can_read(self):
+        try:
+            self._origin.check_access('read')
+        except AccessError:
+            return False
+        return True
+
     def _meeting_previous_domains(self):
         """「同客戶或專案」的上一份會議記錄條件（各條件 OR）；專案橋接追加專案。"""
         self.ensure_one()
@@ -436,22 +520,38 @@ class NoteNote(models.Model):
         return [[('customer_partner_ids', 'in', customers.ids)]] if customers else []
 
     def _meeting_previous_since(self):
-        """上一份會議記錄（同客戶或專案、會議時間在這份之前）的會議時間；沒有就 14 天前。"""
+        """上一份會議記錄（同客戶或專案、會議時間早於本次的最近一份）的會議時間；沒有就 14 天前。
+
+        會議時間＝最近一場已開始的行事曆事件（與 _meeting_start 同一基準），在資料庫裡依會議時間排序取一筆。
+        """
         self.ensure_one()
-        mine = self._meeting_start()
         domains = self._meeting_previous_domains()
-        if domains and self._origin.id:
-            notes = self.search(expression.AND([
-                [('note_type', '=', 'meeting'), ('id', '!=', self._origin.id)], expression.OR(domains),
-            ]), order='id desc', limit=50)
-            starts = [start for start in (n._meeting_start() for n in notes) if start < mine]
-            if starts:
-                return max(starts)
+        if domains:
+            # 條件用到的客戶公司是存起來的計算欄位（多對多）；下 SQL 前先把待重算的寫進資料庫
+            self.env.flush_all()
+            query = self._search(expression.AND([
+                [('note_type', '=', 'meeting'), ('id', '!=', self._origin.id or 0)], expression.OR(domains),
+            ]))
+            self.env.cr.execute(SQL("""
+                SELECT max(e.start)
+                  FROM calendar_event_note_rel r
+                  JOIN calendar_event e ON e.id = r.event_id
+                 WHERE r.note_id IN %s AND e.start <= %s
+                 GROUP BY r.note_id
+                HAVING max(e.start) < %s
+                 ORDER BY 1 DESC
+                 LIMIT 1
+            """, query.subselect(), fields.Datetime.now(), self._meeting_start()))
+            row = self.env.cr.fetchone()
+            if row:
+                return row[0]
         return fields.Datetime.now() - timedelta(days=RECENT_CLOSED_DAYS)
 
     def _meeting_start(self):
-        starts = self.sudo().calendar_event_ids.filtered('start').mapped('start')
-        return min(starts) if starts else (self.create_date or fields.Datetime.now())
+        """會議時間：最近一場已開始的行事曆事件；沒有就現在。"""
+        now = fields.Datetime.now()
+        starts = [start for start in self.sudo().calendar_event_ids.mapped('start') if start and start <= now]
+        return max(starts) if starts else now
 
     @api.depends('note_type', 'customer_partner_ids', 'calendar_event_ids')
     @api.depends_context('uid')
@@ -460,9 +560,8 @@ class NoteNote(models.Model):
         for note in self:
             acts = closed = Activity
             more = 0
-            domains = note._meeting_tracking_domains() if note.note_type == 'meeting' else []
-            if domains:
-                base = expression.AND([expression.OR(domains), note._meeting_tracking_scope_domain()])
+            base = note._meeting_tracking_base_domain()
+            if base is not None:
                 open_domain = expression.AND([[('active', '=', True)], base])
                 acts = Activity.search(open_domain, order='date_deadline, id', limit=TRACKING_LIMIT)
                 if len(acts) == TRACKING_LIMIT:
@@ -478,7 +577,8 @@ class NoteNote(models.Model):
             note.meeting_tracking_activity_ids = acts
             note.meeting_tracking_count = len(acts)
             origin = note._origin
-            modes = {act: (act._meeting_allowed_modes(origin) if origin.id else set()) for act in acts}
+            modes = {act: (act._meeting_allowed_modes(origin, in_tracking=True) if origin.id else set())
+                     for act in acts}
             note.meeting_tracking_close_ids = acts.filtered(lambda a: 'close' in modes[a])
             note.meeting_tracking_postpone_ids = acts.filtered(lambda a: 'postpone' in modes[a])
             note.meeting_tracking_reassign_ids = acts.filtered(lambda a: 'reassign' in modes[a])
@@ -526,21 +626,30 @@ class NoteNote(models.Model):
             },
         }
 
-    # ----- 客戶版：多家公司依收件人分開 -----
+    # ----- 客戶版：一律依收件人公司過濾 -----
     def _meeting_customer_companies(self):
         return self.sudo().customer_partner_ids.commercial_partner_id
 
+    def _meeting_recipient_companies(self):
+        """收件（簽核）人所屬公司；還沒指定簽核人時用客戶公司（草稿預覽）。"""
+        signers = self.sudo().signer_ids
+        return signers.commercial_partner_id if signers else self._meeting_customer_companies()
+
     def _meeting_company_filter(self, company, partner):
-        """多家外部公司與會時：給 partner（收件人）看的只有他公司的＋不屬於任何公司的；
-        partner=None（共用的 PDF）只有不屬於任何公司的。單一公司照舊全列。"""
-        if len(self._meeting_customer_companies()) <= 1:
-            return True
-        if not company:
-            return True
-        return bool(partner) and company == partner.commercial_partner_id
+        """這列能不能給 partner（收件人）看：事項所屬公司要等於收件人公司；沒有所屬公司的事項，
+        只有收件人全屬同一家公司時才列。partner=None（共用的 PDF）＝收件人只有一家時視同那一家。"""
+        recipients = self._meeting_recipient_companies()
+        if not partner:
+            if len(recipients) != 1:
+                return False
+            partner = recipients
+        target = partner.commercial_partner_id
+        if company:
+            return company == target
+        return len(recipients) <= 1 and (not recipients or recipients == target)
 
     def _meeting_item_rows(self, audience='internal', partner=None):
-        """事項表的列：customer＝只列能進客戶版的（對外提報、需要客戶配合的），用客戶看的標題與狀態。"""
+        """事項表的列：customer＝能進客戶版、且屬於收件人公司的，用客戶看的標題與狀態。"""
         self.ensure_one()
         items = self.sudo().meeting_item_ids
         if audience == 'customer':
@@ -549,13 +658,19 @@ class NoteNote(models.Model):
         return [item._meeting_row(audience) for item in items]
 
     def _meeting_items_customer(self, partner=None):
-        """客戶版：{'rows': 列, 'split': 共用版（沒指定收件人）有沒有依收件公司另寄而沒列出的}。"""
+        """客戶版：{'rows': 列, 'split': 共用版是否註明「事項表依收件公司另寄」}。
+
+        partner 沒給時看 context meeting_items_partner_id（寄給某位簽核人的信附的 PDF）。
+        split 只在共用版、收件人分屬多家公司、而且真的有某家公司另收到事項時才印。
+        """
         self.ensure_one()
+        if not partner and self.env.context.get('meeting_items_partner_id'):
+            partner = self.env['res.partner'].sudo().browse(self.env.context['meeting_items_partner_id']).exists()
         rows = self._meeting_item_rows('customer', partner)
         split = False
-        if not partner:
-            everything = [i for i in self.sudo().meeting_item_ids if i._customer_eligible()]
-            split = len(everything) > len(rows)
+        recipients = self._meeting_recipient_companies()
+        if not partner and len(recipients) > 1:
+            split = any(self._meeting_item_rows('customer', company) for company in recipients)
         return {'rows': rows, 'split': split}
 
     def _meeting_items_table(self, audience='internal', partner=None, title=None):
@@ -568,58 +683,94 @@ class NoteNote(models.Model):
             'rows': data['rows'], 'audience': audience, 'split': data['split'], 'title': title,
         })
 
-    def _meeting_legacy_activities(self, partner=None):
-        """PDF「待辦事項」段落：只列客戶可見的（對外、未限定聯絡人的提報），不列內部待辦、
-        不重複會議事項；已寄出簽核（有快照）的不列（以快照的事項表為準）。"""
+    def _meeting_has_external_signers(self):
+        """簽核人有外部（客戶）的：不是內部使用者、也不屬於自己公司。"""
         self.ensure_one()
-        note = self.sudo()
-        Activity = self.env['mail.activity']
-        if note.meeting_item_ids.filtered('snapshot_taken'):
-            return Activity
-        return note.note_activity_ids.filtered(
-            lambda a: a.active and a.meeting_item_external and not a.meeting_item_restricted
-            and self._meeting_company_filter(a.partner_id.commercial_partner_id, partner)
-        ) - note.meeting_item_ids.activity_id
+        signers = self.sudo().signer_ids
+        if not signers:
+            return False
+        own = self.env['res.company'].sudo().search([]).partner_id.commercial_partner_id
+        internal = signers.filtered(lambda p: p.user_ids.filtered(lambda u: not u.share))
+        return bool((signers - internal).filtered(lambda p: p.commercial_partner_id not in own))
+
+    def _meeting_legacy_activities(self, partner=None):
+        """PDF 舊的「待辦事項」段落：有外部（客戶）簽核人的會議記錄一律不印（客戶看的只有會議事項表）；
+        沒有外部簽核人的內部會議照舊列出記錄上進行中的待辦。"""
+        self.ensure_one()
+        if self._meeting_has_external_signers():
+            return self.env['mail.activity']
+        return self.sudo().note_activity_ids.filtered('active')
+
+    # ----- 寄出前的提醒 -----
+    def _meeting_items_withdrawn(self):
+        """勾了客戶可見、但連結的提報已不是對外（客戶不可見、改內部、改限定聯絡人）。"""
+        return self.sudo().meeting_item_ids.filtered(lambda i: i.customer_visible and i._customer_withdrawn())
+
+    def _meeting_items_unassigned(self):
+        """簽核人分屬多家公司時，沒有所屬公司的客戶可見事項：要先指定所屬公司，否則不列。"""
+        if len(self._meeting_recipient_companies()) <= 1:
+            return self.env['note.meeting.item']
+        return self.sudo().meeting_item_ids.filtered(
+            lambda i: i._customer_eligible() and not i.display_partner_id)
+
+    def _meeting_items_no_recipient(self):
+        """客戶可見、有所屬公司，但這家公司沒有任何收件（簽核）人。"""
+        recipients = self._meeting_recipient_companies()
+        return self.sudo().meeting_item_ids.filtered(
+            lambda i: i._customer_eligible() and i.display_partner_id
+            and i.display_partner_id not in recipients)
 
     def _meeting_items_recheck(self):
-        """寄出前重新比對：已經不是對外（客戶不可見、改內部、改限定聯絡人）的提報從客戶版排除。"""
+        """寄出前重新比對：已經不是對外的提報從客戶版排除（取消客戶可見）。"""
         self.ensure_one()
-        excluded = self.meeting_item_ids.filtered(
-            lambda i: i.customer_visible and i.activity_id and not i._customer_eligible())
+        excluded = self.meeting_item_ids.filtered(lambda i: i.customer_visible and i._customer_withdrawn())
         if excluded:
             excluded.write({'customer_visible': False})
         return excluded
 
-    @api.depends('meeting_item_ids', 'meeting_item_ids.customer_visible', 'meeting_item_ids.display_state')
+    @api.depends('meeting_item_ids', 'meeting_item_ids.customer_visible', 'meeting_item_ids.display_state',
+                 'meeting_item_ids.partner_id', 'signer_ids')
     def _compute_meeting_items_html(self):
+        names = lambda items: ', '.join(i.display_summary or '' for i in items) or False
         for note in self:
             if note.note_type != 'meeting' or not note._origin.id:
                 note.meeting_items_customer_html = False
                 note.meeting_items_internal_html = False
                 note.meeting_items_to_exclude = False
+                note.meeting_items_unassigned = False
+                note.meeting_items_no_recipient = False
                 continue
             origin = note._origin
-            companies = origin._meeting_customer_companies()
-            if len(companies) > 1:
+            recipients = origin._meeting_recipient_companies()
+            if len(recipients) > 1:
                 # 多家公司：每家各一張（就是寄給該公司簽核人的那張）
                 customer = Markup('').join(
                     origin._meeting_items_table('customer', partner=company, title=company.display_name)
-                    for company in companies)
+                    for company in recipients)
             else:
                 customer = origin._meeting_items_table('customer')
             note.meeting_items_customer_html = customer or False
             note.meeting_items_internal_html = origin._meeting_items_table('internal') or False
-            leaving = origin.sudo().meeting_item_ids.filtered(
-                lambda i: i.customer_visible and i.activity_id and not i._customer_eligible())
-            note.meeting_items_to_exclude = ', '.join(i.display_summary or '' for i in leaving) or False
+            note.meeting_items_to_exclude = names(origin._meeting_items_withdrawn())
+            note.meeting_items_unassigned = names(origin._meeting_items_unassigned())
+            note.meeting_items_no_recipient = names(origin._meeting_items_no_recipient())
 
     def _meeting_date_str(self):
-        """會議日期：已開始的行事曆事件中最近的一場（使用者時區）；沒有就用今天。"""
+        """會議日期：最近一場已開始的行事曆事件（使用者時區，與 _meeting_start 同一基準）；沒有就用今天。"""
         self.ensure_one()
-        now = fields.Datetime.now()
-        starts = [s for s in self.sudo().calendar_event_ids.filtered('start').mapped('start') if s <= now]
-        if starts:
-            day = fields.Datetime.context_timestamp(self, max(starts)).date()
-        else:
-            day = fields.Date.context_today(self)
-        return fields.Date.to_string(day)
+        start = self._meeting_start()
+        return fields.Date.to_string(fields.Datetime.context_timestamp(self, start).date())
+
+
+class NoteSignature(models.Model):
+    _inherit = 'note.signature'
+
+    # 多家公司的簽核留存：簽核當下這位簽核人看到的客戶版事項列
+    meeting_items_json = fields.Json(string='Meeting Items Seen', readonly=True, copy=False)
+
+    def action_sign(self, name, signature):
+        res = super().action_sign(name, signature)
+        if res:
+            for sig in self:
+                sig.sudo().meeting_items_json = sig.note_id._meeting_item_rows('customer', sig.partner_id)
+        return res

@@ -39,7 +39,6 @@ class NoteMeetingItemUpdateWizard(models.TransientModel):
     def action_confirm(self):
         self.ensure_one()
         note = self.note_id
-        note._meeting_check_editable()
         act = self.activity_id.with_context(meeting_note_id=False, meeting_item_mode=False)
         if not act.active:
             raise UserError(_('This item is already closed.'))
@@ -48,7 +47,7 @@ class NoteMeetingItemUpdateWizard(models.TransientModel):
             if not self.new_deadline:
                 raise UserError(_('Choose the new deadline.'))
             old = act.date_deadline
-            act._meeting_item_postpone(self.new_deadline)
+            act._meeting_item_postpone(note, self.new_deadline)
             change = _('deadline moved from %(old)s to %(new)s',
                        old=fields.Date.to_string(old) if old else '-',
                        new=fields.Date.to_string(self.new_deadline))
@@ -58,7 +57,7 @@ class NoteMeetingItemUpdateWizard(models.TransientModel):
             old_user = act.user_id
             if old_user == self.new_user_id:
                 raise UserError(_('The new assignee is the same as the current assignee.'))
-            act._meeting_item_reassign(self.new_user_id)
+            act._meeting_item_reassign(note, self.new_user_id)
             change = _('reassigned from %(old)s to %(new)s',
                        old=old_user.name or _('Unassigned'), new=self.new_user_id.name)
         act._meeting_item_confirmed(note, change, self.comment)

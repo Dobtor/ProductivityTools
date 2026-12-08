@@ -102,6 +102,19 @@
                         No longer customer-facing, so they will be removed from the customer version when sent:
                         <field name="meeting_items_to_exclude" class="d-inline"/>
                     </div>
+                    <div class="alert alert-warning" role="alert"
+                         invisible="is_locked or not meeting_items_unassigned">
+                        <i class="fa fa-exclamation-triangle me-2" title="Warning"/>
+                        Signers come from several companies: set "Belongs To" for these items, otherwise they are
+                        left out of the customer version:
+                        <field name="meeting_items_unassigned" class="d-inline"/>
+                    </div>
+                    <div class="alert alert-warning" role="alert"
+                         invisible="is_locked or not meeting_items_no_recipient">
+                        <i class="fa fa-exclamation-triangle me-2" title="Warning"/>
+                        These customer-visible items have no recipient (no signer from their company):
+                        <field name="meeting_items_no_recipient" class="d-inline"/>
+                    </div>
                     <field name="meeting_item_ids" nolabel="1"
                            readonly="is_locked or not can_edit_meeting">
                         <list editable="bottom">
@@ -112,7 +125,9 @@
                             <field name="display_user"/>
                             <field name="display_deadline"/>
                             <field name="display_state"/>
-                            <field name="display_partner_id" optional="hide"/>
+                            <field name="display_partner_id" optional="show"/>
+                            <field name="partner_id" optional="show" options="{'no_create': True}"
+                                   domain="[('id', 'in', parent.customer_partner_ids)]"/>
                             <field name="customer_visible" widget="boolean_toggle" readonly="customer_locked"/>
                             <field name="customer_locked" string="Restricted to Contacts" readonly="1"
                                    widget="boolean" optional="show"/>
@@ -120,8 +135,7 @@
                     </field>
                     <div class="text-muted small mb-2">
                         Reports restricted to their contacts are never listed in the customer version.
-                        When several customer companies attend, each signer only gets the items of
-                        their own company.
+                        Each signer only gets the items of their own company.
                     </div>
                     <group string="Customer Version" invisible="not meeting_items_customer_html">
                         <div class="text-muted small" colspan="2">
