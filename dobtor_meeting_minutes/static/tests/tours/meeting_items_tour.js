@@ -1,7 +1,7 @@
 /** @odoo-module **/
 
 /**
- * 會議記錄「追蹤事項」列上的按鈕（context 用 parent.id）與會中結案視窗、
+ * 會議記錄「追蹤事項」列上的按鈕（依每列可否操作顯示、context 用 parent.id）與會中結案（既有完成精靈）、
  * 「會議事項」分頁的客戶版事項表。資料由 tests/test_meeting_items.py 建好。
  */
 import { registry } from "@web/core/registry";
@@ -23,12 +23,8 @@ registry.category("web_tour.tours").add("dobtor_meeting_items_tour", {
             run: "click",
         },
         {
-            content: "確認視窗帶入這筆待辦",
-            trigger: ".modal .o_field_widget[name='activity_id']:contains(Tour tracked item)",
-        },
-        {
-            content: "確認結案",
-            trigger: ".modal button[name='action_confirm']",
+            content: "開的是既有的完成精靈（含工時），按「完成」",
+            trigger: ".modal button[name='action_done']",
             run: "click",
         },
         {

@@ -4,10 +4,11 @@ from odoo.exceptions import UserError
 
 
 class NoteMeetingItemUpdateWizard(models.TransientModel):
-    """會中更新追蹤事項：結案、延後（改期限）、改派（改負責人）。
+    """會中更新追蹤事項：延後（改期限）、改派（改負責人）。結案與變更狀態開既有視窗（見 mail.activity）。
 
-    動作照既有權限寫回提報或待辦（例如截止日只有建立者可改），成功後在該筆留言
-    「於 YYYY-MM-DD 會議（記錄標題）確認」並把會議記錄加入參考資料。
+    哪些列能做什麼由 mail.activity._meeting_allowed_modes 決定（一般待辦：會議記錄擁有者以 sudo 執行；
+    提報：照議題核心規則、不能延後）。成功後在該筆留言「於 YYYY-MM-DD 會議（記錄標題）確認」
+    並把會議記錄加入參考資料。
     """
     _name = 'note.meeting.item.update.wizard'
     _description = 'Update Tracking Item in Meeting'
@@ -15,10 +16,9 @@ class NoteMeetingItemUpdateWizard(models.TransientModel):
     note_id = fields.Many2one('note.note', string='Meeting Minutes', required=True, readonly=True)
     activity_id = fields.Many2one('mail.activity', string='Report / To-do', required=True, readonly=True)
     mode = fields.Selection([
-        ('close', 'Close Item'),
         ('postpone', 'Postpone'),
         ('reassign', 'Reassign'),
-    ], string='Action', required=True, default='close')
+    ], string='Action', required=True, default='postpone')
     current_deadline = fields.Date(related='activity_id.date_deadline', string='Current Deadline')
     current_user_id = fields.Many2one(related='activity_id.user_id', string='Current Assignee')
     new_deadline = fields.Date(string='New Deadline')
@@ -43,10 +43,8 @@ class NoteMeetingItemUpdateWizard(models.TransientModel):
         act = self.activity_id.with_context(meeting_note_id=False, meeting_item_mode=False)
         if not act.active:
             raise UserError(_('This item is already closed.'))
-        if self.mode == 'close':
-            act._meeting_item_close(self.comment)
-            change = _('closed')
-        elif self.mode == 'postpone':
+        act._meeting_check_mode(note, self.mode)
+        if self.mode == 'postpone':
             if not self.new_deadline:
                 raise UserError(_('Choose the new deadline.'))
             old = act.date_deadline

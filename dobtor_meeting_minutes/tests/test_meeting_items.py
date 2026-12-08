@@ -1,7 +1,9 @@
 # -*- coding: utf-8 -*-
-"""追蹤事項（即時帶入、會中更新）與會議事項（客戶版／內部版、寄出簽核凍結）。"""
-from datetime import date, timedelta
+"""追蹤事項（即時帶入、會中更新、上次會議後已結案）與會議事項（客戶版／內部版、多家公司分開、寄出簽核凍結）。"""
+from datetime import date, datetime, timedelta
+from unittest.mock import patch
 
+from odoo import fields
 from odoo.exceptions import AccessError, UserError
 from odoo.tests.common import HttpCase, TransactionCase, tagged
 
@@ -16,6 +18,7 @@ class TestMeetingItems(TransactionCase):
         cls.acme = P.create({'name': 'ACME 客戶', 'is_company': True})
         cls.acme_contact = P.create({'name': 'ACME 窗口', 'parent_id': cls.acme.id, 'email': 'w@acme.test'})
         cls.beta = P.create({'name': 'Beta 客戶', 'is_company': True})
+        cls.beta_contact = P.create({'name': 'Beta 窗口', 'parent_id': cls.beta.id, 'email': 'w@beta.test'})
         # 待辦掛在聯絡人上：建立待辦要能寫聯絡人
         group_user = cls.env.ref('base.group_user') | cls.env.ref('base.group_partner_manager')
         cls.owner = cls.env['res.users'].create({
@@ -35,25 +38,41 @@ class TestMeetingItems(TransactionCase):
         cls.todo_type = cls.env.ref('mail.mail_activity_data_todo')
         cls.today = date.today()
 
-    def _activity(self, summary, partner, **kw):
+    def _activity(self, summary, partner, user=None, **kw):
         vals = {
             'summary': summary,
             'activity_type_id': self.todo_type.id,
             'res_model_id': self.env['ir.model']._get('res.partner').id,
             'res_id': partner.id,
             'partner_id': partner.id,
-            'user_id': self.owner.id,
+            'user_id': (user or self.owner).id,
             'date_deadline': self.today + timedelta(days=3),
         }
         vals.update(kw)
-        return self.env['mail.activity'].with_user(self.owner).create(vals)
+        return self.env['mail.activity'].with_user(user or self.owner).create(vals)
+
+    def _action(self, activity, mode, user=None, note=None):
+        return activity.with_user(user or self.owner).with_context(
+            meeting_note_id=(note or self.note).id, meeting_item_mode=mode).action_meeting_item_update()
 
     def _update(self, activity, mode, user=None, **vals):
         user = user or self.owner
-        action = activity.with_user(user).with_context(
-            meeting_note_id=self.note.id, meeting_item_mode=mode).action_meeting_item_update()
+        action = self._action(activity, mode, user)
         wiz = self.env[action['res_model']].with_user(user).with_context(action['context']).create(vals)
         return wiz.action_confirm()
+
+    def _close(self, activity, user=None, feedback=False):
+        """會中結案：開既有完成精靈，按「完成」。"""
+        user = user or self.owner
+        action = self._action(activity, 'close', user)
+        self.assertEqual(action['res_model'], 'mail.activity.done.wizard')
+        wiz = self.env[action['res_model']].with_user(user).with_context(action['context']).create(
+            {'feedback': feedback})
+        return wiz.action_done()
+
+    def _modes(self, activity, user=None, note=None):
+        act = activity.with_user(user or self.owner).with_context(meeting_note_id=(note or self.note).id)
+        return {m for m in ('close', 'postpone', 'reassign', 'change_state') if act['meeting_can_%s' % m]}
 
     # ---------------------------------------------------------------- 追蹤事項
     def test_tracking_lists_open_items_of_customer_live(self):
@@ -64,6 +83,7 @@ class TestMeetingItems(TransactionCase):
         self.assertEqual(self.note.customer_partner_ids, self.acme)
         self.assertEqual(self.note.meeting_tracking_activity_ids, mine)
         self.assertEqual(self.note.meeting_tracking_count, 1)
+        self.assertEqual(self.note.meeting_tracking_more, 0)
         # 即時查詢：不複製文字
         mine.summary = 'ACME 待辦（改）'
         self.note.invalidate_recordset(['meeting_tracking_activity_ids'])
@@ -71,12 +91,47 @@ class TestMeetingItems(TransactionCase):
         self.assertEqual(mine.meeting_item_kind, 'todo')
         self.assertTrue(mine.meeting_item_state)
 
+    def test_tracking_only_todo_type_and_shows_more_count(self):
+        """只列安排動作「待辦」；超過上限顯示還有幾筆。"""
+        call = self.env.ref('mail.mail_activity_data_call')
+        self._activity('打電話', self.acme, activity_type_id=call.id)
+        a = self._activity('待辦一', self.acme)
+        b = self._activity('待辦二', self.acme, date_deadline=self.today + timedelta(days=9))
+        self.assertEqual(self.note.meeting_tracking_activity_ids, a | b)
+        with patch('odoo.addons.dobtor_meeting_minutes.models.note_meeting_item.TRACKING_LIMIT', 1):
+            self.note.invalidate_recordset(['meeting_tracking_activity_ids', 'meeting_tracking_more'])
+            self.assertEqual(self.note.meeting_tracking_activity_ids, a, '依期限排序取前幾筆')
+            self.assertEqual(self.note.meeting_tracking_more, 1)
+
     def test_tracking_empty_without_customer(self):
         self._activity('ACME 待辦', self.acme)
         note = self.env['note.note'].create({'memo': '<p>內部會議</p>', 'note_type': 'meeting'})
         self.assertFalse(note.meeting_tracking_activity_ids)
         personal = self.env['note.note'].create({'memo': '<p>個人筆記</p>'})
         self.assertFalse(personal.meeting_tracking_activity_ids)
+
+    def test_closed_since_last_meeting(self):
+        """上一份同客戶的會議記錄之後結案的才列；沒有上一份就 14 天內。"""
+        old = self._activity('上次會議前結案', self.acme)
+        new = self._activity('上次會議後結案', self.acme)
+        (old | new)._action_done()
+        old.with_context(active_test=False).sudo().write({'done_date': datetime(2026, 11, 15, 2, 0)})
+        new.with_context(active_test=False).sudo().write({'done_date': datetime(2026, 11, 25, 2, 0)})
+        prev_event = self.env['calendar.event'].create({
+            'name': '上次週會', 'start': '2026-11-20 02:00:00', 'stop': '2026-11-20 03:00:00',
+            'partner_ids': [(6, 0, (self.acme_contact | self.owner.partner_id).ids)]})
+        self.env['note.note'].create({'memo': '<p>上次</p>', 'note_type': 'meeting', 'user_id': self.owner.id,
+                                      'calendar_event_ids': [(6, 0, prev_event.ids)]})
+        closed = self.note.meeting_recent_closed_activity_ids
+        self.assertIn(new, closed)
+        self.assertNotIn(old, closed)
+        self.assertEqual(new.with_context(active_test=False).meeting_item_closed_on, date(2026, 11, 25))
+        # 沒有上一份：14 天內
+        note2 = self.env['note.note'].create({'memo': '<p>Beta</p>', 'note_type': 'meeting',
+                                              'customer_partner_ids': [(6, 0, self.beta.ids)]})
+        recent = self._activity('Beta 剛結案', self.beta)
+        recent._action_done()
+        self.assertIn(recent, note2.meeting_recent_closed_activity_ids)
 
     def _assert_confirmed(self, activity, needle):
         activity = activity.with_context(active_test=False)
@@ -86,14 +141,19 @@ class TestMeetingItems(TransactionCase):
         self.assertTrue(hit, '留言「於 2026-12-01 會議（ACME 週會）確認」: %s' % bodies)
         self.assertIn(needle, str(hit[0]))
 
-    def test_close_in_meeting(self):
+    def test_close_in_meeting_uses_done_wizard(self):
         act = self._activity('要結案的', self.acme)
-        self._update(act, 'close', comment='客戶同意結案')
+        self._close(act, feedback='客戶同意結案')
         self.assertFalse(act.active)
         self.assertEqual(act.activity_status, 'done')
         self._assert_confirmed(act, '客戶同意結案')
         self.note.invalidate_recordset(['meeting_tracking_activity_ids'])
         self.assertNotIn(act, self.note.meeting_tracking_activity_ids)
+
+    def test_done_without_meeting_context_leaves_no_note(self):
+        act = self._activity('一般完成', self.acme)
+        act._action_done(feedback='ok')
+        self.assertNotIn(self.note, act.with_context(active_test=False).note_ids)
 
     def test_postpone_in_meeting(self):
         act = self._activity('要延後的', self.acme)
@@ -103,13 +163,23 @@ class TestMeetingItems(TransactionCase):
         self.assertTrue(act.active)
         self._assert_confirmed(act, str(new))
 
-    def test_postpone_keeps_creator_only_rule(self):
-        """截止日只有建立者可改（既有規則）：會議記錄者不是建立者時照樣擋下。"""
-        act = self._activity('別人建的', self.acme)
-        self.assertNotEqual(act.create_uid, self.other)
-        self.note.write({'user_id': self.other.id})
+    def test_meeting_owner_updates_others_todo(self):
+        """會議記錄擁有者可以更新別人建立、別人負責的待辦（會中入口以 sudo 執行，確認留言是稽核紀錄）。"""
+        act = self._activity('別人的待辦', self.acme, user=self.other)
+        self.assertEqual((act.create_uid, act.user_id), (self.other, self.other))
+        self.assertEqual(self._modes(act), {'close', 'postpone', 'reassign'})
+        new = self.today + timedelta(days=9)
+        self._update(act, 'postpone', new_deadline=new)
+        self.assertEqual(act.date_deadline, new)
+        # 一般入口照舊：不是建立者不能直接改截止日
         with self.assertRaises(UserError):
-            self._update(act, 'postpone', user=self.other, new_deadline=self.today + timedelta(days=9))
+            act.with_user(self.owner).write({'date_deadline': self.today + timedelta(days=20)})
+        self._update(act, 'reassign', new_user_id=self.owner.id)
+        self.assertEqual(act.user_id, self.owner)
+        other_act = self._activity('別人的待辦二', self.acme, user=self.other)
+        self._close(other_act, feedback='會中確認完成')
+        self.assertEqual(other_act.activity_status, 'done')
+        self._assert_confirmed(other_act, '會中確認完成')
 
     def test_reassign_in_meeting_keeps_record(self):
         act = self._activity('要改派的', self.acme)
@@ -122,9 +192,41 @@ class TestMeetingItems(TransactionCase):
 
     def test_only_minutes_owner_can_update(self):
         act = self._activity('ACME 待辦', self.acme)
+        self.assertFalse(self._modes(act, user=self.other))
         with self.assertRaises(AccessError):
-            self._update(act, 'close', user=self.other)
+            self._action(act, 'close', user=self.other)
+        with self.assertRaises(AccessError):
+            self._update(act, 'postpone', user=self.other, new_deadline=self.today)
         self.assertTrue(act.active)
+
+    def test_locked_minutes_hide_meeting_updates(self):
+        act = self._activity('ACME 待辦', self.acme)
+        self.assertEqual(self._modes(act), {'close', 'postpone', 'reassign'})
+        note = self.note.with_user(self.owner)
+        self.assertIn(act, note.meeting_tracking_close_ids, '列上按鈕依每列計算')
+        self.assertIn(act, note.meeting_tracking_postpone_ids)
+        self.assertNotIn(act, note.meeting_tracking_state_ids, '一般待辦沒有「變更狀態」')
+        self.assertFalse(self.note.with_user(self.other).meeting_tracking_close_ids, '不是擁有者：全部不顯示')
+        self.note.write({'state': 'sent'})
+        self.assertTrue(self.note.is_locked)
+        act.invalidate_recordset()
+        self.assertFalse(self._modes(act), '寄出簽核後按鈕全部隱藏，改用一般流程')
+        note.invalidate_recordset()
+        self.assertFalse(note.meeting_tracking_close_ids)
+        with self.assertRaises(AccessError):
+            self._update(act, 'postpone', new_deadline=self.today)
+
+    def test_meeting_date_is_latest_started_event(self):
+        past = self.env['calendar.event'].create({
+            'name': '續會', 'start': '2026-12-03 02:00:00', 'stop': '2026-12-03 03:00:00'})
+        future = self.env['calendar.event'].create({
+            'name': '下次', 'start': fields.Datetime.now() + timedelta(days=30),
+            'stop': fields.Datetime.now() + timedelta(days=30, hours=1)})
+        self.note.calendar_event_ids = [(4, past.id), (4, future.id)]
+        self.assertEqual(self.note._meeting_date_str(), '2026-12-03')
+        self.note.calendar_event_ids = [(6, 0, future.ids)]
+        self.assertEqual(self.note._meeting_date_str(),
+                         fields.Date.to_string(fields.Date.context_today(self.note)), '沒有已開始的用今天')
 
     # ---------------------------------------------------------------- 會議事項
     def _add_items(self):
@@ -204,6 +306,59 @@ class TestMeetingItems(TransactionCase):
         self.assertFalse(any(items.mapped('snapshot_taken')))
         self.assertEqual(self.note._meeting_item_rows('customer')[0]['summary'], '對外事項（會後改名）')
 
+    def test_reset_draft_keeps_snapshot_of_deleted_item(self):
+        a, b = self._add_items()
+        self.note.write({'signer_ids': [(6, 0, self.acme_contact.ids)]})
+        self.note.with_user(self.owner).action_send_for_signature()
+        a.sudo().unlink()
+        item = self.note.meeting_item_ids.filtered(lambda i: not i.activity_id)
+        self.assertTrue(item.snapshot_taken)
+        self.note.with_user(self.owner).action_reset_to_draft()
+        self.assertTrue(item.snapshot_taken, '提報／待辦已刪除：保留快照')
+        self.assertEqual(item.display_summary, '對外事項')
+        self.assertFalse(self.note.meeting_item_ids.filtered('activity_id').snapshot_taken)
+
+    def test_multiple_companies_split_per_recipient(self):
+        """多家公司與會：每位簽核人只看到自己公司的；共用 PDF 只列共同的，沒有就註明另寄。"""
+        event = self.env['calendar.event'].create({
+            'name': '三方會議', 'start': '2026-12-01 02:00:00', 'stop': '2026-12-01 03:00:00',
+            'partner_ids': [(6, 0, (self.acme_contact | self.beta_contact | self.owner.partner_id).ids)]})
+        note = self.env['note.note'].create({
+            'memo': '<p>三方會議</p>', 'note_type': 'meeting', 'user_id': self.owner.id,
+            'calendar_event_ids': [(6, 0, event.ids)],
+            'signer_ids': [(6, 0, (self.acme_contact | self.beta_contact).ids)]})
+        self.assertEqual(note.customer_partner_ids, self.acme | self.beta)
+        a = self._activity('ACME 的事', self.acme)
+        b = self._activity('Beta 的事', self.beta)
+        note.with_user(self.owner)._meeting_item_add(a | b)
+        note.meeting_item_ids.write({'customer_visible': True})
+        summaries = lambda partner: [r['summary'] for r in note._meeting_item_rows('customer', partner)]
+        self.assertEqual(summaries(self.acme_contact), ['ACME 的事'])
+        self.assertEqual(summaries(self.beta_contact), ['Beta 的事'])
+        shared = note._meeting_items_customer()
+        self.assertEqual((shared['rows'], shared['split']), ([], True))
+        html = self.env['ir.actions.report']._render_qweb_html(
+            'dobtor_meeting_minutes.action_report_meeting_minutes', note.ids)[0].decode()
+        self.assertIn('事項表依收件公司另寄', html)
+        self.assertNotIn('ACME 的事', html)
+        # 不屬於任何公司的事項是共同可見
+        shared_act = self._activity('共同事項', self.acme, partner_id=False,
+                                    res_model_id=self.env['ir.model']._get('note.note').id, res_id=note.id)
+        self.assertFalse(shared_act.partner_id)
+        note.with_user(self.owner)._meeting_item_add(shared_act)
+        note.meeting_item_ids.filtered(lambda i: i.activity_id == shared_act).customer_visible = True
+        self.assertEqual(summaries(None), ['共同事項'])
+        self.assertEqual(summaries(self.acme_contact), ['ACME 的事', '共同事項'])
+        # 寄出：每位簽核人的信只有自己公司的
+        note.with_user(self.owner).action_send_for_signature()
+        mails = self.env['mail.mail'].sudo().search([('model', '=', 'note.note'), ('res_id', '=', note.id)])
+        acme_mail = mails.filtered(lambda m: self.acme_contact in m.recipient_ids)
+        beta_mail = mails.filtered(lambda m: self.beta_contact in m.recipient_ids)
+        self.assertIn('ACME 的事', acme_mail.body_html)
+        self.assertNotIn('Beta 的事', acme_mail.body_html)
+        self.assertIn('Beta 的事', beta_mail.body_html)
+        self.assertNotIn('ACME 的事', beta_mail.body_html)
+
     def test_report_contains_customer_table_only(self):
         self._add_items()
         html = self.env['ir.actions.report']._render_qweb_html(
@@ -211,6 +366,15 @@ class TestMeetingItems(TransactionCase):
         self.assertIn('會議事項', html)
         self.assertIn('對外事項', html)
         self.assertNotIn('內部待辦', html)
+
+    def test_pdf_legacy_section_hides_internal_todos(self):
+        """PDF 舊的「待辦事項」段落不再列內部待辦（不論有沒有會議事項）。"""
+        self._activity('掛在會議記錄的內部待辦', self.acme, note_id=self.note.id)
+        self.assertFalse(self.note.meeting_item_ids)
+        self.assertFalse(self.note._meeting_legacy_activities())
+        html = self.env['ir.actions.report']._render_qweb_html(
+            'dobtor_meeting_minutes.action_report_meeting_minutes', self.note.ids)[0].decode()
+        self.assertNotIn('掛在會議記錄的內部待辦', html)
 
     def test_items_follow_meeting_visibility(self):
         self._add_items()

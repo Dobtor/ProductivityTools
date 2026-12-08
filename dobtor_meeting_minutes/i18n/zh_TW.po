@@ -2479,6 +2479,7 @@ msgstr "負責使用者"
 #. module: dobtor_meeting_minutes
 #: model:ir.model.fields,field_description:dobtor_meeting_minutes.field_note_transcribe_log__state
 #: model_terms:ir.ui.view,arch_db:dobtor_meeting_minutes.view_note_transcribe_log_search
+#: model_terms:ir.ui.view,arch_db:dobtor_meeting_minutes.view_note_note_form_meeting_items
 msgid "Result"
 msgstr "結果"
 
@@ -4806,6 +4807,7 @@ msgstr "會中更新追蹤事項"
 #. module: dobtor_meeting_minutes
 #. odoo-python
 #: code:addons/dobtor_meeting_minutes/wizards/note_meeting_item_update_wizard.py:0
+#: code:addons/dobtor_meeting_minutes/models/note_meeting_item.py:0
 msgid "closed"
 msgstr "結案"
 
@@ -4820,3 +4822,156 @@ msgstr "期限從 %(old)s 延到 %(new)s"
 #: code:addons/dobtor_meeting_minutes/wizards/note_meeting_item_update_wizard.py:0
 msgid "reassigned from %(old)s to %(new)s"
 msgstr "負責人從 %(old)s 改為 %(new)s"
+
+#. module: dobtor_meeting_minutes
+#. odoo-python
+#: code:addons/dobtor_meeting_minutes/models/note_meeting_item.py:0
+msgid ""
+"\"%(item)s\" is restricted to its contacts and cannot be listed in the "
+"customer version."
+msgstr "「%(item)s」限定聯絡人，不能列入客戶版。"
+
+#. module: dobtor_meeting_minutes
+#: model_terms:ir.ui.view,arch_db:dobtor_meeting_minutes.view_note_note_form_meeting_items
+msgid ""
+"<i class=\"fa fa-exclamation-triangle me-2\" title=\"Warning\"/>\n"
+"                        No longer customer-facing, so they will be removed from the customer version when sent:"
+msgstr ""
+"<i class=\"fa fa-exclamation-triangle me-2\" title=\"注意\"/>\n"
+"                        已不是對外事項，寄出時會從客戶版排除："
+
+#. module: dobtor_meeting_minutes
+#: model_terms:ir.ui.view,arch_db:dobtor_meeting_minutes.view_note_note_form_meeting_items
+msgid ""
+"<i class=\"fa fa-lock me-2\" title=\"Locked\"/>\n"
+"                        Sent for signature: update these items from the report or to-do itself."
+msgstr ""
+"<i class=\"fa fa-lock me-2\" title=\"已鎖定\"/>\n"
+"                        已寄出簽核：請到提報或待辦本身更新（一般流程）。"
+
+#. module: dobtor_meeting_minutes
+#: model_terms:ir.ui.view,arch_db:dobtor_meeting_minutes.view_note_note_form_meeting_items
+msgid "Change State"
+msgstr "變更狀態"
+
+#. module: dobtor_meeting_minutes
+#: model:ir.model.fields,field_description:dobtor_meeting_minutes.field_mail_activity__meeting_item_closed_on
+msgid "Closed On"
+msgstr "結案日"
+
+#. module: dobtor_meeting_minutes
+#: model:ir.model.fields,field_description:dobtor_meeting_minutes.field_note_note__meeting_recent_closed_activity_ids
+#: model_terms:ir.ui.view,arch_db:dobtor_meeting_minutes.view_note_note_form_meeting_items
+msgid "Closed Since Last Meeting"
+msgstr "上次會議後已結案"
+
+#. module: dobtor_meeting_minutes
+#: model:ir.model.fields,field_description:dobtor_meeting_minutes.field_note_meeting_item__display_partner_id
+msgid "Customer Company"
+msgstr "客戶公司"
+
+#. module: dobtor_meeting_minutes
+#: model:ir.model.fields,field_description:dobtor_meeting_minutes.field_note_note__meeting_tracking_more
+msgid "Items Not Listed"
+msgstr "未列出筆數"
+
+#. module: dobtor_meeting_minutes
+#: model:ir.model.fields,help:dobtor_meeting_minutes.field_note_note__meeting_items_to_exclude
+msgid ""
+"Items marked customer visible whose report is no longer customer-facing: "
+"they are removed from the customer version when sending for signature."
+msgstr "勾了客戶可見、但提報已不是對外的事項：寄出簽核時會從客戶版排除。"
+
+#. module: dobtor_meeting_minutes
+#: model:ir.model.fields,field_description:dobtor_meeting_minutes.field_note_note__meeting_items_to_exclude
+msgid "Leaving the Customer Version"
+msgstr "將從客戶版排除"
+
+#. module: dobtor_meeting_minutes
+#: model:ir.model.fields,help:dobtor_meeting_minutes.field_note_meeting_item__customer_visible
+msgid ""
+"Listed in the customer version (signature e-mail, PDF and portal). Defaults "
+"on for customer-facing reports; turn it on for to-dos that need the "
+"customer. Reports restricted to their contacts can never be listed."
+msgstr "列入客戶版（簽核信件、PDF 與入口網站）。對外提報預設開啟；需要客戶配合的待辦請自行開啟。限定聯絡人的提報一律不能列入。"
+
+#. module: dobtor_meeting_minutes
+#: model:ir.model.fields,field_description:dobtor_meeting_minutes.field_note_note__meeting_tracking_close_ids
+msgid "Meeting Tracking Close"
+msgstr "會中可結案"
+
+#. module: dobtor_meeting_minutes
+#: model:ir.model.fields,field_description:dobtor_meeting_minutes.field_note_note__meeting_tracking_postpone_ids
+msgid "Meeting Tracking Postpone"
+msgstr "會中可延後"
+
+#. module: dobtor_meeting_minutes
+#: model:ir.model.fields,field_description:dobtor_meeting_minutes.field_note_note__meeting_tracking_reassign_ids
+msgid "Meeting Tracking Reassign"
+msgstr "會中可改派"
+
+#. module: dobtor_meeting_minutes
+#: model:ir.model.fields,field_description:dobtor_meeting_minutes.field_note_note__meeting_tracking_state_ids
+msgid "Meeting Tracking State"
+msgstr "會中可變更狀態"
+
+#. module: dobtor_meeting_minutes
+#. odoo-python
+#: code:addons/dobtor_meeting_minutes/models/note_note.py:0
+msgid ""
+"Removed from the customer version (no longer customer-facing): %(items)s"
+msgstr "已從客戶版排除（已不是對外事項）：%(items)s"
+
+#. module: dobtor_meeting_minutes
+#. odoo-python
+#: code:addons/dobtor_meeting_minutes/models/note_note.py:0
+msgid ""
+"Removed from the customer version because they are no longer customer-"
+"facing: %(items)s"
+msgstr "已不是對外事項，已從客戶版排除：%(items)s"
+
+#. module: dobtor_meeting_minutes
+#: model_terms:ir.ui.view,arch_db:dobtor_meeting_minutes.view_note_note_form_meeting_items
+msgid ""
+"Reports restricted to their contacts are never listed in the customer version.\n"
+"                        When several customer companies attend, each signer only gets the items of\n"
+"                        their own company."
+msgstr "限定聯絡人的提報一律不列入客戶版。多家客戶公司與會時，每位簽核人只收到自己公司的事項。"
+
+#. module: dobtor_meeting_minutes
+#: model:ir.model.fields,field_description:dobtor_meeting_minutes.field_mail_activity__meeting_item_restricted
+#: model:ir.model.fields,field_description:dobtor_meeting_minutes.field_note_meeting_item__customer_locked
+#: model_terms:ir.ui.view,arch_db:dobtor_meeting_minutes.view_note_note_form_meeting_items
+msgid "Restricted to Contacts"
+msgstr "限定聯絡人"
+
+#. module: dobtor_meeting_minutes
+#: model:ir.model.fields,field_description:dobtor_meeting_minutes.field_note_meeting_item__snapshot_partner_id
+msgid "Snapshot Partner"
+msgstr "快照：客戶公司"
+
+#. module: dobtor_meeting_minutes
+#: model:ir.model.fields,help:dobtor_meeting_minutes.field_note_meeting_item__customer_locked
+msgid ""
+"The report is restricted to its contacts, so it is never listed in the "
+"customer version."
+msgstr "這筆提報限定聯絡人，不會列入客戶版。"
+
+#. module: dobtor_meeting_minutes
+#. odoo-python
+#: code:addons/dobtor_meeting_minutes/models/note_meeting_item.py:0
+msgid "This item cannot be updated here."
+msgstr "這筆不能在這裡更新。"
+
+#. module: dobtor_meeting_minutes
+#. odoo-python
+#: code:addons/dobtor_meeting_minutes/models/note_meeting_item.py:0
+msgid "You cannot do this to \"%(item)s\" in this meeting."
+msgstr "你不能在這場會議中對「%(item)s」這樣操作。"
+
+#. module: dobtor_meeting_minutes
+#: model_terms:ir.ui.view,arch_db:dobtor_meeting_minutes.view_note_note_form_meeting_items
+msgid ""
+"more items are not listed (sorted by deadline); see the to-do center for all"
+" of them."
+msgstr "筆未列出（依期限排序）；完整清單請到待辦中心查看。"

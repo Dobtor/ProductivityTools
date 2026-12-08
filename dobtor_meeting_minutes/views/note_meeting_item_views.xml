@@ -23,7 +23,15 @@
                         <i class="fa fa-info-circle me-2" title="Information"/>
                         Choose the customer of this meeting (Customers field) to list its open items.
                     </div>
+                    <div class="alert alert-warning" role="alert" invisible="not is_locked">
+                        <i class="fa fa-lock me-2" title="Locked"/>
+                        Sent for signature: update these items from the report or to-do itself.
+                    </div>
                     <field name="meeting_tracking_count" invisible="1"/>
+                    <field name="meeting_tracking_close_ids" invisible="1"/>
+                    <field name="meeting_tracking_postpone_ids" invisible="1"/>
+                    <field name="meeting_tracking_reassign_ids" invisible="1"/>
+                    <field name="meeting_tracking_state_ids" invisible="1"/>
                     <field name="meeting_tracking_activity_ids" nolabel="1" readonly="1"
                            invisible="not meeting_tracking_count">
                         <list create="false" delete="false">
@@ -35,19 +43,38 @@
                             <button name="action_meeting_item_update" type="object"
                                     string="Close Item" icon="fa-check"
                                     context="{'meeting_note_id': parent.id, 'meeting_item_mode': 'close'}"
-                                    column_invisible="not parent.can_edit_meeting"/>
+                                    invisible="id not in parent.meeting_tracking_close_ids"/>
                             <button name="action_meeting_item_update" type="object"
                                     string="Postpone" icon="fa-clock-o"
                                     context="{'meeting_note_id': parent.id, 'meeting_item_mode': 'postpone'}"
-                                    column_invisible="not parent.can_edit_meeting"/>
+                                    invisible="id not in parent.meeting_tracking_postpone_ids"/>
+                            <button name="action_meeting_item_update" type="object"
+                                    string="Change State" icon="fa-exchange"
+                                    context="{'meeting_note_id': parent.id, 'meeting_item_mode': 'change_state'}"
+                                    invisible="id not in parent.meeting_tracking_state_ids"/>
                             <button name="action_meeting_item_update" type="object"
                                     string="Reassign" icon="fa-user"
                                     context="{'meeting_note_id': parent.id, 'meeting_item_mode': 'reassign'}"
-                                    column_invisible="not parent.can_edit_meeting"/>
+                                    invisible="id not in parent.meeting_tracking_reassign_ids"/>
                             <button name="action_meeting_item_add" type="object"
                                     string="Add to Meeting Items" icon="fa-plus"
                                     context="{'meeting_note_id': parent.id}"
                                     column_invisible="not parent.can_edit_meeting or parent.is_locked"/>
+                        </list>
+                    </field>
+                    <div class="text-muted small" invisible="not meeting_tracking_more">
+                        <field name="meeting_tracking_more" class="d-inline"/>
+                        more items are not listed (sorted by deadline); see the to-do center for all of them.
+                    </div>
+                    <separator string="Closed Since Last Meeting"/>
+                    <field name="meeting_recent_closed_activity_ids" nolabel="1" readonly="1"
+                           context="{'active_test': False}">
+                        <list create="false" delete="false">
+                            <field name="meeting_item_ref" string="No."/>
+                            <field name="summary" string="Title"/>
+                            <field name="user_id" string="Assignee" widget="many2one_avatar_user"/>
+                            <field name="meeting_item_state" string="Result"/>
+                            <field name="meeting_item_closed_on"/>
                         </list>
                     </field>
                 </page>
@@ -69,6 +96,12 @@
                         Frozen when sent for signature: the tables show the state at that moment.
                         Later changes show up in the next meeting's tracking items.
                     </div>
+                    <div class="alert alert-warning" role="alert"
+                         invisible="is_locked or not meeting_items_to_exclude">
+                        <i class="fa fa-exclamation-triangle me-2" title="Warning"/>
+                        No longer customer-facing, so they will be removed from the customer version when sent:
+                        <field name="meeting_items_to_exclude" class="d-inline"/>
+                    </div>
                     <field name="meeting_item_ids" nolabel="1"
                            readonly="is_locked or not can_edit_meeting">
                         <list editable="bottom">
@@ -79,9 +112,17 @@
                             <field name="display_user"/>
                             <field name="display_deadline"/>
                             <field name="display_state"/>
-                            <field name="customer_visible" widget="boolean_toggle"/>
+                            <field name="display_partner_id" optional="hide"/>
+                            <field name="customer_visible" widget="boolean_toggle" readonly="customer_locked"/>
+                            <field name="customer_locked" string="Restricted to Contacts" readonly="1"
+                                   widget="boolean" optional="show"/>
                         </list>
                     </field>
+                    <div class="text-muted small mb-2">
+                        Reports restricted to their contacts are never listed in the customer version.
+                        When several customer companies attend, each signer only gets the items of
+                        their own company.
+                    </div>
                     <group string="Customer Version" invisible="not meeting_items_customer_html">
                         <div class="text-muted small" colspan="2">
                             Attached to the signature e-mail and the PDF: only customer-facing reports and
@@ -97,7 +138,7 @@
         </field>
     </record>
 
-    <!-- 會中更新追蹤事項 -->
+    <!-- 會中更新追蹤事項：延後、改派（結案、變更狀態開既有視窗） -->
     <record id="view_note_meeting_item_update_wizard_form" model="ir.ui.view">
         <field name="name">note.meeting.item.update.wizard.form</field>
         <field name="model">note.meeting.item.update.wizard</field>

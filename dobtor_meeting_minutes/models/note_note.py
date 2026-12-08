@@ -599,11 +599,18 @@ class NoteNote(models.Model):
                 'partner_id': signer.id,
             } for signer in new_signers])
 
+        # 寄出前重新比對：已不是對外的提報（客戶不可見、改內部、改限定聯絡人）自動從客戶版排除
+        excluded = self._meeting_items_recheck()
         # 更新狀態
         self.write({'state': 'sent'})
         # 會議事項凍結成快照：信件、PDF 與之後的簽核都用這一版（之後的變化反映在下次會議的追蹤事項）
         self.meeting_item_ids._take_snapshot()
-        items_table = self._meeting_items_table('customer')
+        if excluded:
+            self.message_post(
+                body=_('Removed from the customer version because they are no longer customer-facing: '
+                       '%(items)s', items=', '.join(excluded.mapped(lambda i: i.display_summary or ''))),
+                message_type='notification',
+            )
 
         # 為每位簽名者發送個別郵件
         template = self.env.ref(
@@ -627,8 +634,10 @@ class NoteNote(models.Model):
                             'email_to': signature.partner_id.email,
                         },
                     )
+                    # 信件內文附客戶版事項表，只列這位簽核人公司的事項
+                    # （不改信件範本：範本是 noupdate、客戶可能改過）
+                    items_table = self._meeting_items_table('customer', partner=signature.partner_id)
                     if items_table and mail_id:
-                        # 信件內文附客戶版事項表（不改信件範本：範本是 noupdate、客戶可能改過）
                         mail = self.env['mail.mail'].sudo().browse(mail_id)
                         mail.body_html = Markup(mail.body_html or '') + items_table
                 except Exception as e:
@@ -651,14 +660,18 @@ class NoteNote(models.Model):
                     message_type='notification',
                 )
 
+        message = _('Meeting minutes sent to %(count)d signer(s).', count=len(self.signer_ids))
+        if excluded:
+            message += '\n' + _('Removed from the customer version (no longer customer-facing): %(items)s',
+                                 items=', '.join(excluded.mapped(lambda i: i.display_summary or '')))
         return {
             'type': 'ir.actions.client',
             'tag': 'display_notification',
             'params': {
                 'title': _('Success'),
-                'message': _('Meeting minutes sent to %(count)d signer(s).', count=len(self.signer_ids)),
-                'type': 'success',
-                'sticky': False,
+                'message': message,
+                'type': 'warning' if excluded else 'success',
+                'sticky': bool(excluded),
             }
         }
 
