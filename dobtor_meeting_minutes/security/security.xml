@@ -373,4 +373,38 @@
             <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
         </record>
     </data>
+    <!-- ============================================================ -->
+    <!-- 會議事項（note.meeting.item）：跟隨會議記錄                     -->
+    <!--   本人的會議記錄：全部；可見範圍內：只讀；管理者：全部           -->
+    <!-- ============================================================ -->
+    <data>
+        <record id="note_meeting_item_rule_user" model="ir.rule">
+            <field name="name">note.meeting.item: user own notes</field>
+            <field name="model_id" ref="model_note_meeting_item"/>
+            <field name="domain_force">[('note_id.user_id', '=', user.id)]</field>
+            <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+        </record>
+        <record id="note_meeting_item_rule_meeting_visibility" model="ir.rule">
+            <field name="name">note.meeting.item: follow meeting visibility</field>
+            <field name="model_id" ref="model_note_meeting_item"/>
+            <field name="domain_force">[
+                '&amp;',
+                ('note_id.note_type', '=', 'meeting'),
+                '|', ('note_id.meeting_visibility', '=', 'public'),
+                '|', ('note_id.signer_ids', 'in', [user.partner_id.id]),
+                     ('note_id.calendar_event_ids.partner_ids', 'in', [user.partner_id.id]),
+            ]</field>
+            <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+        <record id="note_meeting_item_rule_manager" model="ir.rule">
+            <field name="name">note.meeting.item: manager all</field>
+            <field name="model_id" ref="model_note_meeting_item"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[(4, ref('dobtor_mail_activity.group_activity_manager'))]"/>
+        </record>
+    </data>
 </odoo>

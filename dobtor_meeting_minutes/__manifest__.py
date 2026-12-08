@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'Meeting Minutes',
-    'version': '18.0.4.6.2',
+    'version': '18.0.4.7.0',
     'category': 'Productivity',
     'summary': 'Notes and meeting minutes: personal notes, recording, transcription, AI summary and signatures',
     'description': """
@@ -39,6 +39,14 @@ to-do lists inside notes, weekly schedule notes.
 * Portal Access
   - Token-based access for signers
   - Meeting detail view with signature modal
+
+* Tracking Items & Meeting Items (docs/MEETING_ITEMS.md)
+  - Tracking Items: open reports / to-dos of the customer or project, read live;
+    close, postpone or reassign them during the meeting (written back with a
+    "confirmed at the meeting" note, the minutes added as reference material)
+  - Meeting Items: decisions and to-dos kept apart from the content; customer
+    and internal versions; the customer version goes with the signature e-mail
+    and PDF and is frozen when sent for signature
     """,
     'author': 'Dobtor S.I.',
     'website': 'https://www.dobtor.com',
@@ -78,6 +86,7 @@ to-do lists inside notes, weekly schedule notes.
         'views/note_summary_template_views.xml',
         'views/note_summary_log_views.xml',
         'views/note_summary_form_views.xml',
+        'views/note_meeting_item_views.xml',
         'views/note_signature_views.xml',
         'views/res_company_views.xml',
         'views/res_config_settings_views.xml',

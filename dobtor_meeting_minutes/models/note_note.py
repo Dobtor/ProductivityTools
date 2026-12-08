@@ -6,7 +6,7 @@ import logging
 import uuid
 import threading
 
-from markupsafe import escape as html_escape
+from markupsafe import Markup, escape as html_escape
 
 from odoo.tools import is_html_empty
 
@@ -601,6 +601,9 @@ class NoteNote(models.Model):
 
         # 更新狀態
         self.write({'state': 'sent'})
+        # 會議事項凍結成快照：信件、PDF 與之後的簽核都用這一版（之後的變化反映在下次會議的追蹤事項）
+        self.meeting_item_ids._take_snapshot()
+        items_table = self._meeting_items_table('customer')
 
         # 為每位簽名者發送個別郵件
         template = self.env.ref(
@@ -613,7 +616,7 @@ class NoteNote(models.Model):
             for signature in self.signature_ids.filtered(lambda s: not s.is_signed):
                 signer_portal_url = signature._get_portal_url()
                 try:
-                    template.with_context(
+                    mail_id = template.with_context(
                         signer_portal_url=signer_portal_url,
                         signer_name=signature.partner_id.name,
                     ).send_mail(
@@ -624,6 +627,10 @@ class NoteNote(models.Model):
                             'email_to': signature.partner_id.email,
                         },
                     )
+                    if items_table and mail_id:
+                        # 信件內文附客戶版事項表（不改信件範本：範本是 noupdate、客戶可能改過）
+                        mail = self.env['mail.mail'].sudo().browse(mail_id)
+                        mail.body_html = Markup(mail.body_html or '') + items_table
                 except Exception as e:
                     _logger.warning(
                         'Failed to send meeting minutes email to %s: %s',
@@ -674,6 +681,8 @@ class NoteNote(models.Model):
             self.write({'state': 'draft'})
             # 清除現有簽名
             self.signature_ids.unlink()
+            # 會議事項回到即時
+            self.meeting_item_ids._clear_snapshot()
         return True
 
     def action_preview_portal(self):

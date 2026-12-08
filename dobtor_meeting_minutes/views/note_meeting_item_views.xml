@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ============================================================ -->
+    <!-- 會議記錄：追蹤事項（即時查詢）＋會議事項（獨立於內文）           -->
+    <!-- 設計：docs/MEETING_ITEMS.md                                    -->
+    <!-- ============================================================ -->
+    <record id="view_note_note_form_meeting_items" model="ir.ui.view">
+        <field name="name">note.note.form.meeting.items</field>
+        <field name="model">note.note</field>
+        <field name="inherit_id" ref="view_note_note_form_meeting"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='content']" position="after">
+                <page string="Tracking Items" name="meeting_tracking"
+                      invisible="note_type != 'meeting'">
+                    <div class="text-muted small mb-2">
+                        Open reports and to-dos of this customer or project, read live (nothing is copied).
+                        Closing, postponing or reassigning here writes back to the item, leaves a note on it
+                        and adds these meeting minutes to its reference materials.
+                    </div>
+                    <div class="alert alert-info" role="alert"
+                         invisible="meeting_tracking_count or customer_partner_ids">
+                        <i class="fa fa-info-circle me-2" title="Information"/>
+                        Choose the customer of this meeting (Customers field) to list its open items.
+                    </div>
+                    <field name="meeting_tracking_count" invisible="1"/>
+                    <field name="meeting_tracking_activity_ids" nolabel="1" readonly="1"
+                           invisible="not meeting_tracking_count">
+                        <list create="false" delete="false">
+                            <field name="meeting_item_ref" string="No."/>
+                            <field name="summary" string="Title"/>
+                            <field name="user_id" string="Owner" widget="many2one_avatar_user"/>
+                            <field name="date_deadline" string="Deadline"/>
+                            <field name="meeting_item_state" string="Status"/>
+                            <button name="action_meeting_item_update" type="object"
+                                    string="Close" icon="fa-check"
+                                    context="{'meeting_note_id': parent.id, 'meeting_item_mode': 'close'}"
+                                    column_invisible="not parent.can_edit_meeting"/>
+                            <button name="action_meeting_item_update" type="object"
+                                    string="Postpone" icon="fa-clock-o"
+                                    context="{'meeting_note_id': parent.id, 'meeting_item_mode': 'postpone'}"
+                                    column_invisible="not parent.can_edit_meeting"/>
+                            <button name="action_meeting_item_update" type="object"
+                                    string="Reassign" icon="fa-user"
+                                    context="{'meeting_note_id': parent.id, 'meeting_item_mode': 'reassign'}"
+                                    column_invisible="not parent.can_edit_meeting"/>
+                            <button name="action_meeting_item_add" type="object"
+                                    string="Add to Meeting Items" icon="fa-plus"
+                                    context="{'meeting_note_id': parent.id}"
+                                    column_invisible="not parent.can_edit_meeting or parent.is_locked"/>
+                        </list>
+                    </field>
+                </page>
+
+                <page string="Meeting Items" name="meeting_items"
+                      invisible="note_type != 'meeting'">
+                    <div class="d-flex align-items-center gap-2 mb-2">
+                        <button name="action_meeting_item_create" type="object"
+                                string="New Report / To-do" class="btn-secondary btn-sm" icon="fa-plus"
+                                invisible="is_locked or not can_edit_meeting or not id"/>
+                        <span class="text-muted small">
+                            Decisions and to-dos of this meeting, kept apart from the content
+                            (applying the AI summary does not touch them). Pick an existing report or to-do,
+                            or create a new one.
+                        </span>
+                    </div>
+                    <div class="alert alert-info" role="alert" invisible="not is_locked">
+                        <i class="fa fa-lock me-2" title="Locked"/>
+                        Frozen when sent for signature: the tables show the state at that moment.
+                        Later changes show up in the next meeting's tracking items.
+                    </div>
+                    <field name="meeting_item_ids" nolabel="1"
+                           readonly="is_locked or not can_edit_meeting">
+                        <list editable="bottom">
+                            <field name="sequence" widget="handle"/>
+                            <field name="activity_id" required="1" options="{'no_create': True}"/>
+                            <field name="kind"/>
+                            <field name="display_ref"/>
+                            <field name="display_user"/>
+                            <field name="display_deadline"/>
+                            <field name="display_state"/>
+                            <field name="customer_visible" widget="boolean_toggle"/>
+                        </list>
+                    </field>
+                    <group string="Customer Version" invisible="not meeting_items_customer_html">
+                        <div class="text-muted small" colspan="2">
+                            Attached to the signature e-mail and the PDF: only customer-facing reports and
+                            items that need the customer; no transcript.
+                        </div>
+                        <field name="meeting_items_customer_html" nolabel="1" colspan="2" readonly="1"/>
+                    </group>
+                    <group string="Internal Version" invisible="not meeting_items_internal_html">
+                        <field name="meeting_items_internal_html" nolabel="1" colspan="2" readonly="1"/>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- 會中更新追蹤事項 -->
+    <record id="view_note_meeting_item_update_wizard_form" model="ir.ui.view">
+        <field name="name">note.meeting.item.update.wizard.form</field>
+        <field name="model">note.meeting.item.update.wizard</field>
+        <field name="arch" type="xml">
+            <form>
+                <group>
+                    <field name="activity_id"/>
+                    <field name="note_id"/>
+                    <field name="mode" invisible="1"/>
+                    <field name="current_deadline" invisible="mode != 'postpone'"/>
+                    <field name="new_deadline" invisible="mode != 'postpone'" required="mode == 'postpone'"/>
+                    <field name="current_user_id" invisible="mode != 'reassign'"/>
+                    <field name="new_user_id" invisible="mode != 'reassign'" required="mode == 'reassign'"
+                           options="{'no_create': True}"/>
+                    <field name="comment" placeholder="Optional: what was agreed"/>
+                </group>
+                <div class="text-muted small">
+                    A note "confirmed at the meeting" is left on the item and these meeting minutes are added
+                    to its reference materials.
+                </div>
+                <footer>
+                    <button name="action_confirm" type="object" string="Confirm" class="btn-primary"/>
+                    <button special="cancel" string="Cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+</odoo>
