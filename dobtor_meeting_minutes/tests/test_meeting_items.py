@@ -3,7 +3,7 @@
 from datetime import date, timedelta
 
 from odoo.exceptions import AccessError, UserError
-from odoo.tests.common import TransactionCase, tagged
+from odoo.tests.common import HttpCase, TransactionCase, tagged
 
 
 @tagged('post_install', '-at_install')
@@ -222,3 +222,33 @@ class TestMeetingItems(TransactionCase):
         with self.assertRaises(AccessError):
             self.env['note.meeting.item'].with_user(self.other).create({
                 'note_id': self.note.id, 'activity_id': self._activity('x', self.acme).id})
+
+
+@tagged('post_install', '-at_install')
+class TestMeetingItemsTour(HttpCase):
+
+    def test_close_from_tracking_items_in_browser(self):
+        admin = self.env.ref('base.user_admin')
+        acme = self.env['res.partner'].create({'name': 'Tour ACME', 'is_company': True})
+        contact = self.env['res.partner'].create({'name': 'Tour contact', 'parent_id': acme.id})
+        event = self.env['calendar.event'].create({
+            'name': 'Tour meeting', 'start': '2026-12-01 02:00:00', 'stop': '2026-12-01 03:00:00',
+            'partner_ids': [(6, 0, (contact | admin.partner_id).ids)]})
+        note = self.env['note.note'].create({
+            'memo': '<p>Tour weekly</p>', 'note_type': 'meeting', 'user_id': admin.id,
+            'calendar_event_ids': [(6, 0, event.ids)]})
+        todo = self.env.ref('mail.mail_activity_data_todo')
+
+        def act(summary):
+            return self.env['mail.activity'].with_user(admin).create({
+                'summary': summary, 'activity_type_id': todo.id,
+                'res_model_id': self.env['ir.model']._get('res.partner').id, 'res_id': acme.id,
+                'partner_id': acme.id, 'user_id': admin.id, 'date_deadline': date.today()})
+
+        tracked = act('Tour tracked item')
+        item = act('Tour customer item')
+        note.with_user(admin)._meeting_item_add(item)
+        note.meeting_item_ids.customer_visible = True
+        self.start_tour('/odoo/note.note/%d' % note.id, 'dobtor_meeting_items_tour', login='admin')
+        self.assertFalse(tracked.active)
+        self.assertIn(note, tracked.with_context(active_test=False).note_ids)
