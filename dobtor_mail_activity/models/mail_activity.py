@@ -1653,6 +1653,19 @@ class MailActivity(models.Model):
     #     與 read_group 都要求 stored），由 cron 增量刷新；失效只影響標籤不影響結果。
 
 
+    @api.onchange('activity_type_id')
+    def _onchange_activity_type_id(self):
+        """已建立的待辦改「安排動作」（例：待辦改成提報）時，原生 onchange 會把負責人換成目前使用者、
+        並覆蓋標題、截止日期、備註 → 存檔被「建立後不能直接改負責人」擋下，內容也被洗掉（使用者 12/08）。
+        已存在的記錄保留原本的值，只有新建時才照原生帶入預設。"""
+        origin = self._origin
+        super()._onchange_activity_type_id()
+        if origin.id:
+            self.user_id = origin.user_id
+            self.summary = origin.summary
+            self.date_deadline = origin.date_deadline
+            self.note = origin.note
+
     # ========== 相關待辦方法 ==========
 
     def action_create_related_activity(self):

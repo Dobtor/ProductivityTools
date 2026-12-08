@@ -9,3 +9,4 @@ from . import test_schedule_week
 from . import test_tour
 from . import test_create_today
 from . import test_create_planned_status
+from . import test_onchange_type_keeps_values
