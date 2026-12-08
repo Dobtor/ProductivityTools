@@ -48,7 +48,7 @@ READ_METHODS = {'search_read', 'search_count', 'read_group', 'fields_get', 'read
 #: rw() 允許的寫入方法（營運工具實際用到的）；其他方法要明確 unsafe=True
 WRITE_METHODS = {'action_approve', 'action_knowledge_ai_select', 'action_knowledge_refresh',
                  'import_bundle',   # manual_import.py（維護模式，Knowledge D-KN-154）
-                 'submit_reshoot', 'mark_synced',   # manual_reshoot.py（維護模式第 3 步，D-KN-155）
+                 'submit_reshoot', 'mark_synced', 'sync_targets',   # manual_reshoot.py（維護模式第 3 步，D-KN-155）
                  'knowledge_enqueue_refresh',
                  # opt_patch.py（Knowledge 自我優化第 4 期）：修補驗證／推送／並版的寫回、並版檢查退役
                  'action_kb_patch_verified', 'action_kb_patch_pushed', 'action_kb_patch_merged',
