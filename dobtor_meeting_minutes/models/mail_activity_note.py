@@ -22,6 +22,17 @@ from odoo.tools import html2plaintext
 _logger = logging.getLogger(__name__)
 
 
+def _title_from_first_note(record):
+    """加入第一筆參考資料時，標題還是空的（或仍是安排動作的預設標題）→ 帶入那份筆記的標題（使用者 12/08）。
+    已經打好的標題不改。"""
+    if not record.note_ids:
+        return
+    summary = (record.summary or '').strip()
+    default = (record.activity_type_id.summary or '').strip()
+    if not summary or (default and summary == default):
+        record.summary = record.note_ids[:1].name
+
+
 class MailActivity(models.Model):
     _inherit = 'mail.activity'
 
@@ -54,6 +65,12 @@ class MailActivity(models.Model):
 
     # 掛著但目前使用者沒有讀取權限的會議記錄份數（會議記錄有可見範圍，清單只列看得到的）
     note_hidden_count = fields.Integer(string='Hidden Meeting Minutes', compute='_compute_note_count')
+
+    @api.onchange('note_ids')
+    def _onchange_note_ids_title(self):
+        # 只在表單上新建時；已建立的待辦標題一定有內容，不改
+        if not self._origin.id:
+            _title_from_first_note(self)
 
     @api.depends('note_ids')
     def _compute_note_count(self):

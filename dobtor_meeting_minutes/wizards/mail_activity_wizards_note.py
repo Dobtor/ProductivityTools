@@ -4,6 +4,17 @@
 from odoo import api, fields, models
 
 
+def _title_from_first_note(record):
+    """加入第一筆參考資料時，標題還是空的（或仍是安排動作的預設標題）→ 帶入那份筆記的標題（使用者 12/08）。
+    已經打好的標題不改。"""
+    if not record.note_ids:
+        return
+    summary = (record.summary or '').strip()
+    default = (record.activity_type_id.summary or '').strip()
+    if not summary or (default and summary == default):
+        record.summary = record.note_ids[:1].name
+
+
 class MailActivityActionWizardMixin(models.AbstractModel):
     """完成／取消／延期／轉移／改派精靈共用：顯示待辦的來源筆記。"""
     _inherit = 'mail.activity.action.wizard.mixin'
@@ -47,6 +58,10 @@ class MailActivityCreateWizard(models.TransientModel):
         if 'note_ids' in fields_list and res.get('note_id') and not res.get('note_ids'):
             res['note_ids'] = [(6, 0, [res['note_id']])]
         return res
+
+    @api.onchange('note_ids')
+    def _onchange_note_ids_title(self):
+        _title_from_first_note(self)
 
     def _prepare_extra_activity_values(self):
         vals = super()._prepare_extra_activity_values()
