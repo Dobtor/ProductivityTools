@@ -43,7 +43,7 @@ class MailActivity(models.Model):
         today = fields.Date.context_today(self)
         for act in self:
             if not act.activity_status or act.activity_status == 'active':
-                state = _('Overdue') if act.date_deadline and act.date_deadline < today else _('Open')
+                state = _('Overdue') if act.date_deadline and act.date_deadline < today else _('Ongoing')
             else:
                 state = labels.get(act.activity_status) or ''
             act.meeting_item_ref = False
@@ -162,7 +162,7 @@ class NoteMeetingItem(models.Model):
     display_ref = fields.Char(string='No.', compute='_compute_display')
     display_summary = fields.Char(string='Item', compute='_compute_display')
     display_customer_summary = fields.Char(string='Item for Customer', compute='_compute_display')
-    display_user = fields.Char(string='Owner', compute='_compute_display')
+    display_user = fields.Char(string='Assignee', compute='_compute_display')
     display_deadline = fields.Date(string='Deadline', compute='_compute_display')
     display_state = fields.Char(string='Status', compute='_compute_display')
     display_customer_state = fields.Char(string='Status for Customer', compute='_compute_display')

@@ -15,15 +15,15 @@ class NoteMeetingItemUpdateWizard(models.TransientModel):
     note_id = fields.Many2one('note.note', string='Meeting Minutes', required=True, readonly=True)
     activity_id = fields.Many2one('mail.activity', string='Report / To-do', required=True, readonly=True)
     mode = fields.Selection([
-        ('close', 'Close'),
+        ('close', 'Close Item'),
         ('postpone', 'Postpone'),
         ('reassign', 'Reassign'),
     ], string='Action', required=True, default='close')
     current_deadline = fields.Date(related='activity_id.date_deadline', string='Current Deadline')
-    current_user_id = fields.Many2one(related='activity_id.user_id', string='Current Owner')
+    current_user_id = fields.Many2one(related='activity_id.user_id', string='Current Assignee')
     new_deadline = fields.Date(string='New Deadline')
-    new_user_id = fields.Many2one('res.users', string='New Owner', domain=[('share', '=', False)])
-    comment = fields.Text(string='Note')
+    new_user_id = fields.Many2one('res.users', string='New Assignee', domain=[('share', '=', False)])
+    comment = fields.Text(string='Remarks')
 
     @api.model
     def default_get(self, fields_list):
@@ -56,10 +56,10 @@ class NoteMeetingItemUpdateWizard(models.TransientModel):
                        new=fields.Date.to_string(self.new_deadline))
         else:
             if not self.new_user_id:
-                raise UserError(_('Choose the new owner.'))
+                raise UserError(_('Choose the new assignee.'))
             old_user = act.user_id
             if old_user == self.new_user_id:
-                raise UserError(_('The new owner is the same as the current owner.'))
+                raise UserError(_('The new assignee is the same as the current assignee.'))
             act._meeting_item_reassign(self.new_user_id)
             change = _('reassigned from %(old)s to %(new)s',
                        old=old_user.name or _('Unassigned'), new=self.new_user_id.name)

@@ -29,11 +29,11 @@
                         <list create="false" delete="false">
                             <field name="meeting_item_ref" string="No."/>
                             <field name="summary" string="Title"/>
-                            <field name="user_id" string="Owner" widget="many2one_avatar_user"/>
+                            <field name="user_id" string="Assignee" widget="many2one_avatar_user"/>
                             <field name="date_deadline" string="Deadline"/>
                             <field name="meeting_item_state" string="Status"/>
                             <button name="action_meeting_item_update" type="object"
-                                    string="Close" icon="fa-check"
+                                    string="Close Item" icon="fa-check"
                                     context="{'meeting_note_id': parent.id, 'meeting_item_mode': 'close'}"
                                     column_invisible="not parent.can_edit_meeting"/>
                             <button name="action_meeting_item_update" type="object"
