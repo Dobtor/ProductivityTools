@@ -37,14 +37,22 @@ def load_pages(root, book):
     return pages
 
 
-def load_jobs(root):
-    jobs = {}
+def load_jobs(root, prefer=None):
+    """同名截圖工作：預設以修改時間較新的檔為準；--prefer 檔名（可多個）優先。回傳 (jobs, 衝突清單)。"""
+    jobs, src, conflicts = {}, {}, {}
     files = sorted(glob.glob(os.path.join(root, 'tools', 'jobs_*.json')), key=os.path.getmtime)
-    for f in files:   # 修改時間較新的檔覆蓋較舊的
+    prefer = [os.path.basename(p) for p in (prefer or [])]
+    files.sort(key=lambda f: (os.path.basename(f) in prefer, prefer.index(os.path.basename(f))
+                              if os.path.basename(f) in prefer else -1))
+    for f in files:   # 後面的覆蓋前面的
         for j in json.load(open(f, encoding='utf-8')):
-            if j.get('name'):
-                jobs[j['name']] = j
-    return jobs
+            n = j.get('name')
+            if not n:
+                continue
+            if n in jobs and jobs[n].get('url') != j.get('url'):
+                conflicts.setdefault(n, [src[n]]).append(os.path.basename(f))
+            jobs[n], src[n] = j, os.path.basename(f)
+    return jobs, {n: (v, src[n]) for n, v in conflicts.items()}
 
 
 def resolve_actions(root, ids):
@@ -65,7 +73,7 @@ def resolve_actions(root, ids):
 def build_bundle(args):
     root = os.path.expanduser(args.root)
     pages = load_pages(root, args.book)
-    jobs = load_jobs(root)
+    jobs, conflicts = load_jobs(root, args.prefer)
     used = []
     for p in pages:
         for n in IMG_RE.findall(p['html']):
@@ -88,7 +96,7 @@ def build_bundle(args):
         shots.append(sh)
     bundle = {'package_id': args.package, 'name': args.name, 'source_url': args.source_url,
               'demo_host': args.demo_host, 'pages': pages, 'shots': shots}
-    return bundle, missing
+    return bundle, missing, conflicts
 
 
 def main():
@@ -99,10 +107,12 @@ def main():
     ap.add_argument('--name', required=True)
     ap.add_argument('--source-url', default='')
     ap.add_argument('--demo-host', default='')
+    ap.add_argument('--prefer', action='append', help='同名截圖工作衝突時優先用這個 jobs 檔（可多次）')
+    ap.add_argument('--accept-conflicts', action='store_true', help='同名衝突照目前的選擇寫入')
     ap.add_argument('--no-resolve', action='store_true', help='不查實拍示範站（動作編號的截圖會對不到功能點）')
     ap.add_argument('--apply', action='store_true', help='寫入 admin.corpaas.com（正式機）')
     args = ap.parse_args()
-    bundle, missing = build_bundle(args)
+    bundle, missing, conflicts = build_bundle(args)
     kinds = {}
     for s in bundle['shots']:
         k = 'action→xmlid' if s.get('action_xmlid') else ('action（未換）' if ACTION_NUM_RE.match(s['url'])
@@ -111,9 +121,15 @@ def main():
     print('頁 %d、截圖 %d；缺截圖工作 %d：%s' % (len(bundle['pages']), len(bundle['shots']), len(missing),
                                           '、'.join(missing[:10])))
     print('網址種類：%s' % json.dumps(kinds, ensure_ascii=False))
+    used = {s['name'] for s in bundle['shots']}
+    conflicts = {n: v for n, v in conflicts.items() if n in used}
+    for n, (files, chosen) in sorted(conflicts.items()):
+        print('同名截圖工作（網址不同）：%s 出現在 %s，目前用 %s' % (n, '、'.join(files), chosen))
     if not args.apply:
         print('（只列摘要，沒有寫入；要寫入加 --apply）')
         return
+    if conflicts and not args.accept_conflicts:
+        sys.exit('有同名截圖工作衝突：用 --prefer 指定優先的檔，或確認後加 --accept-conflicts')
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     from rpc import ro, rw
     pkg = ro('infrastructure.solution.package', 'read', [args.package], fields=['display_name'])
