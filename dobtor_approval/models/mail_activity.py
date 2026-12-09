@@ -57,10 +57,12 @@ class MailActivity(models.Model):
     def _action_done(self, feedback=False, attachment_ids=None):
         res = super()._action_done(feedback=feedback, attachment_ids=attachment_ids)
         # 找出對應的待簽 link 並推進
-        links = self.env['bpmn.activity.link'].search([
+        # ★ sudo 找：任何人完成任何待辦都會經過這裡，沒有 BPM 簽核群組的同仁完成一般待辦時，
+        #   直接 search 會 AccessError（找不到才是常態）。找到的才是簽核待辦，推進時回到原使用者的權限。
+        links = self.env['bpmn.activity.link'].sudo().search([
             ('activity_id', 'in', self.ids),
             ('decision', '=', 'pending'),
-        ])
+        ]).with_env(self.env)
         if links:
             links._on_activity_done(feedback)
         return res

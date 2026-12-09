@@ -9,3 +9,4 @@ from . import test_delegation
 from . import test_record_rules
 from . import test_editor_api
 from . import test_publish_guard
+from . import test_done_without_group
