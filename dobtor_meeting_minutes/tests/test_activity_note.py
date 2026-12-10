@@ -101,6 +101,50 @@ class TestActivityNoteLink(TransactionCase):
         self.assertEqual(activity.note_id.id, self.note.id)  # note_id 應保留
         self.assertEqual(activity.schedule_origin, 'transferred')
 
+    def _reassign(self, **vals):
+        """建立待辦並改派給另一人，回傳新待辦。"""
+        activity = self.env['mail.activity'].create({
+            'summary': '待改派待辦',
+            'activity_type_id': self.activity_type.id,
+            'res_model_id': self.env['ir.model']._get('res.partner').id,
+            'res_id': self.env['res.partner'].create({'name': '改派客戶'}).id,
+            'date_deadline': date.today(),
+            'user_id': self.env.user.id,
+            **vals,
+        })
+        self.env['mail.activity.reassign.wizard'].create({
+            'activity_id': activity.id,
+            'new_user_id': self.user.id,
+        }).action_confirm()
+        self.assertFalse(activity.active)
+        new = self.env['mail.activity'].search([
+            ('transferred_from_model', '=', 'mail.activity'),
+            ('transferred_from_id', '=', activity.id),
+        ])
+        self.assertEqual(len(new), 1)
+        self.assertEqual(new.user_id, self.user)
+        return new
+
+    def test_15_reassign_keeps_reference_materials(self):
+        """改派：只掛參考資料（沒有來源筆記）也要帶到新待辦。"""
+        other = self.env['note.note'].create({'memo': '<p>參考資料二</p>', 'user_id': self.user.id})
+        new = self._reassign(note_ids=[(6, 0, [self.note.id, other.id])])
+        self.assertFalse(new.note_id)
+        self.assertEqual(new.note_ids, self.note | other)
+
+    def test_16_reassign_keeps_source_and_references(self):
+        """改派：來源筆記與其他參考資料都保留，不重複。"""
+        other = self.env['note.note'].create({'memo': '<p>參考資料二</p>', 'user_id': self.user.id})
+        new = self._reassign(note_id=self.note.id, note_ids=[(4, other.id)])
+        self.assertEqual(new.note_id, self.note)
+        self.assertEqual(new.note_ids, self.note | other)
+
+    def test_17_reassign_without_notes(self):
+        """改派：沒有筆記的待辦照常改派。"""
+        new = self._reassign()
+        self.assertFalse(new.note_id)
+        self.assertFalse(new.note_ids)
+
     def test_14_get_related_notes(self):
         """測試取得關聯筆記 API"""
         # 建立目標文件

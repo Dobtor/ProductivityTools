@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """待辦精靈 × 筆記（自 dobtor_mail_activity 搬入）。"""
 
-from odoo import api, fields, models
+from odoo import Command, api, fields, models
 
 
 def _title_from_first_note(record):
@@ -94,10 +94,16 @@ class MailActivityReassignWizard(models.TransientModel):
     _inherit = 'mail.activity.reassign.wizard'
 
     def _prepare_new_activity_values(self, reassign_note):
-        """改派產生的新待辦保留筆記關聯"""
+        """改派產生的新待辦保留筆記關聯：來源參考（note_id）與全部參考資料（note_ids）。
+
+        以 sudo 讀取：改派人看不到的筆記（可見範圍）也要帶過去，不可因改派而遺失。
+        """
         vals = super()._prepare_new_activity_values(reassign_note)
-        if self.activity_id.note_id:
-            vals['note_id'] = self.activity_id.note_id.id
+        activity = self.activity_id.sudo().with_context(active_test=False)
+        if activity.note_id:
+            vals['note_id'] = activity.note_id.id
+        if activity.note_ids:
+            vals['note_ids'] = [Command.set(activity.note_ids.ids)]
         return vals
 
 
