@@ -25,3 +25,4 @@ from . import test_meeting_notes_summary
 from . import test_note_title_from_reference
 from . import test_meeting_items
 from . import test_auto_transcribe
+from . import test_interactive_page

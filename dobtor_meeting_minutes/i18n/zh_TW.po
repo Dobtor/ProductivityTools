@@ -1865,6 +1865,7 @@ msgstr "無"
 #: model:ir.model.fields.selection,name:dobtor_meeting_minutes.selection__weekly_schedule_config__target_model__note_note
 #: model_terms:ir.ui.view,arch_db:dobtor_meeting_minutes.mail_activity_view_kanban_schedule_note
 #: model_terms:ir.ui.view,arch_db:dobtor_meeting_minutes.view_note_note_form
+#: model:ir.model.fields,field_description:dobtor_meeting_minutes.field_note_interactive_page__note_id
 msgid "Note"
 msgstr "筆記"
 
@@ -2983,6 +2984,7 @@ msgstr "逾時"
 #: model_terms:ir.ui.view,arch_db:dobtor_meeting_minutes.view_note_note_search
 #: model_terms:ir.ui.view,arch_db:dobtor_meeting_minutes.mail_activity_view_form_schedule_note
 #: model_terms:ir.ui.view,arch_db:dobtor_meeting_minutes.view_note_note_form_meeting_items
+#: model:ir.model.fields,field_description:dobtor_meeting_minutes.field_note_interactive_page__name
 msgid "Title"
 msgstr "標題"
 
@@ -5287,3 +5289,100 @@ msgstr "段。\n                        現在產生的摘要會漏掉其餘內�
 #: code:addons/dobtor_meeting_minutes/static/src/views/fields/meeting_recorder_widget/meeting_recorder_widget.js:0
 msgid "%(done)s of %(total)s uploaded parts transcribed"
 msgstr "已上傳 %(total)s 段，轉好 %(done)s 段"
+
+#. module: dobtor_meeting_minutes
+#. odoo-javascript
+#. odoo-python
+#: code:addons/dobtor_meeting_minutes/static/src/editor/interactive_page/interactive_page_plugin.js:0
+#: code:addons/dobtor_meeting_minutes/models/note_interactive_page.py:0
+msgid "Interactive Page"
+msgstr "互動頁"
+
+#. module: dobtor_meeting_minutes
+#. odoo-javascript
+#: code:addons/dobtor_meeting_minutes/static/src/editor/interactive_page/interactive_page_plugin.js:0
+msgid "Insert an HTML file that runs inside the note"
+msgstr "插入可在筆記內操作的 HTML 檔"
+
+#. module: dobtor_meeting_minutes
+#. odoo-javascript
+#. odoo-python
+#: code:addons/dobtor_meeting_minutes/static/src/editor/interactive_page/interactive_page_plugin.js:0
+#: code:addons/dobtor_meeting_minutes/models/note_interactive_page.py:0
+msgid "Please save the note first."
+msgstr "請先儲存筆記。"
+
+#. module: dobtor_meeting_minutes
+#. odoo-javascript
+#: code:addons/dobtor_meeting_minutes/static/src/editor/interactive_page/interactive_page_plugin.js:0
+#: code:addons/dobtor_meeting_minutes/static/src/editor/interactive_page/interactive_page_embedding.js:0
+msgid "The HTML file exceeds 5 MB."
+msgstr "HTML 檔超過 5 MB。"
+
+#. module: dobtor_meeting_minutes
+#. odoo-javascript
+#: code:addons/dobtor_meeting_minutes/static/src/editor/interactive_page/interactive_page_embedding.js:0
+msgid "Interactive page not found or access denied."
+msgstr "找不到互動頁，或沒有權限檢視。"
+
+#. module: dobtor_meeting_minutes
+#. odoo-javascript
+#: code:addons/dobtor_meeting_minutes/static/src/editor/interactive_page/interactive_page_embedding.js:0
+msgid "This page tried to open another website and was stopped."
+msgstr "這個頁面試圖開啟其他網站，已停止顯示。"
+
+#. module: dobtor_meeting_minutes
+#. odoo-javascript
+#: code:addons/dobtor_meeting_minutes/static/src/editor/interactive_page/interactive_page.xml:0
+msgid "Replace File"
+msgstr "更換檔案"
+
+#. module: dobtor_meeting_minutes
+#. odoo-javascript
+#: code:addons/dobtor_meeting_minutes/static/src/editor/interactive_page/interactive_page.xml:0
+msgid "Full Screen"
+msgstr "全螢幕"
+
+#. module: dobtor_meeting_minutes
+#. odoo-python
+#: code:addons/dobtor_meeting_minutes/models/note_interactive_page.py:0
+msgid "Only interactive page authors can insert interactive pages."
+msgstr "只有「互動頁作者」可以插入互動頁。"
+
+#. module: dobtor_meeting_minutes
+#. odoo-python
+#: code:addons/dobtor_meeting_minutes/models/note_interactive_page.py:0
+msgid "The HTML file is empty."
+msgstr "HTML 檔沒有內容。"
+
+#. module: dobtor_meeting_minutes
+#. odoo-python
+#: code:addons/dobtor_meeting_minutes/models/note_interactive_page.py:0
+msgid "The HTML file exceeds %s MB."
+msgstr "HTML 檔超過 %s MB。"
+
+#. module: dobtor_meeting_minutes
+#. odoo-python
+#: code:addons/dobtor_meeting_minutes/models/note_interactive_page.py:0
+msgid "This interactive page belongs to another note."
+msgstr "這個互動頁屬於另一篇筆記。"
+
+#. module: dobtor_meeting_minutes
+#: model:ir.model,name:dobtor_meeting_minutes.model_note_interactive_page
+msgid "Note Interactive Page"
+msgstr "筆記互動頁"
+
+#. module: dobtor_meeting_minutes
+#: model:res.groups,name:dobtor_meeting_minutes.group_interactive_page_author
+msgid "Interactive Page Author"
+msgstr "互動頁作者"
+
+#. module: dobtor_meeting_minutes
+#: model:res.groups,comment:dobtor_meeting_minutes.group_interactive_page_author
+msgid "Can insert interactive pages (HTML with JavaScript) into notes."
+msgstr "可在筆記中插入互動頁（含 JavaScript 的 HTML）。"
+
+#. module: dobtor_meeting_minutes
+#: model:ir.model.fields,field_description:dobtor_meeting_minutes.field_note_interactive_page__html
+msgid "HTML"
+msgstr "HTML"

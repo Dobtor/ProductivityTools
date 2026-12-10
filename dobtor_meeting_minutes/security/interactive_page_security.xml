@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- 互動頁內含 JavaScript，限指定人員放；看的人只要看得到筆記 -->
+    <record id="group_interactive_page_author" model="res.groups">
+        <field name="name">Interactive Page Author</field>
+        <field name="category_id" ref="base.module_category_hidden"/>
+        <field name="comment">Can insert interactive pages (HTML with JavaScript) into notes.</field>
+    </record>
+    <record id="dobtor_mail_activity.group_activity_manager" model="res.groups">
+        <field name="implied_ids" eval="[(4, ref('group_interactive_page_author'))]"/>
+    </record>
+</odoo>

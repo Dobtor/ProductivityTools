@@ -22,3 +22,4 @@ from . import res_company
 from . import note_glossary
 from . import note_meeting_notes
 from . import note_meeting_item
+from . import note_interactive_page

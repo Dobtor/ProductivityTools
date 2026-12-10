@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'Meeting Minutes',
-    'version': '18.0.4.8.1',
+    'version': '18.0.4.9.0',
     'category': 'Productivity',
     'summary': 'Notes and meeting minutes: personal notes, recording, transcription, AI summary and signatures',
     'description': """
@@ -47,6 +47,10 @@ to-do lists inside notes, weekly schedule notes.
   - Meeting Items: decisions and to-dos kept apart from the content; customer
     and internal versions; the customer version goes with the signature e-mail
     and PDF and is frozen when sent for signature
+
+* Interactive Pages in Notes
+  - "/" > Interactive Page inserts an HTML file (with JavaScript) that runs
+    inside the note, in a sandboxed frame without access to Odoo or the network
     """,
     'author': 'Dobtor S.I.',
     'website': 'https://www.dobtor.com',
@@ -58,6 +62,7 @@ to-do lists inside notes, weekly schedule notes.
     'data': [
         # Security
         'security/security.xml',
+        'security/interactive_page_security.xml',
         'security/ir.model.access.csv',
         'security/note_summary_security.xml',
         # Reports

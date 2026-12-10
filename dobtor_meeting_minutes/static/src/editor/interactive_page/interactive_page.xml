@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <!-- 存進筆記內文的區塊：只有編號 -->
+    <t t-name="dobtor_meeting_minutes.InteractivePageBlueprint">
+        <div t-att-data-embedded-props="embeddedProps"
+             data-embedded="interactivePage"
+             data-oe-protected="true"
+             contenteditable="false"
+             class="o_interactive_page_host"/>
+    </t>
+
+    <t t-name="dobtor_meeting_minutes.EmbeddedInteractivePage">
+        <div class="o_interactive_page border rounded my-2 overflow-hidden" contenteditable="false">
+            <div t-if="state.page" class="d-flex align-items-center gap-3 px-2 py-1 border-bottom bg-light">
+                <span class="fw-bold text-truncate flex-grow-1" t-esc="state.page.name"/>
+                <button t-if="state.page.canEdit" type="button"
+                        class="btn btn-sm btn-link p-0 o_interactive_page_replace" t-on-click="onReplace">
+                    <i class="fa fa-upload me-1"/>Replace File
+                </button>
+                <button type="button" class="btn btn-sm btn-link p-0" t-on-click="onFullscreen">
+                    <i class="fa fa-expand me-1"/>Full Screen
+                </button>
+            </div>
+            <div t-if="!state.page" class="text-muted p-3" t-esc="emptyLabel"/>
+            <div t-elif="state.blocked" class="text-danger p-3" t-esc="blockedLabel"/>
+            <!-- 不可加 allow-same-origin -->
+            <iframe t-else="" t-key="state.version" t-ref="frame"
+                    sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"
+                    referrerpolicy="no-referrer"
+                    class="d-block w-100 border-0"
+                    t-att-title="state.page.name"
+                    t-attf-style="height: {{state.height}}px; color-scheme: {{theme}};"
+                    t-att-srcdoc="state.srcdoc"
+                    t-on-load="onFrameLoad"/>
+        </div>
+    </t>
+
+</templates>
