@@ -5,7 +5,7 @@ import { standardFieldProps } from "@web/views/fields/standard_field_props";
 import { MeetingRecorder } from "@dobtor_meeting_minutes/components/meeting_recorder/meeting_recorder";
 import { useService } from "@web/core/utils/hooks";
 import { _t } from "@web/core/l10n/translation";
-import { Component } from "@odoo/owl";
+import { Component, useState } from "@odoo/owl";
 
 /**
  * MeetingRecorderWidget
@@ -25,6 +25,8 @@ export class MeetingRecorderWidget extends Component {
     setup() {
         this.busService = useService("bus_service");
         this.notification = useService("notification");
+        this.recorder = null;
+        this.state = useState({ progress: null }); // 錄音中的轉錄進度 { done, total }
 
         this.busService.subscribe("note_recording/transcription_update",
             (payload) => this._onTranscriptionUpdate(payload));
@@ -46,10 +48,33 @@ export class MeetingRecorderWidget extends Component {
         return this.props.record.data.note_type === "meeting";
     }
 
+    get progressText() {
+        const { done, total } = this.state.progress;
+        return _t("%(done)s of %(total)s uploaded parts transcribed", { done, total });
+    }
+
+    onRecorderReady(recorder) {
+        this.recorder = recorder;
+    }
+
     async onRecordingCreated() {
         // 先存下使用者正在編輯的內容，避免重新載入時被丟掉
-        await this.props.record.save();
-        await this.props.record.model.root.load();
+        if (await this.props.record.save()) {
+            await this.props.record.model.root.load();
+        }
+    }
+
+    /**
+     * 背景工作（轉錄、摘要）完成後更新畫面。
+     * ★ 錄音中、上傳中，或使用者正在編輯時不重新載入 —— 會清掉還沒存的手記。
+     *   不用補做：使用者存檔時，Odoo 會一併帶回最新資料。
+     */
+    async _refresh() {
+        const root = this.props.record.model.root;
+        if (this.recorder?.hasUnsavedAudio || (await root.isDirty())) {
+            return;
+        }
+        await root.load();
     }
 
     async _onSummaryUpdate(payload) {
@@ -67,7 +92,7 @@ export class MeetingRecorderWidget extends Component {
                 { type: "danger", sticky: true }
             );
         }
-        await this.props.record.model.root.load();
+        await this._refresh();
     }
 
     async _onTranscriptionUpdate(payload) {
@@ -76,8 +101,10 @@ export class MeetingRecorderWidget extends Component {
             return;
         }
 
-        const done = payload.progress_done || 0;
-        const total = payload.progress_total || 1;
+        this.state.progress = {
+            done: payload.progress_done || 0,
+            total: payload.progress_total || 0,
+        };
 
         if (payload.state === "error") {
             const codeLabels = {
@@ -97,24 +124,15 @@ export class MeetingRecorderWidget extends Component {
                 detail || hint,
                 { type: "danger", sticky: true, title: hint }
             );
-        } else if (done < total) {
+        } else if (payload.transcript_state === "partial" && !this.recorder?.hasUnsavedAudio) {
             this.notification.add(
-                _t("Transcription progress: %(done)s / %(total)s completed.", { done, total }),
-                { type: "info" }
-            );
-        } else if (payload.transcript_state === "partial") {
-            this.notification.add(
-                _t("Transcription partially completed. See Recordings for failed segments."),
-                { type: "warning", sticky: true }
-            );
-        } else {
-            this.notification.add(
-                _t("All transcriptions completed successfully."),
-                { type: "success" }
+                _t("Some parts are not transcribed yet. See the Recordings tab."),
+                { type: "warning" }
             );
         }
+        // 全部轉完的提醒由後端統一送出（simple_notification），不在這裡重複
 
-        await this.props.record.model.root.load();
+        await this._refresh();
     }
 }
 

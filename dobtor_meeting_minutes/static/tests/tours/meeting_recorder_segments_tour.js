@@ -44,8 +44,14 @@ registry.category("web_tour.tours").add("dobtor_meeting_recorder_segments_tour",
             trigger: ".o_meeting_recorder.o_recording",
             async run() {
                 await wait(5200);
-                document.querySelector('.o_meeting_recorder button[title="Stop"]').click();
+                document.querySelector('.o_meeting_recorder .fa-stop').closest('button').click();
             },
+        },
+        {
+            content: "展開各段明細",
+            trigger: ".o_mm_recording_details summary",
+            run: "click",
+            timeout: 30000,
         },
         {
             content: "全部上傳完成並重新載入：錄音清單至少 3 段",

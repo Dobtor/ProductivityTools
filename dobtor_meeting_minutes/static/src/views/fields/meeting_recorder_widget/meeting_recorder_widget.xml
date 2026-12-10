@@ -7,7 +7,11 @@
                 <MeetingRecorder
                     noteId="noteId"
                     readonly="isReadonly"
+                    onReady.bind="onRecorderReady"
                     onRecordingCreated.bind="onRecordingCreated"/>
+                <div t-if="state.progress and recorder and recorder.hasUnsavedAudio" class="text-muted small mt-1">
+                    <i class="fa fa-language me-1"/><t t-esc="progressText"/>
+                </div>
             </t>
             <div t-else="" class="alert alert-info mb-0 py-2">
                 <i class="fa fa-info-circle me-2"/>

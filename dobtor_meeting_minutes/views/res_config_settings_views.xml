@@ -19,6 +19,11 @@
                              help="Choose how to process speech-to-text with speaker diarization.">
                         <field name="transcription_provider"/>
                     </setting>
+                    <setting id="meeting_transcription_auto_setting"
+                             string="Transcribe Automatically"
+                             help="Transcribe each part as soon as it is uploaded. Every recording uses the provider's quota, including test recordings.">
+                        <field name="transcription_auto"/>
+                    </setting>
                     <setting id="meeting_transcription_api_key_setting"
                              string="AssemblyAI API Key"
                              help="Each provider keeps its own key, so switching providers never loses a key."

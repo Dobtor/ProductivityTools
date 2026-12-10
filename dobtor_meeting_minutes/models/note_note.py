@@ -180,6 +180,15 @@ class NoteNote(models.Model):
         selection=TRANSCRIPT_STATE_SELECTION,
         string='Transcript Status', default='none',
     )
+    transcribed_count = fields.Integer(
+        string='Transcribed Parts', compute='_compute_transcription_counts')
+    transcribing_count = fields.Integer(
+        string='Parts Being Transcribed', compute='_compute_transcription_counts')
+    untranscribed_count = fields.Integer(
+        string='Parts Not Transcribed', compute='_compute_transcription_counts',
+        help='Uploaded but not transcribed yet, or failed.')
+    unmapped_speaker_count = fields.Integer(
+        string='Speakers Without a Name', compute='_compute_unmapped_speaker_count')
     last_transcript_error = fields.Text(
         string='Last Transcript Error',
         compute='_compute_last_transcript_error',
@@ -252,16 +261,72 @@ class NoteNote(models.Model):
             dones = any(r.state == 'done' for r in recs)
             errors = any(r.state == 'error' for r in recs)
             uploaded = any(r.state == 'uploaded' for r in recs)
-            if dones and errors:
+            # 有段落還沒轉完就不能叫「完成」，否則使用者會拿缺漏的逐字稿去做摘要
+            if dones and (errors or uploaded):
                 note.transcript_state = 'partial'
             elif errors:
                 note.transcript_state = 'error'
             elif dones:
                 note.transcript_state = 'done'
-            elif uploaded:
-                note.transcript_state = 'none'
             else:
                 note.transcript_state = 'none'
+
+    # ===== 整場轉錄進度 =====
+    @api.depends('recording_ids.state')
+    def _compute_transcription_counts(self):
+        for note in self:
+            states = note.recording_ids.mapped('state')
+            note.transcribed_count = states.count('done')
+            note.transcribing_count = states.count('processing')
+            note.untranscribed_count = len(states) - states.count('done') - states.count('processing')
+
+    @api.depends('speaker_mapping_ids.partner_id', 'speaker_mapping_ids.display_name_override',
+                 'transcript_ids.speaker_name')
+    def _compute_unmapped_speaker_count(self):
+        for note in self:
+            note.unmapped_speaker_count = len({
+                (seg.recording_id.id, seg.speaker_label) for seg in note.transcript_ids
+                if seg.speaker_name == seg.speaker_label
+            })
+
+    def _is_recording_in_progress(self):
+        """瀏覽器還在錄（後面還有段落會上傳）。超過 15 分鐘沒等到下一段就不再等。"""
+        self.ensure_one()
+        last = self.recording_ids.filtered('record_start').sorted('record_start')[-1:]
+        return bool(last.more_expected and last.record_end
+                    and last.record_end > fields.Datetime.now() - timedelta(minutes=15))
+
+    def recording_session_finished(self):
+        """瀏覽器：這場錄音停止、各段都上傳完了。"""
+        self.ensure_one()
+        self.check_access('write')
+        waiting = self.recording_ids.filtered('more_expected')
+        if waiting:
+            waiting.write({'more_expected': False})
+            # 最後一段是空的（剛切完就停止）時，全部可能早已轉完 → 在這裡補發提醒
+            self._recompute_transcript_state()
+            self._notify_transcription_complete()
+        return True
+
+    def _transcription_progress(self):
+        self.ensure_one()
+        return {'progress_done': self.transcribed_count, 'progress_total': len(self.recording_ids)}
+
+    def _notify_transcription_complete(self):
+        """整場都轉完：提醒先補說話者和名詞對照，再產生摘要（不自動產生）。"""
+        self.ensure_one()
+        if self.transcript_state != 'done' or self._is_recording_in_progress():
+            return False
+        user = self.user_id or self.env.user
+        note = self.with_context(lang=user.lang)
+        self.env['bus.bus']._sendone(user.partner_id, 'simple_notification', {
+            'title': note.env._('Transcript ready: %s', self.name or ''),
+            'message': note.env._('Before generating the summary, fill in the speakers and the glossary '
+                          'on the Transcript tab. The summary will be more accurate.'),
+            'type': 'success',
+            'sticky': True,
+        })
+        return True
 
     @api.depends('transcript_ids', 'transcript_ids.text',
                  'transcript_ids.speaker_name', 'transcript_ids.speaker_label',
@@ -277,7 +342,15 @@ class NoteNote(models.Model):
 
             lines = []
             current_speaker = None
+            part_no = note._transcript_part_numbers()
+            current_part = None
             for seg in note.transcript_ids.sorted('time_start'):
+                if part_no and seg.recording_id != current_part:
+                    current_part = seg.recording_id
+                    current_speaker = None   # 各段說話者編號不互通，換段要重新標示
+                    lines.append(
+                        f'<div class="o_transcript_part text-muted small border-top mt-3 pt-2 mb-2">'
+                        f'{html_escape(_("Part %s", part_no.get(seg.recording_id.id, "")))}</div>')
                 time_str = seg._format_time(seg.time_start)
                 name = html_escape(seg.speaker_name or seg.speaker_label or _('Unknown'))
                 text = html_escape(seg.text or '')
@@ -809,6 +882,12 @@ class NoteNote(models.Model):
         secs, ms = divmod(remainder, 1000)
         return f'{hours:02d}:{minutes:02d}:{secs:02d},{ms:03d}'
 
+    def _transcript_part_numbers(self):
+        """{錄音 id: 第幾段}；只有一段時回傳空（不必標示）。"""
+        self.ensure_one()
+        parts = self.transcript_ids.recording_id.sorted(lambda r: (r.record_start or r.create_date, r.id))
+        return {rec.id: no for no, rec in enumerate(parts, 1)} if len(parts) > 1 else {}
+
     def _format_transcript_for_llm(self, clock=False):
         """將逐字稿格式化為 LLM 輸入文字。
 
@@ -818,7 +897,13 @@ class NoteNote(models.Model):
         self.ensure_one()
         base = self._transcript_clock_base() if clock else False
         lines = []
+        part_no = self._transcript_part_numbers()
+        current_part = None
         for seg in self.transcript_ids.sorted('time_start'):
+            if part_no and seg.recording_id != current_part:
+                current_part = seg.recording_id
+                lines.append(f'=== 第 {part_no.get(seg.recording_id.id, "?")} 段錄音'
+                             '（speaker_N 這類編號各段各自編排，不同段的同一編號不一定是同一人）===')
             name = seg.speaker_name or seg.speaker_label or _('Unknown')
             if base:
                 at = fields.Datetime.context_timestamp(self, base + timedelta(seconds=seg.time_start or 0))

@@ -55,13 +55,33 @@
                             <button name="action_generate_summary" type="object"
                                     string="Generate Summary" class="btn-primary btn-sm"
                                     icon="fa-magic"
-                                    invisible="summary_state == 'processing'"/>
+                                    invisible="summary_state == 'processing' or untranscribed_count or transcribing_count"/>
+                            <!-- 還沒轉完：先提醒會漏內容 -->
+                            <button name="action_generate_summary" type="object"
+                                    string="Generate Summary" class="btn-primary btn-sm"
+                                    icon="fa-magic"
+                                    invisible="summary_state == 'processing' or not (untranscribed_count or transcribing_count)"
+                                    confirm="Some recording parts are not transcribed yet and would be missing from the summary. Generate it anyway?"/>
                             <button name="action_apply_summary_to_memo" type="object"
                                     string="Apply to Content" class="btn-secondary btn-sm"
                                     icon="fa-arrow-up"
                                     invisible="summary_state != 'done' or is_locked"
                                     confirm="Replace the whole meeting content with this summary? The current content is saved on the Original Record tab (only the first time you apply)."/>
                         </div>
+                    </div>
+                    <div class="alert alert-warning" role="alert"
+                         invisible="not (untranscribed_count or transcribing_count)">
+                        <i class="fa fa-exclamation-triangle me-2" title="Not fully transcribed"/>
+                        Transcribed <field name="transcribed_count" nolabel="1" class="fw-bold"/> / <field name="recording_count" nolabel="1" class="fw-bold"/> parts.
+                        A summary generated now would miss the rest.
+                        <button name="action_transcribe_all" type="object" class="btn-link p-0 align-baseline"
+                                invisible="not untranscribed_count or not can_edit_meeting"
+                                string="Transcribe remaining parts"/>
+                    </div>
+                    <div class="alert alert-info" role="alert"
+                         invisible="transcript_state != 'done' or not unmapped_speaker_count or summary_state in ('done', 'processing') or not can_edit_meeting">
+                        <i class="fa fa-lightbulb-o me-2" title="Tip"/>
+                        Fill in the speakers and the glossary on the Transcript tab first — the summary will be more accurate.
                     </div>
                     <field name="meeting_summary"
                            placeholder="Click 'Generate Summary': your notes and the transcript are combined into one summary..."

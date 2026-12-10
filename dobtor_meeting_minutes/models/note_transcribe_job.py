@@ -177,6 +177,34 @@ class NoteTranscribeJob(models.Model):
         self._beat(self.env.cr, jobs.ids)
         return jobs
 
+    @api.model
+    def _claim_for_recording(self, recording_id):
+        """認領這筆錄音的 pending 工作（呼叫端要接著 commit）。
+
+        回傳空集合＝沒有可認領的：已被佇列排程認領、已完成，或使用者按了停止。
+        ★ 呼叫端拿到空集合就要跳過，不可「反正再轉一次」—— 同一段會被轉兩次、多花額度。
+        """
+        self.flush_model(['recording_id', 'state'])
+        self.env.cr.execute("""
+            SELECT id FROM note_transcribe_job
+             WHERE recording_id = %s AND state = 'pending'
+             ORDER BY id DESC LIMIT 1
+               FOR UPDATE SKIP LOCKED
+        """, (recording_id,), log_exceptions=False)
+        row = self.env.cr.fetchone()
+        if not row:
+            return self.browse()
+        job = self.browse(row[0])
+        job.invalidate_recordset()
+        job.write({
+            'state': 'running',
+            'picked_at': fields.Datetime.now(),
+            'worker_pid': os.getpid(),
+        })
+        self.env.flush_all()
+        self._beat(self.env.cr, job.ids)
+        return job
+
     def _mark_done(self, log=None):
         self.ensure_one()
         vals = {'state': 'done', 'ended_at': fields.Datetime.now()}
@@ -362,7 +390,7 @@ class NoteTranscribeJob(models.Model):
                     cr.commit()
                 # Run the existing per-recording flow
                 try:
-                    rec._run_single_transcription(cr, env, 1, 1)
+                    rec._run_single_transcription(cr, env)
                     # 根據 recording 的結果設 job 狀態
                     rec.invalidate_recordset(['state'])
                     if rec.state == 'done':

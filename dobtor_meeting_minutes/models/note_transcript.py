@@ -61,25 +61,20 @@ class NoteTranscriptSegment(models.Model):
     )
 
     # ===== 計算方法 =====
-    @api.depends('speaker_label', 'note_id.speaker_mapping_ids.speaker_label',
+    @api.depends('speaker_label', 'recording_id', 'note_id.speaker_mapping_ids.speaker_label',
+                 'note_id.speaker_mapping_ids.recording_id',
                  'note_id.speaker_mapping_ids.partner_id',
                  'note_id.speaker_mapping_ids.display_name_override')
     def _compute_speaker_name(self):
         """從 speaker mapping 取得說話者名稱"""
         for seg in self:
-            mapping = seg.note_id.speaker_mapping_ids.filtered(
-                lambda m: m.speaker_label == seg.speaker_label
-            )[:1]
-            if mapping:
-                seg.partner_id = mapping.partner_id
-                seg.speaker_name = (
-                    mapping.display_name_override
-                    or mapping.partner_id.name
-                    or seg.speaker_label
-                )
-            else:
-                seg.partner_id = False
-                seg.speaker_name = seg.speaker_label
+            same_label = seg.note_id.speaker_mapping_ids.filtered(
+                lambda m: m.speaker_label == seg.speaker_label and m._is_named())
+            # 這一段自己的對應優先；沒填才用舊資料的「整場」對應
+            mapping = (same_label.filtered(lambda m: m.recording_id and m.recording_id == seg.recording_id)
+                       or same_label.filtered(lambda m: not m.recording_id))[:1]
+            seg.partner_id = mapping.partner_id
+            seg.speaker_name = mapping._get_name() or seg.speaker_label
 
     def _format_time(self, seconds):
         """將秒數格式化為 MM:SS"""

@@ -2842,6 +2842,7 @@ msgstr ""
 #. module: dobtor_meeting_minutes
 #. odoo-javascript
 #: code:addons/dobtor_meeting_minutes/static/src/components/meeting_recorder/meeting_recorder.xml:0
+#: model_terms:ir.ui.view,arch_db:dobtor_meeting_minutes.view_note_note_form_meeting
 msgid "Stop"
 msgstr "停止"
 
@@ -2859,6 +2860,7 @@ msgstr "成功"
 
 #. module: dobtor_meeting_minutes
 #: model_terms:ir.ui.view,arch_db:dobtor_meeting_minutes.view_note_note_form
+#: model_terms:ir.ui.view,arch_db:dobtor_meeting_minutes.view_note_note_form_meeting_summary
 msgid "Summary"
 msgstr "摘要"
 
@@ -3004,6 +3006,7 @@ msgstr "轉錄"
 
 #. module: dobtor_meeting_minutes
 #: model:ir.model.fields.selection,name:dobtor_meeting_minutes.selection__note_recording__state__done
+#: model_terms:ir.ui.view,arch_db:dobtor_meeting_minutes.view_note_note_form_meeting
 msgid "Transcribed"
 msgstr "已轉錄"
 
@@ -5074,3 +5077,213 @@ msgstr "已撤回"
 #: code:addons/dobtor_meeting_minutes/models/note_meeting_item.py:0
 msgid "You cannot close \"%(item)s\" from this meeting."
 msgstr "不能從這場會議結案「%(item)s」。"
+
+#. module: dobtor_meeting_minutes
+#: model_terms:ir.ui.view,arch_db:dobtor_meeting_minutes.view_note_note_form_meeting
+msgid ""
+"<i class=\"fa fa-check-circle text-success\" title=\"Transcription complete\" invisible=\"untranscribed_count or transcribing_count\"/>\n"
+"                        <i class=\"fa fa-spinner fa-spin text-primary\" title=\"Transcribing\" invisible=\"not transcribing_count\"/>\n"
+"                        <i class=\"fa fa-exclamation-circle text-warning\" title=\"Not fully transcribed\" invisible=\"transcribing_count or not untranscribed_count\"/>"
+msgstr "<i class=\"fa fa-check-circle text-success\" title=\"已全部轉錄\" invisible=\"untranscribed_count or transcribing_count\"/>\n                        <i class=\"fa fa-spinner fa-spin text-primary\" title=\"轉錄中\" invisible=\"not transcribing_count\"/>\n                        <i class=\"fa fa-exclamation-circle text-warning\" title=\"尚未全部轉錄\" invisible=\"transcribing_count or not untranscribed_count\"/>"
+
+#. module: dobtor_meeting_minutes
+#: model_terms:ir.ui.view,arch_db:dobtor_meeting_minutes.view_note_note_form_meeting_summary
+msgid ""
+"<i class=\"fa fa-exclamation-triangle me-2\" title=\"Not fully transcribed\"/>\n"
+"                        Transcribed"
+msgstr "<i class=\"fa fa-exclamation-triangle me-2\" title=\"尚未全部轉錄\"/>\n                        已轉錄"
+
+#. module: dobtor_meeting_minutes
+#: model_terms:ir.ui.view,arch_db:dobtor_meeting_minutes.view_note_note_form_meeting
+msgid ""
+"<i class=\"fa fa-lightbulb-o me-2\" title=\"Tip\"/>\n"
+"                        Before generating the summary, fill in the speakers and the glossary below — the summary will be more accurate.\n"
+"                        Speakers without a name:"
+msgstr "<i class=\"fa fa-lightbulb-o me-2\" title=\"提示\"/>\n                        產生摘要前，請先補好下方的說話者和名詞對照，摘要會比較準。\n                        還沒填名字的說話者："
+
+#. module: dobtor_meeting_minutes
+#: model_terms:ir.ui.view,arch_db:dobtor_meeting_minutes.view_note_note_form_meeting_summary
+msgid ""
+"<i class=\"fa fa-lightbulb-o me-2\" title=\"Tip\"/>\n"
+"                        Fill in the speakers and the glossary on the Transcript tab first — the summary will be more accurate."
+msgstr "<i class=\"fa fa-lightbulb-o me-2\" title=\"提示\"/>\n                        請先到「逐字稿」分頁補好說話者和名詞對照，摘要會比較準。"
+
+#. module: dobtor_meeting_minutes
+#. odoo-python
+#: code:addons/dobtor_meeting_minutes/models/note_note.py:0
+msgid ""
+"Before generating the summary, fill in the speakers and the glossary on the "
+"Transcript tab. The summary will be more accurate."
+msgstr "產生摘要前，請先到「逐字稿」分頁補好說話者和名詞對照，摘要會比較準。"
+
+#. module: dobtor_meeting_minutes
+#: model:ir.model.constraint,message:dobtor_meeting_minutes.constraint_note_speaker_mapping_unique_note_speaker
+msgid "Each speaker label must be unique per recording part."
+msgstr "同一段錄音裡，說話者編號不可重複。"
+
+#. module: dobtor_meeting_minutes
+#: model:ir.model.fields,help:dobtor_meeting_minutes.field_note_speaker_mapping__sample_text
+msgid "Longest sentence of this speaker in this part, to recognise who it is."
+msgstr "這位說話者在這一段裡最長的一句話，方便辨認是誰。"
+
+#. module: dobtor_meeting_minutes
+#: model:ir.model.fields,field_description:dobtor_meeting_minutes.field_note_recording__more_expected
+msgid "More Expected"
+msgstr "後面還有段落"
+
+#. module: dobtor_meeting_minutes
+#. odoo-python
+#: code:addons/dobtor_meeting_minutes/models/note_note.py:0
+msgid "Part %s"
+msgstr "第 %s 段"
+
+#. module: dobtor_meeting_minutes
+#: model:ir.model.fields,field_description:dobtor_meeting_minutes.field_note_note__transcribing_count
+msgid "Parts Being Transcribed"
+msgstr "轉錄中的段數"
+
+#. module: dobtor_meeting_minutes
+#: model:ir.model.fields,field_description:dobtor_meeting_minutes.field_note_note__untranscribed_count
+msgid "Parts Not Transcribed"
+msgstr "未轉錄的段數"
+
+#. module: dobtor_meeting_minutes
+#: model_terms:ir.ui.view,arch_db:dobtor_meeting_minutes.view_note_note_form_meeting
+msgid "Recording Part"
+msgstr "錄音段落"
+
+#. module: dobtor_meeting_minutes
+#: model_terms:ir.ui.view,arch_db:dobtor_meeting_minutes.view_note_note_form_meeting
+msgid "Recording parts (play, retry, history)"
+msgstr "各段錄音明細（播放、重試、歷程）"
+
+#. module: dobtor_meeting_minutes
+#: model:ir.model.fields,field_description:dobtor_meeting_minutes.field_note_speaker_mapping__sample_text
+msgid "Sample"
+msgstr "發言範例"
+
+#. module: dobtor_meeting_minutes
+#: model:ir.model.fields,field_description:dobtor_meeting_minutes.field_note_speaker_mapping__segment_count
+msgid "Sentences"
+msgstr "句數"
+
+#. module: dobtor_meeting_minutes
+#. odoo-javascript
+#: code:addons/dobtor_meeting_minutes/static/src/views/fields/meeting_recorder_widget/meeting_recorder_widget.js:0
+msgid "Some parts are not transcribed yet. See the Recordings tab."
+msgstr "還有段落沒有轉錄，請看「錄音」分頁。"
+
+#. module: dobtor_meeting_minutes
+#: model_terms:ir.ui.view,arch_db:dobtor_meeting_minutes.view_note_note_form_meeting_summary
+msgid ""
+"Some recording parts are not transcribed yet and would be missing from the "
+"summary. Generate it anyway?"
+msgstr "還有錄音沒有轉錄完，現在產生的摘要會漏掉這些內容。仍要產生嗎？"
+
+#. module: dobtor_meeting_minutes
+#: model:ir.model.fields,help:dobtor_meeting_minutes.field_note_speaker_mapping__recording_id
+msgid ""
+"Speaker labels are assigned per recording part, so the same label in another"
+" part may be a different person."
+msgstr "說話者編號是每段錄音各自編的，其他段的同一編號可能是不同人。"
+
+#. module: dobtor_meeting_minutes
+#: model_terms:ir.ui.view,arch_db:dobtor_meeting_minutes.view_note_note_form_meeting
+msgid ""
+"Speaker numbers start over in every recording part, so the same number in another part may be a\n"
+"                            different person. You do not have to fill in every row — start with the people who speak most."
+msgstr "說話者編號每段錄音都重新編，不同段的同一編號可能是不同人。\n                            不必每列都填，先填發言最多的人即可。"
+
+#. module: dobtor_meeting_minutes
+#: model:ir.model.fields,field_description:dobtor_meeting_minutes.field_note_note__unmapped_speaker_count
+msgid "Speakers Without a Name"
+msgstr "還沒填名字的說話者"
+
+#. module: dobtor_meeting_minutes
+#: model:ir.model.fields,field_description:dobtor_meeting_minutes.field_res_company__transcription_auto
+#: model:ir.model.fields,field_description:dobtor_meeting_minutes.field_res_config_settings__transcription_auto
+#: model_terms:ir.ui.view,arch_db:dobtor_meeting_minutes.res_config_settings_view_form_meeting_minutes
+msgid "Transcribe Automatically"
+msgstr "自動轉錄"
+
+#. module: dobtor_meeting_minutes
+#: model_terms:ir.ui.view,arch_db:dobtor_meeting_minutes.res_config_settings_view_form_meeting_minutes
+msgid ""
+"Transcribe each part as soon as it is uploaded. Every recording uses the "
+"provider's quota, including test recordings."
+msgstr "每段錄音上傳後立刻轉錄。每段錄音都會用到服務商額度，包括試錄。"
+
+#. module: dobtor_meeting_minutes
+#: model:ir.model.fields,help:dobtor_meeting_minutes.field_res_company__transcription_auto
+#: model:ir.model.fields,help:dobtor_meeting_minutes.field_res_config_settings__transcription_auto
+msgid ""
+"Transcribe each part of a recording as soon as it is uploaded. Every "
+"recording uses the provider quota, including test recordings."
+msgstr "每段錄音上傳後立刻轉錄。每段錄音都會用到服務商額度，包括試錄。"
+
+#. module: dobtor_meeting_minutes
+#: model_terms:ir.ui.view,arch_db:dobtor_meeting_minutes.view_note_note_form_meeting_summary
+msgid "Transcribe remaining parts"
+msgstr "轉錄剩餘段落"
+
+#. module: dobtor_meeting_minutes
+#: model_terms:ir.ui.view,arch_db:dobtor_meeting_minutes.view_note_note_form_meeting
+msgid "Transcribe remaining parts ("
+msgstr "轉錄剩餘段落 ("
+
+#. module: dobtor_meeting_minutes
+#: model:ir.model.fields,field_description:dobtor_meeting_minutes.field_note_note__transcribed_count
+msgid "Transcribed Parts"
+msgstr "已轉錄的段數"
+
+#. module: dobtor_meeting_minutes
+#. odoo-python
+#: code:addons/dobtor_meeting_minutes/models/note_note.py:0
+msgid "Transcript ready: %s"
+msgstr "逐字稿已完成：%s"
+
+#. module: dobtor_meeting_minutes
+#: model:ir.model.fields,help:dobtor_meeting_minutes.field_note_note__untranscribed_count
+msgid "Uploaded but not transcribed yet, or failed."
+msgstr "已上傳但還沒轉錄，或轉錄失敗。"
+
+#. module: dobtor_meeting_minutes
+#: model:ir.model.fields,help:dobtor_meeting_minutes.field_note_recording__more_expected
+msgid ""
+"Uploaded while the browser was still recording, so more parts of the same "
+"session follow. Keeps \"transcription complete\" from being announced too "
+"early."
+msgstr "上傳時瀏覽器還在錄音，後面還有同一場的段落。用來避免太早通知「轉錄完成」。"
+
+#. module: dobtor_meeting_minutes
+#: model_terms:ir.ui.view,arch_db:dobtor_meeting_minutes.view_note_note_form_meeting
+msgid ""
+"Use the recording bar above the tabs to record the meeting from your browser — you can keep\n"
+"                                writing notes on the Content tab while recording. Each part is transcribed automatically after it is\n"
+"                                uploaded (unless turned off in Settings)."
+msgstr "用分頁上方的錄音列，直接在瀏覽器錄下會議——錄音時可以繼續在「內容」分頁寫手記。\n                                每段上傳後會自動轉錄（可在設定關閉）。"
+
+#. module: dobtor_meeting_minutes
+#: model_terms:ir.ui.view,arch_db:dobtor_meeting_minutes.view_note_note_form_meeting
+msgid "in progress)"
+msgstr "段轉錄中)"
+
+#. module: dobtor_meeting_minutes
+#. odoo-javascript
+#: code:addons/dobtor_meeting_minutes/static/src/views/fields/meeting_recorder_widget/meeting_recorder_widget.xml:0
+#: model_terms:ir.ui.view,arch_db:dobtor_meeting_minutes.view_note_note_form_meeting
+msgid "parts"
+msgstr "段"
+
+#. module: dobtor_meeting_minutes
+#: model_terms:ir.ui.view,arch_db:dobtor_meeting_minutes.view_note_note_form_meeting_summary
+msgid ""
+"parts.\n"
+"                        A summary generated now would miss the rest."
+msgstr "段。\n                        現在產生的摘要會漏掉其餘內容。"
+
+#. module: dobtor_meeting_minutes
+#. odoo-javascript
+#: code:addons/dobtor_meeting_minutes/static/src/views/fields/meeting_recorder_widget/meeting_recorder_widget.js:0
+msgid "%(done)s of %(total)s uploaded parts transcribed"
+msgstr "已上傳 %(total)s 段，轉好 %(done)s 段"

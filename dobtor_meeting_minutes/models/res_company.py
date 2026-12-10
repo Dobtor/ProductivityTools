@@ -48,6 +48,10 @@ class ResCompany(models.Model):
         help='AssemblyAI: cloud API with built-in speaker diarization, no deployment needed.\n'
              'OpenAI Whisper: cloud API, no speaker diarization.\n'
              'Remote whisperX: self-hosted Docker service with GPU.')
+    transcription_auto = fields.Boolean(
+        string='Transcribe Automatically', default=True,
+        help='Transcribe each part of a recording as soon as it is uploaded. '
+             'Every recording uses the provider quota, including test recordings.')
     transcription_service_url = fields.Char(
         string='Transcription Service URL',
         help='URL of the whisperX transcription service (e.g. http://gpu-server:8765)',
@@ -87,6 +91,22 @@ class ResCompany(models.Model):
              'Managers can add/edit templates under Meeting Minutes > Summary Templates.',
         domain="[('active', '=', True)]",
     )
+
+    def _transcription_is_ready(self):
+        """服務商設定是否足以開始轉錄（自動轉錄前檢查；沒設好就不要每次上傳都報錯）。
+
+        外掛服務商可實作 ``_transcription_ready_<code>()``；沒實作視為已設好。
+        """
+        self.ensure_one()
+        provider = self.transcription_provider
+        if not provider:
+            return False
+        if provider == 'remote':
+            return bool(self.transcription_service_url)
+        if provider in API_KEY_PARAMS:
+            return bool(self.env['ir.config_parameter'].sudo().get_param(API_KEY_PARAMS[provider]))
+        handler = getattr(self, f'_transcription_ready_{provider}', None)
+        return bool(handler()) if handler else True
 
     def _transcription_test_connection(self, provider):
         """外掛服務商的連線測試擴充點：實作 `_transcription_test_<code>()` 即可。"""
@@ -180,6 +200,10 @@ class ResConfigSettings(models.TransientModel):
     # ===== 語音辨識設定 =====
     transcription_provider = fields.Selection(
         related='company_id.transcription_provider',
+        readonly=False,
+    )
+    transcription_auto = fields.Boolean(
+        related='company_id.transcription_auto',
         readonly=False,
     )
     transcription_service_url = fields.Char(

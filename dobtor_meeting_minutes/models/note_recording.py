@@ -9,6 +9,7 @@ import threading
 import traceback as tb_module
 
 import requests
+from psycopg2 import OperationalError
 
 from odoo import api, fields, models, _
 from odoo.exceptions import UserError
@@ -80,6 +81,9 @@ class NoteRecording(models.Model):
     )
     file_format = fields.Char()
     file_size = fields.Integer(string='File Size (bytes)')
+    more_expected = fields.Boolean(
+        help='Uploaded while the browser was still recording, so more parts of the same '
+             'session follow. Keeps "transcription complete" from being announced too early.')
     state = fields.Selection(
         selection=RECORDING_STATE_SELECTION,
         string='Status', default='uploaded', required=True,
@@ -264,6 +268,7 @@ class NoteRecording(models.Model):
             'mimetype': f"audio/{file_format}",
         })
 
+        offsets = {rec: rec.time_offset for rec in note.recording_ids}
         recording = self.create({
             'note_id': note.id,
             'attachment_id': attachment.id,
@@ -272,7 +277,11 @@ class NoteRecording(models.Model):
             'record_end': record_end,
             'file_format': file_format,
             'file_size': file_size,
+            'more_expected': bool(vals.get('more')),
         })
+        recording._shift_transcribed_siblings(offsets)
+        if not recording._auto_transcribe():
+            note._recompute_transcript_state()
 
         return {
             'id': recording.id,
@@ -280,6 +289,31 @@ class NoteRecording(models.Model):
             'duration': recording.duration,
             'state': recording.state,
         }
+
+    def _shift_transcribed_siblings(self, offsets):
+        """較早的一段晚到（例如上傳失敗後重試）時，已轉好的段落時間軸要跟著往後移。"""
+        for sibling, before in offsets.items():
+            delta = sibling.time_offset - before
+            if not delta:
+                continue
+            for seg in self.env['note.transcript.segment'].search([('recording_id', '=', sibling.id)]):
+                seg.write({'time_start': seg.time_start + delta, 'time_end': seg.time_end + delta})
+
+    def _auto_transcribe(self):
+        """上傳後自動開始轉錄；公司關閉或服務商還沒設好就不動作。不可讓上傳失敗。"""
+        self.ensure_one()
+        company = self._get_transcription_company()
+        if not company.transcription_auto or not company._transcription_is_ready():
+            return False
+        try:
+            with self.env.cr.savepoint():
+                self.action_transcribe()
+            return True
+        except OperationalError:
+            raise   # 同時寫入的衝突：交給 HTTP 請求整個重試
+        except Exception:  # noqa: BLE001
+            _logger.exception('[transcribe] auto-transcribe could not start for recording %s', self.id)
+            return False
 
     @api.model
     def _parse_iso_datetime(self, iso_str):
@@ -394,39 +428,30 @@ class NoteRecording(models.Model):
         with registry.cursor() as cr:
             env = api.Environment(cr, uid, {})
             recordings = env['note.recording'].browse(recording_ids)
-            total = len(recording_ids)
-            Job = env['note.transcribe.job']
+            # sudo：一般使用者對 note.transcribe.job 沒有寫入權，用自己的身分回寫會失敗 →
+            # 工作停在 running、被當成中斷而再轉一次
+            Job = env['note.transcribe.job'].sudo()
 
-            for idx, rec in enumerate(recordings, 1):
-                # 嘗試 claim 對應 job（如有）
-                job = Job.search(
-                    [('recording_id', '=', rec.id), ('state', '=', 'pending')],
-                    limit=1, order='id desc',
-                )
-                if job:
-                    # Atomic transition pending → running
-                    # ★ 用 thread 自己的 cr；self.env.cr 是發起請求的 cursor，
-                    #   postcommit 後即關閉，且本就不能跨 thread 共用。
-                    cr.execute("""
-                        UPDATE note_transcribe_job
-                        SET state='running', picked_at=(NOW() AT TIME ZONE 'UTC'), worker_pid=%s
-                        WHERE id=%s AND state='pending'
-                    """, (os.getpid(), job.id))
-                    if cr.rowcount == 0:
-                        job = Job.browse()  # someone else claimed; just process rec
-                    else:
-                        Job._beat(cr, job.ids)
+            for rec in recordings:
+                try:
+                    job = Job._claim_for_recording(rec.id)
                     cr.commit()
+                except OperationalError:
+                    cr.rollback()   # 同一瞬間被佇列排程認領
+                    continue
+                if not job:
+                    cr.commit()
+                    continue
 
                 # 心跳：行程被重啟時心跳停止，reclaim cron 幾分鐘內接手
-                stop_heartbeat = Job._start_heartbeat(db_name, job.ids) if job else (lambda: None)
+                stop_heartbeat = Job._start_heartbeat(db_name, job.ids)
                 try:
-                    rec._run_single_transcription(cr, env, idx, total)
+                    rec._run_single_transcription(cr, env)
                 finally:
                     stop_heartbeat()
 
                 # 更新 job 狀態
-                if job and job.exists():
+                if job.exists():
                     rec.invalidate_recordset(['state', 'latest_log_id', 'error_message'])
                     if rec.state == 'done':
                         job._mark_done(rec.latest_log_id)
@@ -453,7 +478,7 @@ class NoteRecording(models.Model):
         except OSError:
             return False
 
-    def _run_single_transcription(self, cr, env, idx, total):
+    def _run_single_transcription(self, cr, env):
         """單筆錄音的完整執行流程（成功/失敗皆寫 log）"""
         self.ensure_one()
         rec = self
@@ -488,8 +513,10 @@ class NoteRecording(models.Model):
         log = False
 
         try:
-            rec._process_transcription()
+            segments = rec._transcribe_segments()
+            # 服務商已經轉完（花了額度）：存結果時若和別人同時寫入而衝突，只重存、不重轉
             cr.commit()
+            rec._retry_on_conflict(cr, lambda: rec._store_result(segments), reraise=True)
             log = Log.create({
                 **log_base,
                 'state': 'success',
@@ -544,12 +571,7 @@ class NoteRecording(models.Model):
             cr.rollback()
 
         # 重算 note 彙整狀態
-        try:
-            rec.note_id._recompute_transcript_state()
-            cr.commit()
-        except Exception:
-            cr.rollback()
-            _logger.exception('[transcribe] recompute_state failed note=%s', rec.note_id.id)
+        rec._retry_on_conflict(cr, rec.note_id._recompute_transcript_state)
 
         # 連續失敗告警
         if error_code:
@@ -574,11 +596,13 @@ class NoteRecording(models.Model):
                     'error_code': error_code or '',
                     'error_message': error_msg or '',
                     'log_id': log.id if log else 0,
-                    'progress_done': idx,
-                    'progress_total': total,
+                    **rec.note_id._transcription_progress(),
                 },
             )
             cr.commit()
+            if not error_code:
+                rec.note_id._notify_transcription_complete()
+                cr.commit()
         except Exception:
             cr.rollback()
             _logger.exception('[transcribe] bus notification failed recording=%s', rec.id)
@@ -646,8 +670,8 @@ class NoteRecording(models.Model):
         except Exception:
             _logger.exception('message_post failed for note %s', self.note_id.id)
 
-    def _process_transcription(self):
-        """執行語音辨識處理（由 handler 決定 provider 實作）"""
+    def _transcribe_segments(self):
+        """呼叫服務商轉錄，回傳段落（由 handler 決定 provider 實作）"""
         self.ensure_one()
         provider = self._effective_transcription_provider()
         if not provider:
@@ -657,9 +681,35 @@ class NoteRecording(models.Model):
         if not handler:
             raise TranscribeError('config_error', _('Unsupported transcription provider: %s', provider))
 
-        segments = handler()
+        return handler()
+
+    def _process_transcription(self):
+        self._store_result(self._transcribe_segments())
+
+    def _store_result(self, segments):
         self._save_segments(segments)
         self.write({'state': 'done'})
+
+    @api.model
+    def _retry_on_conflict(self, cr, func, attempts=4, reraise=False):
+        """背景執行緒沒有 HTTP 請求的自動重試：遇到同時寫入的衝突就退回再試。"""
+        for attempt in range(1, attempts + 1):
+            try:
+                # 執行緒跑很久，快取裡其他段落的狀態可能是舊的
+                self.env.invalidate_all()
+                func()
+                cr.commit()
+                return
+            except Exception as e:  # noqa: BLE001
+                cr.rollback()
+                self.env.invalidate_all()
+                if isinstance(e, OperationalError) and attempt < attempts:
+                    time.sleep(0.5 * attempt)
+                    continue
+                if reraise:
+                    raise
+                _logger.exception('[transcribe] background write failed')
+                return
 
     # ===== HTTP helper =====
     def _call_http(self, method, url, *, error_prefix='', timeout=HTTP_TIMEOUT_SUBMIT, **kwargs):
@@ -957,17 +1007,16 @@ class NoteRecording(models.Model):
         if vals_list:
             Segment.create(vals_list)
 
-        Mapping = self.env['note.speaker.mapping']
-        existing_labels = Mapping.search(
-            [('note_id', '=', self.note_id.id)]
-        ).mapped('speaker_label')
-
-        new_mappings = [{
+        # 說話者編號由服務商逐段各自給（第 1 段的 speaker_1 ≠ 第 2 段的 speaker_1）→ 對應也分段
+        Mapping = self.env['note.speaker.mapping'].sudo()
+        mine = Mapping.search([('recording_id', '=', self.id)])
+        mine.filtered(lambda m: m.speaker_label not in speaker_labels and not m._is_named()).unlink()
+        existing = set(mine.exists().mapped('speaker_label'))
+        Mapping.create([{
             'note_id': self.note_id.id,
+            'recording_id': self.id,
             'speaker_label': label,
-        } for label in sorted(speaker_labels) if label not in existing_labels]
-        if new_mappings:
-            Mapping.create(new_mappings)
+        } for label in sorted(speaker_labels) if label not in existing])
 
     # ===== Cron =====
     @api.model

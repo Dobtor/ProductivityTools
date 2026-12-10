@@ -46,6 +46,10 @@
                 <field name="signature_count" invisible="1"/>
                 <field name="available_signer_ids" invisible="1"/>
                 <field name="recording_count" invisible="1"/>
+                <field name="transcribed_count" invisible="1"/>
+                <field name="transcribing_count" invisible="1"/>
+                <field name="untranscribed_count" invisible="1"/>
+                <field name="unmapped_speaker_count" invisible="1"/>
                 <field name="transcript_state" invisible="1"/>
                 <field name="last_transcript_error" invisible="1"/>
                 <field name="can_edit_meeting" invisible="1"/>
@@ -99,11 +103,6 @@
                         </span>
                         <span class="o_stat_text">Signatures</span>
                     </div>
-                </button>
-                <button name="action_transcribe_all" type="object"
-                        class="oe_stat_button" icon="fa-microphone"
-                        invisible="note_type != 'meeting' or recording_count == 0">
-                    <field name="recording_count" widget="statinfo" string="Recordings"/>
                 </button>
             </xpath>
 
@@ -168,10 +167,32 @@
                             <i class="fa fa-microphone fa-2x me-3" title="Recording"/>
                             <div>
                                 Use the recording bar above the tabs to record the meeting from your browser — you can keep
-                                writing notes on the Content tab while recording. After uploading, click "Start Transcription".
+                                writing notes on the Content tab while recording. Each part is transcribed automatically after it is
+                                uploaded (unless turned off in Settings).
                             </div>
                         </div>
                     </div>
+                    <!-- 整場轉錄進度：一眼看出有沒有轉完 -->
+                    <div class="d-flex align-items-center flex-wrap gap-2 mb-3 o_mm_transcribe_progress"
+                         invisible="recording_count == 0">
+                        <i class="fa fa-check-circle text-success" title="Transcription complete"
+                           invisible="untranscribed_count or transcribing_count"/>
+                        <i class="fa fa-spinner fa-spin text-primary" title="Transcribing"
+                           invisible="not transcribing_count"/>
+                        <i class="fa fa-exclamation-circle text-warning" title="Not fully transcribed"
+                           invisible="transcribing_count or not untranscribed_count"/>
+                        <span>Transcribed <field name="transcribed_count" class="fw-bold" nolabel="1"/> / <field name="recording_count" class="fw-bold" nolabel="1"/> parts</span>
+                        <span class="text-muted" invisible="not transcribing_count">
+                            (<field name="transcribing_count" nolabel="1"/> in progress)
+                        </span>
+                        <button name="action_transcribe_all" type="object" class="btn-primary btn-sm"
+                                icon="fa-language"
+                                invisible="not untranscribed_count or not can_edit_meeting">
+                            <span>Transcribe remaining parts (<field name="untranscribed_count" nolabel="1"/>)</span>
+                        </button>
+                    </div>
+                    <details class="o_mm_recording_details" invisible="recording_count == 0">
+                    <summary class="text-muted mb-2">Recording parts (play, retry, history)</summary>
                     <field name="recording_ids">
                         <list create="false" editable="bottom">
                             <field name="name" string="Name" readonly="1"/>
@@ -189,9 +210,6 @@
                                    readonly="1" optional="show"
                                    decoration-danger="state == 'error'"/>
                             <field name="can_retry" column_invisible="1"/>
-                            <button name="action_transcribe" type="object"
-                                    string="Transcribe" icon="fa-language"
-                                    invisible="state != 'uploaded'"/>
                             <button name="action_retry_transcribe" type="object"
                                     string="Retry" icon="fa-refresh" class="btn-warning"
                                     invisible="state != 'error' or not can_retry"/>
@@ -204,6 +222,7 @@
                                     confirm="Stop processing this recording? You can start transcription again afterwards."/>
                         </list>
                     </field>
+                    </details>
                 </page>
 
                 <!-- Transcript page -->
@@ -237,11 +256,33 @@
                                     string="Export SRT" class="btn-outline-secondary btn-sm"
                                     icon="fa-file-video-o"
                                     invisible="transcript_state not in ('done', 'partial')"/>
-                            <button name="action_transcribe_all" type="object"
-                                    string="Re-transcribe" class="btn-secondary btn-sm"
-                                    icon="fa-refresh"
-                                    invisible="transcript_state not in ('done', 'partial', 'error')"/>
                         </div>
+                    </div>
+
+                    <!-- 整場轉錄進度：一眼看出有沒有轉完 -->
+                    <div class="d-flex align-items-center flex-wrap gap-2 mb-3 o_mm_transcribe_progress"
+                         invisible="recording_count == 0">
+                        <i class="fa fa-check-circle text-success" title="Transcription complete"
+                           invisible="untranscribed_count or transcribing_count"/>
+                        <i class="fa fa-spinner fa-spin text-primary" title="Transcribing"
+                           invisible="not transcribing_count"/>
+                        <i class="fa fa-exclamation-circle text-warning" title="Not fully transcribed"
+                           invisible="transcribing_count or not untranscribed_count"/>
+                        <span>Transcribed <field name="transcribed_count" class="fw-bold" nolabel="1"/> / <field name="recording_count" class="fw-bold" nolabel="1"/> parts</span>
+                        <span class="text-muted" invisible="not transcribing_count">
+                            (<field name="transcribing_count" nolabel="1"/> in progress)
+                        </span>
+                        <button name="action_transcribe_all" type="object" class="btn-primary btn-sm"
+                                icon="fa-language"
+                                invisible="not untranscribed_count or not can_edit_meeting">
+                            <span>Transcribe remaining parts (<field name="untranscribed_count" nolabel="1"/>)</span>
+                        </button>
+                    </div>
+                    <div class="alert alert-info" role="alert"
+                         invisible="transcript_state != 'done' or not unmapped_speaker_count or not can_edit_meeting">
+                        <i class="fa fa-lightbulb-o me-2" title="Tip"/>
+                        Before generating the summary, fill in the speakers and the glossary below — the summary will be more accurate.
+                        Speakers without a name: <field name="unmapped_speaker_count" nolabel="1" class="fw-bold"/>
                     </div>
 
                     <!-- Error detail banner -->
@@ -284,12 +325,21 @@
                     <!-- Speaker Mapping -->
                     <group string="Speaker Mapping"
                            invisible="not speaker_mapping_ids">
+                        <div class="text-muted small mb-1" colspan="2" invisible="recording_count &lt; 2">
+                            Speaker numbers start over in every recording part, so the same number in another part may be a
+                            different person. You do not have to fill in every row — start with the people who speak most.
+                        </div>
                         <field name="speaker_mapping_ids" nolabel="1">
                             <list editable="bottom" create="false" delete="false">
+                                <field name="recording_id" string="Recording Part" readonly="1"
+                                       options="{'no_open': True}"
+                                       column_invisible="parent.recording_count &lt; 2"/>
                                 <field name="speaker_label" string="Speaker ID" readonly="1"/>
                                 <field name="partner_id" string="Contact"
                                        domain="[('id', 'in', parent.available_signer_ids)]"/>
                                 <field name="display_name_override" string="Display Name"/>
+                                <field name="segment_count" readonly="1" optional="show"/>
+                                <field name="sample_text" readonly="1" optional="show"/>
                             </list>
                         </field>
                     </group>

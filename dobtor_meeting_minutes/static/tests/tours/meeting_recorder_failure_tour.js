@@ -56,12 +56,12 @@ registry.category("web_tour.tours").add("dobtor_meeting_recorder_failure_tour", 
             trigger: ".o_meeting_recorder.o_recording",
             async run() {
                 await wait(1500);
-                document.querySelector('.o_meeting_recorder button[title="Stop"]').click();
+                document.querySelector('.o_meeting_recorder .fa-stop').closest('button').click();
             },
         },
         {
             content: "重試後仍失敗：顯示下載與重試按鈕（錄音保留在頁面上）",
-            trigger: '.o_recorder_uploads button[title="Download recording file"]',
+            trigger: '.o_recorder_uploads button:has(.fa-download)',
             timeout: 20000,
         },
         {
@@ -71,6 +71,12 @@ registry.category("web_tour.tours").add("dobtor_meeting_recorder_failure_tour", 
                 offline = false;
                 this.anchor.click();
             },
+        },
+        {
+            content: "展開各段明細",
+            trigger: ".o_mm_recording_details summary",
+            run: "click",
+            timeout: 30000,
         },
         {
             content: "上傳成功、清單出現錄音",

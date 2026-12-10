@@ -23,6 +23,7 @@ export class MeetingRecorder extends Component {
         noteId: { type: Number },
         readonly: { type: Boolean, optional: true },
         onRecordingCreated: { type: Function, optional: true },
+        onReady: { type: Function, optional: true },
     };
     static defaultProps = {
         readonly: false,
@@ -38,6 +39,7 @@ export class MeetingRecorder extends Component {
     setup() {
         this.notification = useService("notification");
         this.dialog = useService("dialog");
+        this.orm = useService("orm");
 
         const { supported, reason } = this._checkSupport();
         this.state = useState({
@@ -63,6 +65,7 @@ export class MeetingRecorder extends Component {
         this.segmentResumeAt = null;
         this.uploading = false;
         this.uploadedSinceIdle = 0;
+        this.stoppingCount = 0; // 已呼叫 stop()、onstop 還沒回來的段數
 
         this._onBeforeUnload = (ev) => {
             if (this.hasUnsavedAudio) {
@@ -71,6 +74,7 @@ export class MeetingRecorder extends Component {
             }
         };
         window.addEventListener("beforeunload", this._onBeforeUnload);
+        this.props.onReady?.(this);
 
         onWillUnmount(() => {
             window.removeEventListener("beforeunload", this._onBeforeUnload);
@@ -215,9 +219,11 @@ export class MeetingRecorder extends Component {
             }
         };
         recorder.onstop = () => {
+            this.stoppingCount--;
             const type = recorder.mimeType || mimeType || "audio/webm";
             const blob = new Blob(chunks, { type });
             if (!blob.size) {
+                this._pumpQueue(); // 剛切完就停止：這段是空的，但整場仍要收尾
                 return;
             }
             this._enqueue({
@@ -227,6 +233,7 @@ export class MeetingRecorder extends Component {
                 start,
                 end: recorder._endedAt || new Date(),
                 duration: Math.round((recorder._activeMs || 0) / 1000),
+                more: Boolean(recorder._more), // 錄音還在繼續，後面還有段落
             });
         };
         recorder.onerror = (event) => {
@@ -252,10 +259,12 @@ export class MeetingRecorder extends Component {
         }
         recorder._activeMs = this.segmentActiveMs;
         recorder._endedAt = new Date();
+        this.stoppingCount++;
         recorder.stop();
     }
 
     _rotateSegment() {
+        this.mediaRecorder._more = true;
         this._endSegment();
         this._startSegment();
     }
@@ -300,8 +309,6 @@ export class MeetingRecorder extends Component {
         this.state.status = "idle";
         this.state.duration = 0;
         this.pauseStartTime = null;
-        // 最後一段的 onstop 是非同步的；若前面各段早已上傳完，這裡補觸發一次收尾
-        setTimeout(() => this._pumpQueue(), 0);
     }
 
     // ===== 上傳佇列 =====
@@ -332,9 +339,15 @@ export class MeetingRecorder extends Component {
         }
         // 錄音中不重新載入表單（會打斷使用者編輯、也可能重建本元件而遺失錄音狀態）；
         // 停止錄音、全部上傳完才重新載入一次
-        if (this.uploadedSinceIdle && !this.queuedCount && this.state.status === "idle") {
+        if (this.uploadedSinceIdle && !this.queuedCount && !this.stoppingCount && this.state.status === "idle") {
             const count = this.uploadedSinceIdle;
             this.uploadedSinceIdle = 0;
+            try {
+                // 告訴伺服器這場錄完了：全部轉錄完才會發「逐字稿已完成」的提醒
+                await this.orm.silent.call("note.note", "recording_session_finished", [this.props.noteId]);
+            } catch (err) {
+                console.warn("recording_session_finished failed:", err);
+            }
             this.notification.add(
                 _t("%(count)s recording part(s) uploaded.", { count }),
                 { type: "success" }
@@ -378,6 +391,9 @@ export class MeetingRecorder extends Component {
             form.append("file_format", segment.format || "webm");
             form.append("record_start", segment.start.toISOString());
             form.append("record_end", segment.end.toISOString());
+            if (segment.more) {
+                form.append("more", "1");
+            }
             form.append("audio", segment.blob, `recording.${segment.format || "webm"}`);
 
             const xhr = new XMLHttpRequest();

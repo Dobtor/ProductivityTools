@@ -75,7 +75,7 @@ registry.category("web_tour.tours").add("dobtor_meeting_notes_tour", {
             trigger: ".o_mm_recorder_bar .o_meeting_recorder.o_recording",
             async run() {
                 await wait(1200);
-                document.querySelector('.o_mm_recorder_bar button[title="Stop"]').click();
+                document.querySelector('.o_mm_recorder_bar .fa-stop').closest('button').click();
             },
         },
         {
