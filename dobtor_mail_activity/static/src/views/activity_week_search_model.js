@@ -90,12 +90,21 @@ export class ActivityWeekSearchModel extends SearchModel {
         if (params.withGlobal === false) {
             return domain;
         }
-        const weekDomain = this._getWeekDomain();
-        if (!weekDomain) {
+        const extras = [this._getWeekDomain(), this._getExtraDomain()].filter(Boolean);
+        if (!extras.length) {
             return domain;
         }
-        const result = Domain.and([domain, weekDomain]);
+        const result = Domain.and([domain, ...extras]);
         return params.raw ? result : result.toList(this.domainEvalContext);
+    }
+
+    /**
+     * 週次以外、由延伸模組加的條件（例：提報與待辦分開時排除提報）。
+     * 和週次一樣不進「我的最愛」，也會算進週次統計。
+     * @returns {Domain|null}
+     */
+    _getExtraDomain() {
+        return null;
     }
 
     _getContext() {
@@ -205,7 +214,10 @@ export class ActivityWeekSearchModel extends SearchModel {
         try {
             // super._getDomain() 繞過本類別的週次注入，取得「除週次以外」的當前條件
             // （action domain + facet + searchpanel），計數才會與畫面一致。
-            const baseDomain = super._getDomain();
+            const extra = this._getExtraDomain();
+            const baseDomain = extra
+                ? Domain.and([super._getDomain(), extra]).toList(this.domainEvalContext)
+                : super._getDomain();
             const weeks = await this.orm.call("mail.activity", "get_week_info", [], {
                 domain: baseDomain,
                 // 帶上檢視 context：action 的 active_test 等 key 會影響 read_group 的
