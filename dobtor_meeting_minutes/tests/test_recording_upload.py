@@ -90,3 +90,10 @@ class TestRecordingUpload(HttpCase):
         self.start_tour(f'/odoo/action-dobtor_meeting_minutes.action_meeting_minutes/{note.id}',
                         'dobtor_meeting_recorder_failure_tour', login='admin', timeout=120)
         self.assertEqual(len(note.recording_ids), 1)
+
+    def test_tour_leaving_while_recording_asks_first(self):
+        note = self.env['note.note'].create({'memo': '<p>週會</p>', 'note_type': 'meeting'})
+        self.start_tour(f'/odoo/action-dobtor_meeting_minutes.action_meeting_minutes/{note.id}',
+                        'dobtor_meeting_recorder_leave_tour', login='admin', timeout=120)
+        self.assertEqual(len(note.recording_ids), 1, '離開前把最後一段存好')
+        self.assertFalse(note.recording_ids.more_expected)

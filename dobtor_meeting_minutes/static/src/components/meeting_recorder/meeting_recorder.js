@@ -1,9 +1,12 @@
 /** @odoo-module */
 
-import { Component, useState, onWillUnmount } from "@odoo/owl";
-import { useService } from "@web/core/utils/hooks";
+import { Component, useState, onWillUnmount, status } from "@odoo/owl";
+import { useBus, useService } from "@web/core/utils/hooks";
+import { rpc } from "@web/core/network/rpc";
+import { router } from "@web/core/browser/router";
 import { _t } from "@web/core/l10n/translation";
 import { ConfirmationDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
+import { confirmLeaveRecording, registerRecorder } from "@dobtor_meeting_minutes/components/meeting_recorder/recording_guard";
 import { meetingNotesBus } from "@dobtor_meeting_minutes/editor/meeting_notes_bus";
 
 const UPLOAD_URL = "/meeting_minutes/recording/upload";
@@ -39,7 +42,6 @@ export class MeetingRecorder extends Component {
     setup() {
         this.notification = useService("notification");
         this.dialog = useService("dialog");
-        this.orm = useService("orm");
 
         const { supported, reason } = this._checkSupport();
         this.state = useState({
@@ -76,8 +78,17 @@ export class MeetingRecorder extends Component {
         window.addEventListener("beforeunload", this._onBeforeUnload);
         this.props.onReady?.(this);
 
+        this.leavePromise = null;
+        const unregister = registerRecorder(this);
+        // 在 Odoo 裡切到別的頁面前（選單、麵包屑、上一頁、智慧按鈕…）
+        useBus(this.env.bus, "CLEAR-UNCOMMITTED-CHANGES", ({ detail: callbacks }) => {
+            if (this.hasUnsavedAudio) {
+                callbacks.push(confirmLeaveRecording);
+            }
+        });
+
         onWillUnmount(() => {
-            window.removeEventListener("beforeunload", this._onBeforeUnload);
+            unregister();
             this._cleanup();
         });
     }
@@ -86,6 +97,7 @@ export class MeetingRecorder extends Component {
     get hasUnsavedAudio() {
         return (
             this.state.status !== "idle" ||
+            this.stoppingCount > 0 ||
             this.state.segments.some((s) => s.status !== "done")
         );
     }
@@ -109,6 +121,69 @@ export class MeetingRecorder extends Component {
     /** 在「內容」分頁的手記游標處插入目前時間（邊錄邊記用） */
     insertTimeMarker() {
         meetingNotesBus.trigger("INSERT_TIME", { noteId: this.props.noteId });
+    }
+
+    // ===== 離開頁面前先提醒 =====
+    /** 可以離開回傳 true。錄音中：問要不要停止；停止後等最後一段上傳完才放行。 */
+    confirmLeave() {
+        if (!this.hasUnsavedAudio) {
+            return Promise.resolve(true);
+        }
+        if (!this.leavePromise) {
+            this.leavePromise = this._askLeave().finally(() => (this.leavePromise = null));
+        }
+        return this.leavePromise;
+    }
+
+    async _askLeave() {
+        // 瀏覽器「上一頁」時 Odoo 會鎖住整頁點擊，等動作完成才放開 —— 不解開，對話框按不到；
+        // 選擇留下時動作不會完成，也就永遠鎖住
+        const unlock = () => (document.body.style.pointerEvents = "auto");
+        unlock();
+        const recording = this.state.status !== "idle";
+        const leave = await new Promise((resolve) => {
+            this.dialog.add(
+                ConfirmationDialog,
+                {
+                    title: recording ? _t("Still recording") : _t("Recording not uploaded yet"),
+                    body: recording
+                        ? _t("Leaving this page stops the recording, and the rest of the meeting will not be recorded. To look something up, open it in another browser tab.")
+                        : _t("Part of the recording has not been uploaded yet and would be lost if you leave now."),
+                    confirmLabel: recording ? _t("Stop recording and leave") : _t("Leave anyway"),
+                    confirmClass: "btn-danger",
+                    cancelLabel: recording ? _t("Stay and keep recording") : _t("Stay"),
+                    confirm: async () => resolve(recording ? await this._stopAndUpload() : true),
+                    cancel: () => resolve(false),
+                },
+                { onClose: () => resolve(false) }
+            );
+        });
+        if (!leave) {
+            unlock();
+            // 「上一頁」已經改了網址，留下來就改回這份會議記錄
+            if (this.routerState && JSON.stringify(router.current) !== JSON.stringify(this.routerState)) {
+                router.pushState({ ...this.routerState }, { replace: true, sync: true });
+            }
+        }
+        return leave;
+    }
+
+    /** 停止錄音並等各段上傳完；有段落上傳失敗就留在頁面（可重試或下載），不放行 */
+    async _stopAndUpload() {
+        this.leaving = true; // 正要離開：上傳完不必再存檔、重新載入這個表單
+        this.stopRecording();
+        while (this.stoppingCount || this.uploading || this.queuedCount) {
+            await new Promise((r) => setTimeout(r, 200));
+        }
+        if (this.failedSegments.length) {
+            this.leaving = false;
+            this.notification.add(
+                _t("Some parts could not be uploaded, so you are still on this page. Retry, or download the file first."),
+                { type: "danger", sticky: true }
+            );
+            return false;
+        }
+        return true;
     }
 
     dismissError() {
@@ -198,6 +273,7 @@ export class MeetingRecorder extends Component {
         this.pausedDuration = 0;
         this.segmentIndex = 0;
         this.state.error = null;
+        this.routerState = { ...router.current };
         this._startSegment();
         this.state.status = "recording";
         this._startTimer();
@@ -319,6 +395,7 @@ export class MeetingRecorder extends Component {
             progress: 0,
             attempts: 0,
             error: null,
+            noteId: this.props.noteId, // 上傳前換到別筆，也要存回錄音當下的這份
             ...segment,
         });
         this._pumpQueue();
@@ -344,9 +421,16 @@ export class MeetingRecorder extends Component {
             this.uploadedSinceIdle = 0;
             try {
                 // 告訴伺服器這場錄完了：全部轉錄完才會發「逐字稿已完成」的提醒
-                await this.orm.silent.call("note.note", "recording_session_finished", [this.props.noteId]);
+                // 不用 orm service：離開頁面後元件已拆掉，service 呼叫會被擋下
+                await rpc("/web/dataset/call_kw/note.note/recording_session_finished", {
+                    model: "note.note", method: "recording_session_finished",
+                    args: [this.props.noteId], kwargs: {},
+                }, { silent: true });
             } catch (err) {
                 console.warn("recording_session_finished failed:", err);
+            }
+            if (this.leaving || status(this) === "destroyed") {
+                return; // 已離開這個表單：不可再存檔／重新載入它
             }
             this.notification.add(
                 _t("%(count)s recording part(s) uploaded.", { count }),
@@ -386,7 +470,7 @@ export class MeetingRecorder extends Component {
         return new Promise((resolve, reject) => {
             const form = new FormData();
             form.append("csrf_token", odoo.csrf_token);
-            form.append("note_id", String(this.props.noteId));
+            form.append("note_id", String(segment.noteId));
             form.append("duration", String(segment.duration || 0));
             form.append("file_format", segment.format || "webm");
             form.append("record_start", segment.start.toISOString());
@@ -544,14 +628,18 @@ export class MeetingRecorder extends Component {
         return `${(bytes / 1048576).toFixed(1)} MB`;
     }
 
-    _cleanup() {
+    /** 元件被拆掉（沒經過上面的提醒）：照正常流程停止，並盡量傳完最後一段 */
+    async _cleanup() {
+        this.stopRecording();
         this._stopTimer();
-        if (this.mediaRecorder && this.mediaRecorder.state !== "inactive") {
-            this.mediaRecorder.stop();
-        }
         if (this.stream) {
             this.stream.getTracks().forEach((track) => track.stop());
             this.stream = null;
         }
+        // 還在上傳時，關分頁仍要提醒；傳完才拿掉
+        while (this.stoppingCount || this.uploading || this.queuedCount) {
+            await new Promise((r) => setTimeout(r, 500));
+        }
+        window.removeEventListener("beforeunload", this._onBeforeUnload);
     }
 }

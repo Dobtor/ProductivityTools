@@ -5386,3 +5386,57 @@ msgstr "可在筆記中插入互動頁（含 JavaScript 的 HTML）。"
 #: model:ir.model.fields,field_description:dobtor_meeting_minutes.field_note_interactive_page__html
 msgid "HTML"
 msgstr "HTML"
+
+#. module: dobtor_meeting_minutes
+#. odoo-javascript
+#: code:addons/dobtor_meeting_minutes/static/src/components/meeting_recorder/meeting_recorder.js:0
+msgid "Still recording"
+msgstr "還在錄音"
+
+#. module: dobtor_meeting_minutes
+#. odoo-javascript
+#: code:addons/dobtor_meeting_minutes/static/src/components/meeting_recorder/meeting_recorder.js:0
+msgid "Recording not uploaded yet"
+msgstr "錄音還沒上傳完"
+
+#. module: dobtor_meeting_minutes
+#. odoo-javascript
+#: code:addons/dobtor_meeting_minutes/static/src/components/meeting_recorder/meeting_recorder.js:0
+msgid "Leaving this page stops the recording, and the rest of the meeting will not be recorded. To look something up, open it in another browser tab."
+msgstr "離開這個頁面會停止錄音，後面的會議內容不會錄到。要查資料，請另開瀏覽器分頁。"
+
+#. module: dobtor_meeting_minutes
+#. odoo-javascript
+#: code:addons/dobtor_meeting_minutes/static/src/components/meeting_recorder/meeting_recorder.js:0
+msgid "Part of the recording has not been uploaded yet and would be lost if you leave now."
+msgstr "還有錄音沒上傳完，現在離開會遺失這些錄音。"
+
+#. module: dobtor_meeting_minutes
+#. odoo-javascript
+#: code:addons/dobtor_meeting_minutes/static/src/components/meeting_recorder/meeting_recorder.js:0
+msgid "Stop recording and leave"
+msgstr "停止錄音並離開"
+
+#. module: dobtor_meeting_minutes
+#. odoo-javascript
+#: code:addons/dobtor_meeting_minutes/static/src/components/meeting_recorder/meeting_recorder.js:0
+msgid "Leave anyway"
+msgstr "仍要離開"
+
+#. module: dobtor_meeting_minutes
+#. odoo-javascript
+#: code:addons/dobtor_meeting_minutes/static/src/components/meeting_recorder/meeting_recorder.js:0
+msgid "Stay and keep recording"
+msgstr "留下繼續錄音"
+
+#. module: dobtor_meeting_minutes
+#. odoo-javascript
+#: code:addons/dobtor_meeting_minutes/static/src/components/meeting_recorder/meeting_recorder.js:0
+msgid "Stay"
+msgstr "留在這裡"
+
+#. module: dobtor_meeting_minutes
+#. odoo-javascript
+#: code:addons/dobtor_meeting_minutes/static/src/components/meeting_recorder/meeting_recorder.js:0
+msgid "Some parts could not be uploaded, so you are still on this page. Retry, or download the file first."
+msgstr "有段落上傳失敗，所以還留在這個頁面。請重試，或先下載錄音檔。"

@@ -5,7 +5,7 @@ import { standardFieldProps } from "@web/views/fields/standard_field_props";
 import { MeetingRecorder } from "@dobtor_meeting_minutes/components/meeting_recorder/meeting_recorder";
 import { useService } from "@web/core/utils/hooks";
 import { _t } from "@web/core/l10n/translation";
-import { Component, useState } from "@odoo/owl";
+import { Component, onWillUnmount, status, useState } from "@odoo/owl";
 
 /**
  * MeetingRecorderWidget
@@ -28,10 +28,19 @@ export class MeetingRecorderWidget extends Component {
         this.recorder = null;
         this.state = useState({ progress: null }); // 錄音中的轉錄進度 { done, total }
 
-        this.busService.subscribe("note_recording/transcription_update",
-            (payload) => this._onTranscriptionUpdate(payload));
-        this.busService.subscribe("note_recording/summary_update",
-            (payload) => this._onSummaryUpdate(payload));
+        const listeners = {
+            "note_recording/transcription_update": (payload) => this._onTranscriptionUpdate(payload),
+            "note_recording/summary_update": (payload) => this._onSummaryUpdate(payload),
+        };
+        for (const [type, callback] of Object.entries(listeners)) {
+            this.busService.subscribe(type, callback);
+        }
+        // 離開表單後要取消監聽，否則收到通知會去更新已關閉的表單而報錯
+        onWillUnmount(() => {
+            for (const [type, callback] of Object.entries(listeners)) {
+                this.busService.unsubscribe(type, callback);
+            }
+        });
     }
 
     get noteId() {
@@ -59,8 +68,8 @@ export class MeetingRecorderWidget extends Component {
 
     async onRecordingCreated() {
         // 先存下使用者正在編輯的內容，避免重新載入時被丟掉
-        if (await this.props.record.save()) {
-            await this.props.record.model.root.load();
+        if ((await this.props.record.save()) && status(this) !== "destroyed") {
+            await this._load();
         }
     }
 
@@ -74,7 +83,20 @@ export class MeetingRecorderWidget extends Component {
         if (this.recorder?.hasUnsavedAudio || (await root.isDirty())) {
             return;
         }
-        await root.load();
+        if (status(this) !== "destroyed") {
+            await this._load();
+        }
+    }
+
+    /** 重新載入表單；載入途中使用者離開了就當沒這回事 */
+    async _load() {
+        try {
+            await this.props.record.model.root.load();
+        } catch (error) {
+            if (status(this) !== "destroyed") {
+                throw error;
+            }
+        }
     }
 
     async _onSummaryUpdate(payload) {
