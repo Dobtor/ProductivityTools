@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'Meeting Minutes: Project',
-    'version': '18.0.1.2.0',
+    'version': '18.0.1.3.0',
     'category': 'Productivity',
     'summary': 'Meeting minutes bring the customer project into their to-dos',
     'description': """
@@ -19,6 +19,7 @@ both installed.
 * To-dos created by code from a note (e.g. AI suggestions) get the project as well
 * "Reference Materials" on tasks: link meeting minutes and notes (same widget as reports);
   notes that to-dos on a task were created from are added automatically
+* "Reference Materials" on projects: notes whose project is this project, plus notes linked by hand
     """,
     'author': 'Dobtor S.I.',
     'website': 'https://www.dobtor.com',

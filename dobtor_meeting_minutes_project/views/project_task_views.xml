@@ -24,4 +24,29 @@
             </xpath>
         </field>
     </record>
+
+    <!-- 專案的「參考資料」：筆記的專案指到這裡的自動列出，也可手動加入；和任務同一個元件 -->
+    <record id="edit_project_reference_materials" model="ir.ui.view">
+        <field name="name">project.project.form.reference.materials</field>
+        <field name="model">project.project</field>
+        <field name="inherit_id" ref="project.edit_project"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_view_notes" type="object" class="oe_stat_button"
+                        icon="fa-sticky-note-o" invisible="not note_count">
+                    <field name="note_count" widget="statinfo" string="Reference Materials"/>
+                </button>
+            </xpath>
+            <xpath expr="//notebook" position="before">
+                <field name="note_hidden_count" invisible="1"/>
+                <group name="reference_materials" invisible="not id">
+                    <field name="note_ids" string="Reference Materials" widget="note_links"/>
+                    <div colspan="2" class="alert alert-warning py-1 mb-1" role="status" invisible="not note_hidden_count">
+                        <field name="note_hidden_count" readonly="1" class="d-inline"/>
+                        <span class="ms-1">more reference materials are linked that you are not allowed to see.</span>
+                    </div>
+                </group>
+            </xpath>
+        </field>
+    </record>
 </odoo>

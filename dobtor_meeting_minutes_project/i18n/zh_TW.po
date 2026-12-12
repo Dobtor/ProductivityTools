@@ -32,6 +32,7 @@ msgstr "筆記"
 
 #. module: dobtor_meeting_minutes_project
 #: model:ir.model.fields,field_description:dobtor_meeting_minutes_project.field_note_note__project_id
+#: model:ir.model,name:dobtor_meeting_minutes_project.model_project_project
 msgid "Project"
 msgstr "專案"
 
@@ -44,6 +45,7 @@ msgstr "這場會議的專案。從會議記錄建立的待辦會帶入它（與
 
 #. module: dobtor_meeting_minutes_project
 #: model:ir.model.fields,field_description:dobtor_meeting_minutes_project.field_project_task__note_hidden_count
+#: model:ir.model.fields,field_description:dobtor_meeting_minutes_project.field_project_project__note_hidden_count
 msgid "Hidden Reference Materials"
 msgstr "看不到的參考資料"
 
@@ -59,17 +61,40 @@ msgstr "和這個任務有關的會議記錄與筆記。在筆記裡建立掛在
 #: code:addons/dobtor_meeting_minutes_project/models/project_task.py:0
 #: model:ir.model.fields,field_description:dobtor_meeting_minutes_project.field_project_task__note_ids
 #: model_terms:ir.ui.view,arch_db:dobtor_meeting_minutes_project.view_task_form2_reference_materials
+#: code:addons/dobtor_meeting_minutes_project/models/project_project.py:0
+#: model:ir.model.fields,field_description:dobtor_meeting_minutes_project.field_project_project__note_ids
+#: model_terms:ir.ui.view,arch_db:dobtor_meeting_minutes_project.edit_project_reference_materials
 msgid "Reference Materials"
 msgstr "參考資料"
 
 #. module: dobtor_meeting_minutes_project
 #: model:ir.model.fields,field_description:dobtor_meeting_minutes_project.field_project_task__note_count
+#: model:ir.model.fields,field_description:dobtor_meeting_minutes_project.field_project_project__note_count
 msgid "Referenced Note Count"
 msgstr "參考資料數"
 
 #. module: dobtor_meeting_minutes_project
 #: model_terms:ir.ui.view,arch_db:dobtor_meeting_minutes_project.view_task_form2_reference_materials
+#: model_terms:ir.ui.view,arch_db:dobtor_meeting_minutes_project.edit_project_reference_materials
 msgid ""
 "<span class=\"ms-1\">more reference materials are linked that you are not "
 "allowed to see.</span>"
 msgstr "<span class=\"ms-1\">份參考資料你沒有權限查看。</span>"
+
+#. module: dobtor_meeting_minutes_project
+#: model:ir.model.fields,field_description:dobtor_meeting_minutes_project.field_project_project__manual_note_ids
+msgid "Linked Reference Materials"
+msgstr "手動加入的參考資料"
+
+#. module: dobtor_meeting_minutes_project
+#: model:ir.model.fields,help:dobtor_meeting_minutes_project.field_project_project__note_ids
+msgid "Notes whose project is this project, plus notes linked here by hand."
+msgstr "筆記的「專案」是這個專案的會自動列出，也可以手動加入。"
+
+#. module: dobtor_meeting_minutes_project
+#. odoo-python
+#: code:addons/dobtor_meeting_minutes_project/models/project_project.py:0
+msgid ""
+"These notes belong to this project through their own \"Project\" field; only"
+" their owners can detach them: %s"
+msgstr "這些筆記是因為它們的「專案」欄位指到這裡才列出，只有筆記的擁有者能解除：%s"
