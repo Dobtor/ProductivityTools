@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'Advanced Activity Management - Project & Timesheet',
-    'version': '18.0.1.3.2',
+    'version': '18.0.1.4.0',
     'category': 'Productivity',
     'summary': 'Project link and timesheet logging for Advanced Activity Management',
     'description': """
@@ -16,6 +16,7 @@ Installed automatically when Project and Timesheets are installed.
 * Cost centers: timesheets never carry the cost center plan (payroll does),
   timesheet coverage report, cost setup check
 * Hides project_todo's own To-do app (dobtor_mail_activity provides one)
+* "Related To-dos" on tasks (incl. sub-tasks and completed ones) and "Create Related To-do"
     """,
     'author': 'Dobtor S.I.',
     'website': 'https://www.dobtor.com',
@@ -36,6 +37,7 @@ Installed automatically when Project and Timesheets are installed.
         'views/project_todo_override.xml',
         'views/activity_cost_coverage_views.xml',
         'views/activity_plan_views.xml',
+        'views/project_task_views.xml',
     ],
     'installable': True,
     'auto_install': True,

@@ -23,6 +23,24 @@
         </field>
     </record>
 
+    <!-- 任務表單：任務有對應的心智圖主題時，顯示「在心智圖中開啟」統計按鈕（原本只在甘特圖右鍵）。 -->
+    <record id="view_task_form2_xmind" model="ir.ui.view">
+        <field name="name">project.task.form.xmind</field>
+        <field name="model">project.task</field>
+        <field name="inherit_id" ref="project.view_task_form2"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <field name="xmind_topic_id" invisible="1"/>
+                <button class="oe_stat_button" type="object" name="action_open_in_mindmap"
+                        icon="fa-share-alt" invisible="not xmind_topic_id">
+                    <div class="o_stat_info">
+                        <span class="o_stat_text">Open in Mind Map</span>
+                    </div>
+                </button>
+            </xpath>
+        </field>
+    </record>
+
     <!-- Add a fa-share-alt "open mind map" button just left of the manager avatar
          on the project kanban card. Only shown when this project has a mind map. -->
     <record id="view_project_kanban_xmind" model="ir.ui.view">

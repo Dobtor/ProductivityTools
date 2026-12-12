@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'Meeting Minutes: Project',
-    'version': '18.0.1.1.0',
+    'version': '18.0.1.2.0',
     'category': 'Productivity',
     'summary': 'Meeting minutes bring the customer project into their to-dos',
     'description': """
@@ -17,6 +17,8 @@ both installed.
   to pick them in the Create To-do dialog ("/ create to-do" in the editor pre-fills
   the target document with the project)
 * To-dos created by code from a note (e.g. AI suggestions) get the project as well
+* "Reference Materials" on tasks: link meeting minutes and notes (same widget as reports);
+  notes that to-dos on a task were created from are added automatically
     """,
     'author': 'Dobtor S.I.',
     'website': 'https://www.dobtor.com',
@@ -26,6 +28,7 @@ both installed.
     ],
     'data': [
         'views/note_views.xml',
+        'views/project_task_views.xml',
     ],
     'post_init_hook': '_post_init_hook',
     'installable': True,

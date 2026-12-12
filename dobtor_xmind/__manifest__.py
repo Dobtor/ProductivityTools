@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'Dobtor Mind Map',
-    'version': '18.0.4.1.0',
+    'version': '18.0.4.2.0',
     'category': 'Productivity',
     'summary': 'Visual Mind Map Editor',
     'description': '''

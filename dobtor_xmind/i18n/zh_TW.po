@@ -8475,3 +8475,8 @@ msgstr "要搬移的主題含有子心智圖的錨點：目標分頁必須是主
 #, python-format
 msgid "Task \"%s\" is not linked to a mind map topic."
 msgstr "任務「%s」沒有連結到心智圖主題。"
+
+#. module: dobtor_xmind
+#: model_terms:ir.ui.view,arch_db:dobtor_xmind.view_task_form2_xmind
+msgid "<span class=\"o_stat_text\">Open in Mind Map</span>"
+msgstr "<span class=\"o_stat_text\">在心智圖中開啟</span>"

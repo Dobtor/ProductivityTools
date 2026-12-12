@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- 任務的「相關待辦」：和提報同樣的按鈕與清單；含子任務的待辦、含已完成的 -->
+    <record id="view_task_form2_related_activities" model="ir.ui.view">
+        <field name="name">project.task.form.related.activities</field>
+        <field name="model">project.task</field>
+        <field name="inherit_id" ref="project.view_task_form2"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_create_related_activity" type="object" string="Create Related To-do"
+                        class="btn-secondary" invisible="not id"/>
+            </xpath>
+            <xpath expr="//page[@name='description_page']" position="after">
+                <page string="Related To-dos" name="related_activities" invisible="not id"
+                      badge="related_activity_count">
+                    <field name="related_activity_count" invisible="1"/>
+                    <group>
+                        <button name="action_create_related_activity" type="object"
+                                string="Add Related To-do" class="btn-primary" icon="fa-plus"/>
+                    </group>
+                    <field name="related_activity_ids" readonly="1" nolabel="1">
+                        <list default_order="sequence, id">
+                            <field name="sequence" column_invisible="1"/>
+                            <field name="summary" string="Summary"/>
+                            <field name="res_name" string="Task" optional="show"/>
+                            <field name="activity_type_id" string="Action Type" optional="hide"/>
+                            <field name="user_id" widget="many2one_avatar_user" string="Assignee"/>
+                            <field name="activity_status" string="Status" widget="badge"
+                                   decoration-success="activity_status == 'done'"
+                                   decoration-danger="activity_status == 'cancelled'"
+                                   decoration-info="activity_status == 'active'"/>
+                            <field name="date_deadline" widget="remaining_days" string="Due Date"/>
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

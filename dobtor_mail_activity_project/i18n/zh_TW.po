@@ -695,6 +695,7 @@ msgstr "任務在這個階段時，「套用活動計畫」按鈕預設帶入這
 
 #. module: dobtor_mail_activity_project
 #: model:ir.model,name:dobtor_mail_activity_project.model_project_task
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_project.view_task_form2_related_activities
 msgid "Task"
 msgstr "任務"
 
@@ -702,3 +703,55 @@ msgstr "任務"
 #: model:ir.model,name:dobtor_mail_activity_project.model_project_task_type
 msgid "Task Stage"
 msgstr "任務階段"
+
+#. module: dobtor_mail_activity_project
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_project.view_task_form2_related_activities
+msgid "Action Type"
+msgstr "安排動作"
+
+#. module: dobtor_mail_activity_project
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_project.view_task_form2_related_activities
+msgid "Add Related To-do"
+msgstr "新增相關待辦"
+
+#. module: dobtor_mail_activity_project
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_project.view_task_form2_related_activities
+msgid "Assignee"
+msgstr "負責人"
+
+#. module: dobtor_mail_activity_project
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_project.view_task_form2_related_activities
+msgid "Create Related To-do"
+msgstr "建立相關待辦"
+
+#. module: dobtor_mail_activity_project
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_project.view_task_form2_related_activities
+msgid "Due Date"
+msgstr "期限"
+
+#. module: dobtor_mail_activity_project
+#. odoo-python
+#: code:addons/dobtor_mail_activity_project/models/project_task.py:0
+msgid "New Activity"
+msgstr "新增待辦"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_project_task__related_activity_count
+msgid "Related To-do Count"
+msgstr "相關待辦數"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_project_task__related_activity_ids
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_project.view_task_form2_related_activities
+msgid "Related To-dos"
+msgstr "相關待辦"
+
+#. module: dobtor_mail_activity_project
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_project.view_task_form2_related_activities
+msgid "Status"
+msgstr "狀態"
+
+#. module: dobtor_mail_activity_project
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_project.view_task_form2_related_activities
+msgid "Summary"
+msgstr "摘要"

@@ -41,3 +41,35 @@ msgid ""
 "Project of this meeting. To-dos created from the meeting minutes get it (and"
 " its customer). Defaults to the project of the first customer company."
 msgstr "這場會議的專案。從會議記錄建立的待辦會帶入它（與它的客戶）。預設為第一個客戶公司的專案。"
+
+#. module: dobtor_meeting_minutes_project
+#: model:ir.model.fields,field_description:dobtor_meeting_minutes_project.field_project_task__note_hidden_count
+msgid "Hidden Reference Materials"
+msgstr "看不到的參考資料"
+
+#. module: dobtor_meeting_minutes_project
+#: model:ir.model.fields,help:dobtor_meeting_minutes_project.field_project_task__note_ids
+msgid ""
+"Meeting minutes and notes about this task. Notes that to-dos on this task "
+"were created from are added automatically."
+msgstr "和這個任務有關的會議記錄與筆記。在筆記裡建立掛在這個任務上的待辦時，那份筆記會自動加進來。"
+
+#. module: dobtor_meeting_minutes_project
+#. odoo-python
+#: code:addons/dobtor_meeting_minutes_project/models/project_task.py:0
+#: model:ir.model.fields,field_description:dobtor_meeting_minutes_project.field_project_task__note_ids
+#: model_terms:ir.ui.view,arch_db:dobtor_meeting_minutes_project.view_task_form2_reference_materials
+msgid "Reference Materials"
+msgstr "參考資料"
+
+#. module: dobtor_meeting_minutes_project
+#: model:ir.model.fields,field_description:dobtor_meeting_minutes_project.field_project_task__note_count
+msgid "Referenced Note Count"
+msgstr "參考資料數"
+
+#. module: dobtor_meeting_minutes_project
+#: model_terms:ir.ui.view,arch_db:dobtor_meeting_minutes_project.view_task_form2_reference_materials
+msgid ""
+"<span class=\"ms-1\">more reference materials are linked that you are not "
+"allowed to see.</span>"
+msgstr "<span class=\"ms-1\">份參考資料你沒有權限查看。</span>"

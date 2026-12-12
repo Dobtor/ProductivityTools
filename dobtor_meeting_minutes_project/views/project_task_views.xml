@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- 任務的「參考資料」：和提報同一個元件、同樣的用語；放在分頁上方整列，一打開就看得到 -->
+    <record id="view_task_form2_reference_materials" model="ir.ui.view">
+        <field name="name">project.task.form.reference.materials</field>
+        <field name="model">project.task</field>
+        <field name="inherit_id" ref="project.view_task_form2"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_view_notes" type="object" class="oe_stat_button"
+                        icon="fa-sticky-note-o" invisible="not note_count">
+                    <field name="note_count" widget="statinfo" string="Reference Materials"/>
+                </button>
+            </xpath>
+            <xpath expr="//notebook" position="before">
+                <field name="note_hidden_count" invisible="1"/>
+                <group name="reference_materials" invisible="not id">
+                    <field name="note_ids" string="Reference Materials" widget="note_links"/>
+                    <div colspan="2" class="alert alert-warning py-1 mb-1" role="status" invisible="not note_hidden_count">
+                        <field name="note_hidden_count" readonly="1" class="d-inline"/>
+                        <span class="ms-1">more reference materials are linked that you are not allowed to see.</span>
+                    </div>
+                </group>
+            </xpath>
+        </field>
+    </record>
+</odoo>
