@@ -64,10 +64,9 @@ class ProjectTask(models.Model):
             'view_mode': 'form',
             'views': [(False, 'form')],
             'target': 'new',
+            # 不帶 active_id：視窗會把第一筆任務的專案與歸屬當成全部的
             'context': {
-                'active_model': 'project.task',
-                'active_id': self[:1].id,
-                'active_ids': self.ids,
+                'schedule_task_ids': self.ids,
                 'default_partner_id': partners.pop() if len(partners) == 1 else False,
             },
         }
