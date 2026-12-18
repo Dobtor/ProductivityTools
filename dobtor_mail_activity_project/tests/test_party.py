@@ -183,6 +183,26 @@ class TestParty(TransactionCase):
             self.assertIn(self.project.id, [r[0] for r in Project.name_search(term)], term)
         self.assertNotIn(self.project.id, [r[0] for r in Project.name_search('114-002')])
 
+    def test_search_without_ref_is_unchanged(self):
+        """沒有編號的專案，依名稱搜尋的結果與原生相同（包括空值與否定條件）。"""
+        Project = self.project.with_user(self.user)
+        ours = [('id', 'in', (self.project | self.secret).ids)]
+        self.secret.message_subscribe(partner_ids=self.user.partner_id.ids)
+        both = self.project | self.secret
+
+        def found(operator, value):
+            return Project.search(ours + [('display_name', operator, value)])
+        self.assertFalse(found('=', False))
+        self.assertEqual(found('!=', False), both)
+        self.assertEqual(found('in', ['Open case', False]), self.project)
+        self.assertEqual(found('not in', ['Open case']), self.secret)
+        self.assertEqual(found('not ilike', 'Open'), self.secret)
+        self.assertEqual(found('!=', 'Open case'), self.secret)
+        self.project.project_ref = 'N-1'
+        self.assertEqual(found('in', ['N-1']), self.project)
+        self.assertEqual(found('not ilike', 'N-1'), self.secret)
+        self.assertEqual(found('!=', 'N-1'), self.secret)
+
     def test_project_ref_unique_per_company(self):
         company = self.env.company
         other = self.env['res.company'].create({'name': 'Other Co'})
