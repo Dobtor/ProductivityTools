@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'Advanced Activity Management - CRM',
-    'version': '18.0.1.2.3',
+    'version': '18.0.1.3.0',
     'category': 'Productivity',
     'summary': 'CRM lead ↔ project link for Advanced Activity Management',
     'description': """
@@ -26,7 +26,10 @@ with the Project bridge.
         'sale_crm',
     ],
     'data': [
+        'security/party_security.xml',
         'views/crm_lead_views.xml',
+        'views/crm_lead_party_views.xml',
+        'views/crm_meeting_views.xml',
         'views/project_project_views.xml',
         'views/presales_report_views.xml',
     ],

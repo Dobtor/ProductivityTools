@@ -8,3 +8,5 @@ from . import project_project
 from . import res_company
 from . import sale_order
 from . import activity_template
+from . import project_party
+from . import crm_lead_party
