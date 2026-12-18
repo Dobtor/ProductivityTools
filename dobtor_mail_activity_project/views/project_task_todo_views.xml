@@ -1,3 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
+    <!-- 任務清單：未完成待辦數（預設隱藏）；勾選任務後可直接新增待辦，沒勾選時畫面不變 -->
+    <record id="project_task_view_tree_open_todo" model="ir.ui.view">
+        <field name="name">project.task.view.list.open.todo</field>
+        <field name="model">project.task</field>
+        <field name="inherit_id" ref="project.project_task_view_tree_base"/>
+        <field name="arch" type="xml">
+            <xpath expr="//list" position="inside">
+                <header>
+                    <button name="action_create_activity_on_selection" type="object" string="Add To-do"/>
+                </header>
+            </xpath>
+            <xpath expr="//field[@name='activity_ids']" position="after">
+                <field name="open_activity_count" optional="hide"/>
+            </xpath>
+        </field>
+    </record>
 </odoo>
