@@ -22,6 +22,8 @@ class TestCase(TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        # 比對的是英文原文，固定語言才不受安裝的譯文影響
+        cls.env = cls.env(context=dict(cls.env.context, lang='en_US'))
         cls.handler = new_test_user(cls.env, login='case_handler', email='case_handler@example.com',
                                     tz='Asia/Taipei', groups=MODULE + 'group_land_user')
         cls.manager = new_test_user(cls.env, login='case_manager', email='case_manager@example.com',

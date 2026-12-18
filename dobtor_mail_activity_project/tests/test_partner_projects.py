@@ -11,6 +11,8 @@ class TestPartnerProjects(TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        # 比對的是英文原文，固定語言才不受安裝的譯文影響
+        cls.env = cls.env(context=dict(cls.env.context, lang='en_US'))
         cls.user = new_test_user(
             cls.env, 'pp_user', 'base.group_user,project.group_project_user,base.group_partner_manager,base.group_allow_export')
         cls.manager = new_test_user(

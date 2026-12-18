@@ -2,10 +2,13 @@
 """規格 10 的九個驗收情境，一個情境一個測試。除主管情境外都用承辦帳號。"""
 from datetime import date, timedelta
 
+from lxml import etree
+
 from odoo import Command, fields
 from odoo.exceptions import AccessError, ValidationError
 from odoo.tests import Form
 from odoo.tests.common import freeze_time, tagged
+from odoo.tools.safe_eval import safe_eval
 
 from .test_flow import HOLIDAYS, START, L, LandFlow
 
@@ -174,6 +177,89 @@ class TestScenarios(LandFlow):
             self.env.invalidate_all()
             self.assertEqual(Case.search(ours + [('attention', '=', 'overdue')]),
                              (case | waiting | unassigned).with_user(self.boss))
+
+    def _open_list(self, name, ours):
+        """和網頁一樣開清單：動作的條件加上預設篩選與分組，讀清單上的欄位。
+
+        回傳 {分組標題: [列]}；列的選項欄位換成畫面上的文字。"""
+        Case = self.env['project.project'].with_user(self.boss).with_context(lang='en_US')
+        action = self.env['ir.actions.act_window'].with_user(self.boss)._for_xml_id(L + name)
+        views = [(view_id, kind) for view_id, kind in action['views']] + [(action['search_view_id'][0], 'search')]
+        result = Case.get_views(views)
+        self.assertEqual(action['views'][0][1], 'list')
+        rows_arch, search = (etree.fromstring(result['views'][kind]['arch']) for kind in ('list', 'search'))
+        context = safe_eval(action['context'])
+        domain, groupby = safe_eval(action['domain']) + ours, []
+        for key in context:
+            if key.startswith('search_default_'):
+                node, = search.xpath("//filter[@name='%s']" % key.removeprefix('search_default_'))
+                domain += safe_eval(node.get('domain') or '[]')
+                groupby += [safe_eval(node.get('context') or '{}').get('group_by')]
+        groupby, = filter(None, groupby)
+        info = result['models']['project.project']['fields']
+        spec = {node.get('name'): {'fields': {'display_name': {}}} if info[node.get('name')].get('relation') else {}
+                for node in rows_arch.iter('field')}
+
+        def shown(field, value):
+            if isinstance(value, dict):
+                return value['display_name']
+            return dict(info[field].get('selection') or []).get(value, value)
+
+        groups = {}
+        for group in Case.with_context(**context).web_read_group(domain, [], [groupby])['groups']:
+            value = group[groupby]
+            title = value[1] if isinstance(value, tuple) else shown(groupby, value)
+            records = Case.web_search_read(group['__domain'], spec)['records']
+            if records:
+                groups[str(title)] = [{name: shown(name, row[name]) for name in spec} for row in records]
+        return groups
+
+    def test_6_manager_screens(self):
+        """主管打開的兩個清單：案件清單看得出進度，需要處理只列該處理的，依原因分組。"""
+        normal, waiting, unassigned, closed = (
+            self._case(name, project_ref='S6-%s' % name) for name in ('Normal', 'Waiting', 'Unassigned', 'Closed'))
+        for case in (normal, waiting, unassigned, closed):
+            self._apply(case)
+            self._todos(case._current_step()).write({'date_deadline': date(2027, 3, 1)})
+            case._step_tasks().write({case.env['project.task']._step_due_field(): '2027-03-10 09:00:00'})
+        waiting._current_step().stage_id = waiting.type_ids.filtered(lambda s: s.step_state == 'wait_third')
+        unassigned.user_id = False
+        closed.stage_id = self.env.ref(L + 'case_stage_closed')
+        self.env.flush_all()
+        self.env.invalidate_all()
+        ours = [('id', 'in', (normal | waiting | unassigned | closed).ids)]
+
+        groups = self._open_list('case_action', ours)
+        self.assertEqual(list(groups), [normal.sudo().stage_id.name], '依階段分組；預設不列結案')
+        rows = {row['project_ref']: row for rows in groups.values() for row in rows}
+        self.assertEqual(set(rows), {'S6-Normal', 'S6-Waiting', 'S6-Unassigned'})
+        todo = normal.next_activity_id
+        self.assertTrue(todo)
+        row = rows['S6-Normal']
+        self.assertEqual(
+            {name: row[name] for name in ('next_summary', 'next_user_id', 'step_progress', 'waiting_for', 'user_id')},
+            {'next_summary': todo.summary, 'next_user_id': todo.user_id.name, 'step_progress': '0 / 7',
+             'waiting_for': 'Our Office', 'user_id': self.agent.name})
+        self.assertEqual(fields.Date.to_date(row['next_date']), date(2027, 3, 1))
+        self.assertEqual(rows['S6-Waiting']['waiting_for'], 'Authority')
+
+        def attention():
+            return {title: {row['project_ref'] for row in rows}
+                    for title, rows in self._open_list('case_action_attention', ours).items()}
+
+        self.assertEqual(attention(), {'Not Assigned': {'S6-Unassigned'}})
+        with freeze_time('2027-02-27 02:00:00'):
+            # 期間有動靜，才不會先算成停滯
+            (normal | waiting)._progress_touch()
+            self.env['project.project'].sudo()._cron_refresh_progress()
+            self.env.invalidate_all()
+            self.assertEqual(attention(), {
+                'Not Assigned': {'S6-Unassigned'}, 'Due Soon': {'S6-Normal', 'S6-Waiting'}})
+        with freeze_time('2027-03-02 02:00:00'):
+            self.env['project.project'].sudo()._cron_refresh_progress()
+            self.env.invalidate_all()
+            self.assertEqual(attention(), {'Overdue': {'S6-Normal', 'S6-Waiting', 'S6-Unassigned'}},
+                             '一個案件只列一個原因，逾期優先')
 
     def test_7_assistant_day(self):
         """助理日常：從每週待辦完成自己的待辦，按完成步驟，下一步自動開始。"""

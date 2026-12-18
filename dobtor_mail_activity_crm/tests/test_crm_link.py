@@ -45,4 +45,5 @@ class TestNextMeetingLabel(TransactionCase):
         label = lead.with_user(user).with_context(lang='zh_TW').meeting_display_label
         self.assertNotEqual(label, translated('crm'))
         self.assertEqual(label, translated('dobtor_mail_activity_crm') or 'Next Meeting')
+        lead.invalidate_recordset()  # 同一交易換語言，計算值仍在快取
         self.assertEqual(lead.with_context(lang='en_US').meeting_display_label, 'Next Meeting')

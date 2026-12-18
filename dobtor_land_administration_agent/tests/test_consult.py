@@ -51,6 +51,8 @@ class TestConsult(TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        # 比對的是英文原文，固定語言才不受安裝的譯文影響
+        cls.env = cls.env(context=dict(cls.env.context, lang='en_US'))
         cls.user = new_test_user(cls.env, 'land_consult', f'base.group_user,{L}group_land_user')
         cls.manager = new_test_user(cls.env, 'land_consult_mgr', f'base.group_user,{L}group_land_manager')
         cls.type = cls.env['dobtor.project.type'].search([], limit=1) \
