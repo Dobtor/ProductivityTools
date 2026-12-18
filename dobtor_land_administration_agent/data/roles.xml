@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="party_role_client" model="project.party.role" forcecreate="0">
+        <field name="name">委任人</field>
+        <field name="code">client</field>
+        <field name="sequence">10</field>
+    </record>
+    <record id="party_role_02" model="project.party.role" forcecreate="0">
+        <field name="name">買方</field>
+        <field name="sequence">20</field>
+    </record>
+    <record id="party_role_03" model="project.party.role" forcecreate="0">
+        <field name="name">賣方</field>
+        <field name="sequence">30</field>
+    </record>
+    <record id="party_role_04" model="project.party.role" forcecreate="0">
+        <field name="name">贈與人</field>
+        <field name="sequence">40</field>
+    </record>
+    <record id="party_role_05" model="project.party.role" forcecreate="0">
+        <field name="name">受贈人</field>
+        <field name="sequence">50</field>
+    </record>
+    <record id="party_role_06" model="project.party.role" forcecreate="0">
+        <field name="name">被繼承人</field>
+        <field name="sequence">60</field>
+    </record>
+    <record id="party_role_07" model="project.party.role" forcecreate="0">
+        <field name="name">繼承人</field>
+        <field name="sequence">70</field>
+    </record>
+    <record id="party_role_08" model="project.party.role" forcecreate="0">
+        <field name="name">權利人</field>
+        <field name="sequence">80</field>
+    </record>
+    <record id="party_role_09" model="project.party.role" forcecreate="0">
+        <field name="name">義務人</field>
+        <field name="sequence">90</field>
+    </record>
+    <record id="party_role_10" model="project.party.role" forcecreate="0">
+        <field name="name">債務人</field>
+        <field name="sequence">100</field>
+    </record>
+    <record id="party_role_11" model="project.party.role" forcecreate="0">
+        <field name="name">共有人</field>
+        <field name="sequence">110</field>
+    </record>
+    <record id="party_role_12" model="project.party.role" forcecreate="0">
+        <field name="name">委託人</field>
+        <field name="sequence">120</field>
+    </record>
+    <record id="party_role_13" model="project.party.role" forcecreate="0">
+        <field name="name">受託人</field>
+        <field name="sequence">130</field>
+    </record>
+    <record id="party_role_14" model="project.party.role" forcecreate="0">
+        <field name="name">受益人</field>
+        <field name="sequence">140</field>
+    </record>
+    <record id="party_role_15" model="project.party.role" forcecreate="0">
+        <field name="name">申請人</field>
+        <field name="sequence">150</field>
+    </record>
+    <record id="party_role_16" model="project.party.role" forcecreate="0">
+        <field name="name">仲介</field>
+        <field name="sequence">160</field>
+    </record>
+    <record id="party_role_17" model="project.party.role" forcecreate="0">
+        <field name="name">協同代書</field>
+        <field name="sequence">170</field>
+    </record>
+    <record id="party_role_18" model="project.party.role" forcecreate="0">
+        <field name="name">貸款銀行</field>
+        <field name="sequence">180</field>
+    </record>
+    <record id="party_role_19" model="project.party.role" forcecreate="0">
+        <field name="name">履約保證銀行</field>
+        <field name="sequence">190</field>
+    </record>
+    <record id="party_role_20" model="project.party.role" forcecreate="0">
+        <field name="name">代理人</field>
+        <field name="sequence">200</field>
+    </record>
+    <record id="party_role_21" model="project.party.role" forcecreate="0">
+        <field name="name">相對人</field>
+        <field name="sequence">210</field>
+    </record>
+    <record id="party_role_22" model="project.party.role" forcecreate="0">
+        <field name="name">介紹人</field>
+        <field name="sequence">220</field>
+    </record>
+    <record id="party_role_23" model="project.party.role" forcecreate="0">
+        <field name="name">遺囑執行人</field>
+        <field name="sequence">230</field>
+    </record>
+    <record id="party_role_24" model="project.party.role" forcecreate="0">
+        <field name="name">甲方</field>
+        <field name="sequence">240</field>
+    </record>
+    <record id="party_role_25" model="project.party.role" forcecreate="0">
+        <field name="name">乙方</field>
+        <field name="sequence">250</field>
+    </record>
+    <record id="party_role_26" model="project.party.role" forcecreate="0">
+        <field name="name">信託監察人</field>
+        <field name="sequence">260</field>
+    </record>
+    <record id="party_role_27" model="project.party.role" forcecreate="0">
+        <field name="name">律師</field>
+        <field name="sequence">270</field>
+    </record>
+    <record id="party_role_28" model="project.party.role" forcecreate="0">
+        <field name="name">配偶（請求人）</field>
+        <field name="sequence">280</field>
+    </record>
+    <record id="party_role_29" model="project.party.role" forcecreate="0">
+        <field name="name">配偶（給付人）</field>
+        <field name="sequence">290</field>
+    </record>
+    <record id="party_role_30" model="project.party.role" forcecreate="0">
+        <field name="name">擔保物提供人</field>
+        <field name="sequence">300</field>
+    </record>
+    <record id="party_role_31" model="project.party.role" forcecreate="0">
+        <field name="name">請求權人</field>
+        <field name="sequence">310</field>
+    </record>
+    <record id="party_role_32" model="project.party.role" forcecreate="0">
+        <field name="name">登記名義人</field>
+        <field name="sequence">320</field>
+    </record>
+    <record id="party_role_33" model="project.party.role" forcecreate="0">
+        <field name="name">所有權人</field>
+        <field name="sequence">330</field>
+    </record>
+    <record id="party_role_34" model="project.party.role" forcecreate="0">
+        <field name="name">鄰地所有權人</field>
+        <field name="sequence">340</field>
+    </record>
+    <record id="party_role_35" model="project.party.role" forcecreate="0">
+        <field name="name">起造人</field>
+        <field name="sequence">350</field>
+    </record>
+    <record id="party_role_36" model="project.party.role" forcecreate="0">
+        <field name="name">納稅義務人</field>
+        <field name="sequence">360</field>
+    </record>
+    <record id="party_role_37" model="project.party.role" forcecreate="0">
+        <field name="name">原所有權人</field>
+        <field name="sequence">370</field>
+    </record>
+    <record id="party_role_38" model="project.party.role" forcecreate="0">
+        <field name="name">對方代書</field>
+        <field name="sequence">380</field>
+    </record>
+</odoo>
