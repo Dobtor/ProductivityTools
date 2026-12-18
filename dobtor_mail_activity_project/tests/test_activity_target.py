@@ -230,3 +230,46 @@ class TestActivityTarget(TransactionCase):
             'name': 'Buyer talk', 'channel_type': 'group',
             'channel_member_ids': [Command.create({'partner_id': buyer.id})]})
         self.assertEqual(channel.suggested_project_ids, self.p2)
+
+    # ---------------- 開窗帶了專案，後來清空 ----------------
+    def _open_form(self, **context):
+        wizard = self.env['mail.activity.create.wizard'].with_user(self.staff)
+        action = wizard._delegation_action(context=context)
+        return Form(self.env[action['res_model']].with_user(self.staff).with_context(**action['context']),
+                    view=action['views'][0][0])
+
+    def test_cleared_project_is_not_attached(self):
+        """「完成並安排下一件」會帶入原本的任務；使用者清空專案後，不可以又掛回那個任務。"""
+        context = {'active_model': 'project.task', 'active_id': self.a2.id, 'active_ids': self.a2.ids,
+                   'default_project_id': self.p1.id}
+        form = self._open_form(**context)
+        form.summary = 'Same project'
+        activity = self._create(form)
+        self.assertEqual((activity.res_model, activity.res_id), ('project.task', self.a2.id))
+        form = self._open_form(**context)
+        form.project_id = self.p2
+        form.summary = 'Other project'
+        activity = self._create(form)
+        self.assertEqual((activity.res_id, activity.project_id), (self.b1.id, self.p2), '改選後不可掛回原本的任務')
+        form = self._open_form(**context)
+        form.project_id = self.env['project.project']
+        form.summary = 'General office work'
+        activity = self._create(form)
+        self.assertFalse(activity.res_model or activity.res_id or activity.project_id)
+
+    def test_open_window_shows_the_project_of_the_task(self):
+        """待辦的專案欄位空白時也要帶出任務的專案，否則看起來沒有專案，建立後卻掛在任務上。"""
+        form = self._open_form(active_model='project.task', active_id=self.a2.id, active_ids=self.a2.ids)
+        self.assertEqual(form.project_id, self.p1)
+
+    def test_open_window_keeps_other_documents(self):
+        """原本就沒有專案的單據照舊。"""
+        self.staff.groups_id = [Command.link(self.env.ref('base.group_partner_manager').id)]  # 在聯絡人上排活動需要
+        form = self._open_form(active_model='res.partner', active_id=self.customer.id, active_ids=self.customer.ids)
+        self.assertFalse(form.project_id)
+        form.summary = 'Call'
+        activity = self._create_any(form)
+        self.assertEqual((activity.res_model, activity.res_id), ('res.partner', self.customer.id))
+
+    def _create_any(self, form):
+        return self.env['mail.activity'].browse(form.save().action_create_todo()['infos']['activity_id'])

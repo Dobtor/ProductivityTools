@@ -2,10 +2,10 @@
 """機密案件（可見範圍＝受邀成員）：不讓沒受邀的人從其他紀錄讀到案件的卷號與名稱。
 
 Odoo 的多對一欄位只看「這筆紀錄看不看得到」，名稱一律以 sudo 取得，所以看得到諮詢或待辦的人，
-就會看到它連結的案件名稱。只在裝了本模組時遮蔽，其他客戶的商機與待辦畫面不變。
+就會看到它連結的案件名稱。只在裝了本模組時遮蔽，其他客戶的畫面不變。
 待辦本身的可見範圍在 security/groups.xml。
 """
-from itertools import groupby
+import itertools
 
 from odoo import _, api, models
 from odoo.exceptions import AccessError
@@ -53,86 +53,157 @@ class ProjectProject(models.Model):
             if missing:
                 case.message_subscribe(missing.ids)
 
+
+class Base(models.AbstractModel):
+    """所有連到案件的欄位一律遮蔽，不必逐一列出模型：諮詢、待辦、報價單、工時，
+    以及沒有依賴的模組（例如會議記錄）。只有名稱中途經過 read()／read_group()／匯出時才處理，
+    程式內直接取欄位不受影響。"""
+    _inherit = 'base'
+
     @api.model
-    def _mask_hidden_cases(self, records, fnames, rows):
-        """read()：看不到的案件當作沒有值。"""
-        if 'project_id' not in fnames or self.env.su:
-            return rows
-        hidden = _hidden_case_ids(self.env, records.sudo().project_id.ids)
-        for row in rows if hidden else ():
-            value = row.get('project_id')
-            if value and (value[0] if isinstance(value, tuple) else value) in hidden:
-                row['project_id'] = False
+    def _case_fields(self, names):
+        """names 之中，連到專案的多對一欄位。"""
+        if self.env.su:
+            return []
+        return [name for name in names if name in self._fields and self._fields[name].type == 'many2one'
+                and self._fields[name].comodel_name == 'project.project']
+
+    def _read_format(self, fnames, load='_classic_read'):
+        """看不到的案件當作沒有值。web_read、清單、onchange 也都經過這裡。"""
+        rows = super()._read_format(fnames, load=load)
+        for name in self._case_fields(fnames):
+            def case_id(row, name=name):
+                value = row.get(name)
+                return value[0] if isinstance(value, tuple) else value
+            hidden = _hidden_case_ids(self.env, list({case_id(row) for row in rows if case_id(row)}))
+            for row in rows if hidden else ():
+                if case_id(row) in hidden:
+                    row[name] = False
         return rows
 
     @api.model
-    def _mask_hidden_case_groups(self, groups, groupby_fields):
-        """read_group()：保留分組與筆數（點開要找得到自己的諮詢或待辦），只遮名稱。"""
-        specs = [groupby_fields] if isinstance(groupby_fields, str) else groupby_fields
-        if 'project_id' in specs and not self.env.su:
-            hidden = _hidden_case_ids(
-                self.env, [group['project_id'][0] for group in groups if group.get('project_id')])
+    def read_group(self, domain, fields, groupby, offset=0, limit=None, orderby=False, lazy=True):
+        """保留分組與筆數（點開要找得到自己的諮詢或待辦），只遮名稱。"""
+        groups = super().read_group(
+            domain, fields, groupby, offset=offset, limit=limit, orderby=orderby, lazy=lazy)
+        for name in self._case_fields([groupby] if isinstance(groupby, str) else groupby):
+            hidden = _hidden_case_ids(self.env, [group[name][0] for group in groups if group.get(name)])
             for group in groups:
-                if group.get('project_id') and group['project_id'][0] in hidden:
-                    group['project_id'] = (group['project_id'][0], _('Restricted case'))
+                if group.get(name) and group[name][0] in hidden:
+                    group[name] = (group[name][0], _('Restricted case'))
         return groups
 
-    @api.model
-    def _export_without_hidden_cases(self, records, paths, export):
-        """匯出：看不到的案件留空白。原生會整份匯出失敗，而不是只少那一欄。"""
-        hidden = set()
-        if any(path and path[0] == 'project_id' for path in paths):
-            hidden = _hidden_case_ids(self.env, records.sudo().project_id.ids)
-        if not hidden:
-            return export(records, paths)
-        # 不能把那幾欄換成空路徑：原生最外層會取每個路徑的最後一段。改成匯出其餘欄位再補回空白
-        kept = [index for index, path in enumerate(paths) if not path or path[0] != 'project_id']
+    def _export_rows(self, fields, *, _is_toplevel_call=True):
+        """看不到的案件留空白。原生會整份匯出失敗，而不是只少那一欄。"""
+        names = self._case_fields({path[0] for path in fields if path})
+        hidden = {
+            name: _hidden_case_ids(self.env, self.sudo()[name].ids) for name in names}
+        if not any(hidden.values()):
+            return super()._export_rows(fields, _is_toplevel_call=_is_toplevel_call)
+
+        def blank(record):
+            return tuple(name for name in names if record.sudo()[name].id in hidden[name])
         lines = []
-        for is_hidden, group in groupby(records, lambda record: record.sudo().project_id.id in hidden):
-            group = records.browse([record.id for record in group])
-            if not is_hidden:
-                lines += export(group, paths)
-                continue
-            for row in export(group, [paths[index] for index in kept]) if kept else [[] for _record in group]:
-                line = [''] * len(paths)
+        for blank_names, group in itertools.groupby(self, blank):
+            group = self.browse([record.id for record in group])
+            # 不能換成空路徑：原生最外層會取每個路徑的最後一段。改成匯出其餘欄位再補回空白
+            kept = [index for index, path in enumerate(fields) if not path or path[0] not in blank_names]
+            rows = super(Base, group)._export_rows(
+                [fields[index] for index in kept], _is_toplevel_call=_is_toplevel_call) if kept else [[] for _r in group]
+            for row in rows:
+                line = [''] * len(fields)
                 for index, value in zip(kept, row):
                     line[index] = value
                 lines.append(line)
         return lines
 
 
-class CrmLead(models.Model):
-    _inherit = 'crm.lead'
-
-    def _read_format(self, fnames, load='_classic_read'):
-        return self.env['project.project']._mask_hidden_cases(self, fnames, super()._read_format(fnames, load=load))
-
-    @api.model
-    def read_group(self, domain, fields, groupby, offset=0, limit=None, orderby=False, lazy=True):
-        return self.env['project.project']._mask_hidden_case_groups(super().read_group(
-            domain, fields, groupby, offset=offset, limit=limit, orderby=orderby, lazy=lazy), groupby)
-
-    def _export_rows(self, fields, *, _is_toplevel_call=True):
-        origin = super()._export_rows.__func__
-        return self.env['project.project']._export_without_hidden_cases(
-            self, fields, lambda records, paths: origin(records, paths, _is_toplevel_call=_is_toplevel_call))
-
-
 class MailActivity(models.Model):
     _inherit = 'mail.activity'
 
-    def _read_format(self, fnames, load='_classic_read'):
-        return self.env['project.project']._mask_hidden_cases(self, fnames, super()._read_format(fnames, load=load))
-
     @api.model
-    def read_group(self, domain, fields, groupby, offset=0, limit=None, orderby=False, lazy=True):
-        return self.env['project.project']._mask_hidden_case_groups(super().read_group(
-            domain, fields, groupby, offset=offset, limit=limit, orderby=orderby, lazy=lazy), groupby)
+    def _project_fill_empty(self):
+        """步驟、案件上的待辦一律填上案件，每週待辦依案件分組才完整。"""
+        return True
 
-    def _export_rows(self, fields, *, _is_toplevel_call=True):
-        origin = super()._export_rows.__func__
-        return self.env['project.project']._export_without_hidden_cases(
-            self, fields, lambda records, paths: origin(records, paths, _is_toplevel_call=_is_toplevel_call))
+    def _keep_out_of_hidden_cases(self, previous):
+        """把待辦指到自己看不到的案件：不計入，維持原本的案件。previous：{待辦 id: 原本的案件 id}。
+
+        不擋下動作：會議記錄等流程會替使用者帶入案件，他不一定看得到。以 sudo 帶入的照常。
+        """
+        if self.env.su:
+            return
+        changed = self.sudo().filtered(lambda a: a.project_id.id != previous.get(a.id, False)
+                                       and a.res_model not in ('project.task', 'project.project'))
+        hidden = _hidden_case_ids(self.env, changed.project_id.ids)
+        changed.filtered(lambda a: a.project_id.id in hidden)._project_set(
+            {a.id: previous.get(a.id, False) for a in changed})
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        activities = super().create(vals_list)
+        activities._keep_out_of_hidden_cases({})
+        return activities
+
+    def write(self, vals):
+        if self.env.su or not {'project_id', 'res_model_id', 'res_model', 'res_id', 'target_ref'} & vals.keys():
+            return super().write(vals)
+        previous = {activity.id: activity.project_id.id for activity in self.sudo()}
+        result = super().write(vals)
+        self._keep_out_of_hidden_cases(previous)
+        return result
+
+
+class MailTrackingValue(models.Model):
+    _inherit = 'mail.tracking.value'
+
+    def _hidden_case_trackings(self):
+        """{追蹤值 id: 要遮的欄位 {'old', 'new'}}。追蹤值存的是當時的名稱，輸出時才判斷，舊紀錄也有效。
+
+        case_tracking_for_others：內容由改的人產生、寄給其他人，收件人不一定受邀，所以機密案件一律遮。
+        """
+        trackings = self.sudo().filtered(
+            lambda t: t.field_id.ttype == 'many2one' and t.field_id.relation == 'project.project')
+        ids = {value for t in trackings for value in (t.old_value_integer, t.new_value_integer) if value}
+        if not ids:
+            return {}
+        cases = self.env['project.project'].sudo().browse(ids).exists()
+        if self.env.context.get('case_tracking_for_others'):
+            hidden = set(cases.filtered(lambda case: case.privacy_visibility == 'followers').ids)
+        elif self.env.user._is_superuser():
+            hidden = set()
+        else:  # 追蹤值一定以 sudo 讀，所以要換回使用者本人的權限
+            hidden = _hidden_case_ids(self.env(su=False), cases.ids)
+        # 已刪除的案件無從判斷是不是機密，一併遮
+        hidden |= ids - set(cases.ids)
+        return {t.id: {side for side in ('old', 'new') if t['%s_value_integer' % side] in hidden} for t in trackings}
+
+    def _tracking_value_format(self):
+        formatted = super()._tracking_value_format()
+        hidden = self._hidden_case_trackings()
+        for values in formatted:
+            for side in hidden.get(values['id'], ()):
+                values['%sValue' % side]['value'] = _('Restricted case')
+        return formatted
+
+
+class MailThread(models.AbstractModel):
+    _inherit = 'mail.thread'
+
+    def _notify_by_email_prepare_rendering_context(self, message, *args, **kwargs):
+        return super(MailThread, self.with_context(
+            case_tracking_for_others=True))._notify_by_email_prepare_rendering_context(message, *args, **kwargs)
+
+    def _generate_tracking_message(self, message, return_line='\n'):
+        """推播通知：原生直接取追蹤值的文字，不經過格式化。"""
+        text = super()._generate_tracking_message(message, return_line)
+        trackings = message.sudo().with_context(case_tracking_for_others=True).tracking_value_ids
+        for tracking_id, sides in trackings._hidden_case_trackings().items():
+            tracking = trackings.browse(tracking_id)
+            for side in sides:
+                if tracking['%s_value_char' % side]:
+                    text = text.replace(tracking['%s_value_char' % side], _('Restricted case'))
+        return text
 
 
 class IrRule(models.Model):
@@ -141,7 +212,8 @@ class IrRule(models.Model):
     def _make_access_error(self, operation, records):
         """開發者模式的權限錯誤會列出紀錄名稱，任何員工在網址加上 debug 與案件編號就讀得到案名。"""
         error = super()._make_access_error(operation, records)
-        if records._name not in ('project.project', 'project.task', 'project.milestone', 'project.party'):
+        if records._name not in (
+                'project.project', 'project.task', 'project.milestone', 'project.party', 'mail.activity'):
             return error
         message = error.args[0]
         for record in records[:6].sudo():

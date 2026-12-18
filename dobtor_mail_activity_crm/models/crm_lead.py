@@ -189,6 +189,11 @@ class CrmLead(models.Model):
 
     # ========== 工時遷移 ==========
 
+    @api.model
+    def _project_name_for_note(self, project):
+        """寫在商機備註裡的專案名稱。看得到商機的人不一定看得到專案，僅受邀者可見的專案不寫名稱。"""
+        return _('restricted project') if project.privacy_visibility == 'followers' else project.name
+
     def _get_lead_timesheets(self, lead, project):
         """取得商機在指定專案下、可搬的工時記錄
 
@@ -214,7 +219,7 @@ class CrmLead(models.Model):
         if not new_project.allow_timesheets:
             lead.message_post(
                 body=_('Timesheet migration skipped: project "%(project)s" does not have timesheets enabled.',
-                       project=new_project.name),
+                       project=self._project_name_for_note(new_project)),
                 message_type='comment',
                 subtype_xmlid='mail.mt_note',
             )
@@ -223,7 +228,7 @@ class CrmLead(models.Model):
         if not new_project.account_id or not new_project.account_id.active:
             lead.message_post(
                 body=_('Timesheet migration skipped: project "%(project)s" is missing a valid analytic account.',
-                       project=new_project.name),
+                       project=self._project_name_for_note(new_project)),
                 message_type='comment',
                 subtype_xmlid='mail.mt_note',
             )
@@ -251,8 +256,8 @@ class CrmLead(models.Model):
         lead.message_post(
             body=_('Migrated %(count)s timesheet entries from project "%(old)s" to "%(new)s".',
                    count=len(timesheets),
-                   old=old_project.name,
-                   new=new_project.name),
+                   old=self._project_name_for_note(old_project),
+                   new=self._project_name_for_note(new_project)),
             message_type='comment',
             subtype_xmlid='mail.mt_note',
         )
@@ -266,7 +271,7 @@ class CrmLead(models.Model):
         lead.message_post(
             body=_('Project removed. %(count)s timesheet entries remain in project "%(project)s".',
                    count=len(timesheets),
-                   project=old_project.name),
+                   project=self._project_name_for_note(old_project)),
             message_type='comment',
             subtype_xmlid='mail.mt_note',
         )

@@ -399,7 +399,8 @@ class TestProgressTriggers(ProgressCase):
 
     def test_todo_on_task_belongs_to_the_tasks_project(self):
         todo = self._todo('T', 1, record=self._step('Mine', 9))
-        self.assertFalse(todo.project_id, '專案欄位空白也要歸到任務的專案')
+        if not todo._project_fill_empty():  # 行業模組可以選擇一律填上
+            self.assertFalse(todo.project_id, '專案欄位空白也要歸到任務的專案')
         self.assertEqual(self._next(), 'T')
         todo.project_id = self.second
         self.assertEqual((self._next(), self._next(self.second)), ('T', ''), '任務的專案優先')
@@ -556,3 +557,76 @@ class TestProgressTriggers(ProgressCase):
         self.assertEqual(self.project.attention, 'overdue')
         self.assertTrue({self.project.id, self.second.id, paused.id} <= set(refreshed))
         self.assertFalse({closed.id, folded.id} & set(refreshed), '只處理未結案專案')
+
+
+@tagged('post_install', '-at_install')
+class TestProjectFollowsDocument(ProgressCase):
+    """待辦掛在任務或專案上時，專案欄位以文件為準；依專案分組、下一步與權限才會一致。"""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.second = cls._project('Second case')
+
+    def _check(self, todo, project):
+        self.env.flush_all()
+        self.env.invalidate_all()
+        self.assertEqual(todo.project_id, project)
+        other = (self.project | self.second) - project
+        self.assertEqual((project.next_activity_id, other.next_activity_id), (todo, todo.browse()))
+
+    def test_task_moves_with_subtasks(self):
+        step = self._step('A', 5)
+        child = self._step('A.1', 5, parent_id=step.id)
+        grandchild = self._step('A.1.1', 5, parent_id=child.id)
+        todo = self._todo('T', 1, record=grandchild, project_id=self.project.id)
+        done = self._todo('Done', 1, record=step, project_id=self.project.id)
+        untagged = self._todo('Untagged', 3, record=step)
+        kept_empty = not untagged.project_id
+        self._finish(done)
+        self._check(todo, self.project)
+        step.project_id = self.second
+        self.assertEqual(grandchild.project_id, self.second, '前提：子任務跟著走')
+        self._check(todo, self.second)
+        self.assertEqual(done.project_id, self.second, '已完成的也跟著走')
+        if kept_empty:
+            self.assertFalse(untagged.project_id, '原本沒填專案的不主動補')
+
+    def test_task_becomes_private(self):
+        step = self._step('A', 5)
+        todo = self._todo('T', 1, record=step, project_id=self.project.id)
+        step.sudo().write({'project_id': False})
+        self.env.flush_all()
+        self.assertFalse(todo.project_id)
+        self.assertFalse(self.project.next_activity_id)
+
+    def test_transfer(self):
+        step, target = self._step('A', 5), self._step('B', 5, project=self.second)
+        todo = self._todo('T', 1, record=step, project_id=self.project.id)
+        self.env['mail.activity.transfer.wizard'].with_user(self.user).with_context(
+            default_activity_id=todo.id).create({'target_ref': 'project.task,%s' % target.id}).action_transfer()
+        self._check(todo, self.second)
+        todo.target_ref = 'project.task,%s' % step.id
+        self._check(todo, self.project)
+        partner = self.env['res.partner'].create({'name': 'X'})
+        todo.write({'res_model_id': self.env['ir.model']._get_id('res.partner'), 'res_id': partner.id})
+        self.env.flush_all()
+        self.assertFalse(todo.project_id, '專案是由原本的文件帶來的，移走後不留著')
+        self.assertFalse(self.project.next_activity_id)
+
+    def test_own_project_is_kept_on_other_documents(self):
+        """沒有專案的文件：使用者自己填的專案保留。"""
+        partner = self.env['res.partner'].create({'name': 'X'})
+        todo = self._todo('T', 1, record=False, project_id=self.project.id)
+        todo.write({'res_model_id': self.env['ir.model']._get_id('res.partner'), 'res_id': partner.id})
+        self._check(todo, self.project)
+        todo.project_id = self.second
+        self._check(todo, self.second)
+
+    def test_mismatch_is_corrected(self):
+        """直接改成別的專案，或建立時就不一致：以文件為準。"""
+        step = self._step('A', 5)
+        todo = self._todo('T', 1, record=step, project_id=self.second.id)
+        self._check(todo, self.project)
+        todo.project_id = self.second
+        self._check(todo, self.project)
