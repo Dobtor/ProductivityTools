@@ -365,7 +365,17 @@ class TestProjectStep(TransactionCase):
         self.assertEqual(todos.mapped('summary'), ['Prepare 1', 'Prepare 2'])
         self.assertEqual((todos[0].user_id, todos[0].urgency), (self.plain, 'urgent'))
         self.assertEqual(steps[2].activity_plan_id, self.plans[2])
-        self.assertFalse(steps[2].todo_applied, '套的是別的範本，自己的範本輪到時仍要套用')
+        self.assertTrue(steps[2].todo_applied)
+
+    def test_single_step_with_other_plan_not_repeated_on_turn(self):
+        """套的是別的範本也算套過，輪到時不再自動套用自己的範本。"""
+        steps = self._apply()
+        self._step_wizard(steps[1], plan_id=self.plans[2].id).action_apply()
+        self.assertEqual(self._todos(steps[1]).mapped('summary'), ['File 0'])
+        self.assertEqual(steps[1].activity_plan_id, self.plans[1])
+        self._finish(steps[0])
+        self.assertEqual(steps[1].stage_id.step_state, 'doing')
+        self.assertEqual(self._todos(steps[1]).mapped('summary'), ['File 0'])
 
     def test_single_step_not_repeated_on_turn(self):
         steps = self._apply()

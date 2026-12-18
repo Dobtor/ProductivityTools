@@ -45,9 +45,8 @@ class ActivityPlanApply(models.TransientModel):
             'deadline': line.date_deadline, 'urgency': line.urgency} for line in lines])
         if not task.activity_plan_id:
             task.activity_plan_id = self.plan_id
-        # 套用的是別的範本時，輪到這一步仍會自動套用它自己的範本
-        if task.activity_plan_id == self.plan_id:
-            task.todo_applied = True
+        # 手動套過就算套過（不論哪一份範本），輪到這一步時不再自動建立
+        task.todo_applied = True
         return {'type': 'ir.actions.act_window_close'}
 
 
