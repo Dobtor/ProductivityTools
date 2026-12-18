@@ -120,30 +120,12 @@
                         <page name="parties" string="Parties">
                             <!-- 未立案用前者；立案後直接讀寫案件的同一份 -->
                             <div invisible="has_project">
-                                <field name="party_ids">
-                                <list editable="bottom">
-                                    <field name="sequence" widget="handle"/>
-                                    <field name="partner_id" string="Name / Company" required="not contact_name"/>
-                                    <field name="contact_name" string="Name Only" required="not partner_id" optional="show"/>
-                                    <field name="role_id" string="Role" options="{'no_create': True, 'no_open': True}"/>
-                                    <field name="note" string="Remarks" optional="show"/>
-                                    <field name="phone" string="Phone" optional="show"/>
-                                    <field name="is_main" string="Main Contact"/>
-                                </list>
-                                </field>
+                                <field name="party_ids"
+                                       context="{'land_ui': True, 'list_view_ref': 'dobtor_land_administration_agent.party_rows_view_list', 'kanban_view_ref': 'dobtor_land_administration_agent.party_rows_view_kanban', 'form_view_ref': 'dobtor_land_administration_agent.party_rows_view_form'}"/>
                             </div>
                             <div invisible="not has_project">
-                                <field name="project_party_ids">
-                                <list editable="bottom">
-                                    <field name="sequence" widget="handle"/>
-                                    <field name="partner_id" string="Name / Company" required="not contact_name"/>
-                                    <field name="contact_name" string="Name Only" required="not partner_id" optional="show"/>
-                                    <field name="role_id" string="Role" options="{'no_create': True, 'no_open': True}"/>
-                                    <field name="note" string="Remarks" optional="show"/>
-                                    <field name="phone" string="Phone" optional="show"/>
-                                    <field name="is_main" string="Main Contact"/>
-                                </list>
-                                </field>
+                                <field name="project_party_ids"
+                                       context="{'land_ui': True, 'list_view_ref': 'dobtor_land_administration_agent.party_rows_view_list', 'kanban_view_ref': 'dobtor_land_administration_agent.party_rows_view_kanban', 'form_view_ref': 'dobtor_land_administration_agent.party_rows_view_form'}"/>
                             </div>
                         </page>
                         <page name="visit" string="Visit Record">

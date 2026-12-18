@@ -2,6 +2,8 @@
 """案件＝project.project。只有地政畫面的顯示與用語；計算與流程都在 dobtor_mail_activity_project。"""
 import re
 
+from lxml import etree
+
 from odoo import _, api, fields, models
 from odoo.tools import LazyTranslate
 
@@ -25,6 +27,16 @@ LAND_SELECTIONS = {
     'dobtor.project.template.line': {'step_role': ROLES, 'basis': BASIS},
     'dobtor.project.template.apply.line': {'basis': BASIS},
 }
+# 變更紀錄的欄位名稱：{模型: {欄位: 說法}}
+TRACKING_LABELS = {
+    'project.project': {
+        'name': _lt('Case Name'), 'project_ref': _lt('Case No.'), 'project_type_id': _lt('Case Type'),
+        'partner_id': _lt('Main Client'), 'user_id': _lt('Land Agent in Charge'), 'assistant_id': _lt('Assistant'),
+        'stage_id': _lt('Stage'), 'date': _lt('Planned End')},
+    'project.task': {
+        'name': _lt('Step'), 'project_id': _lt('Case'), 'user_ids': _lt('Person in Charge'), 'stage_id': _lt('Status'),
+        'milestone_id': _lt('Installment / Milestone'), 'date_deadline': _lt('Planned Completion')},
+}
 GENERIC_WORDS = re.compile(r'project|task|opportunit|專案|任務|商機', re.I)
 
 
@@ -40,7 +52,21 @@ class Base(models.AbstractModel):
                 view_ids and self.env['ir.model.data'].sudo().search_count([
                     ('module', '=', MODULE), ('model', '=', 'ir.ui.view'), ('res_id', 'in', view_ids)], limit=1)):
             self = self.with_context(land_ui=True)
+            result = super().get_views(views, options)
+            for view in result['views'].values():
+                self._land_list_labels(etree.fromstring(view['arch']), self._name, result['models'])
+            return result
         return super().get_views(views, options)
+
+    @api.model
+    def _land_list_labels(self, node, model, models):
+        """清單標題的提示用的是欄位原文（例如「專案編號」），改成視圖上寫的名稱。"""
+        for child in node.iterchildren(tag=etree.Element):
+            fields_info = (models.get(model) or {}).get('fields', {})
+            info = fields_info.get(child.get('name')) if child.tag == 'field' else None
+            if info and node.tag == 'list' and child.get('string'):
+                fields_info[child.get('name')] = dict(info, string=child.get('string'))
+            self._land_list_labels(child, info and info.get('relation') or model, models)
 
     @api.model
     def fields_get(self, allfields=None, attributes=None):
@@ -154,6 +180,9 @@ class ProjectProject(models.Model):
                 return stages
         return super()._get_standard_step_stages()
 
+    def _creation_message(self):
+        return _("Case opened") if self._is_land_case() else super()._creation_message()
+
     # ------------------------------------------------------------------ 開啟畫面
     def _is_land_case(self):
         """是否用地政畫面：從地政選單進來（land_ui），或地政同仁開啟有案由的專案。"""
@@ -216,3 +245,37 @@ class ProjectProject(models.Model):
             'domain': [('project_id', '=', self.id)],
             'context': {'default_project_id': self.id, 'active_id': self.id, 'land_ui': True},
         }
+
+
+class MailTrackingValue(models.Model):
+    _inherit = 'mail.tracking.value'
+
+    def _tracking_value_format_model(self, model):
+        """案件與步驟的變更紀錄用畫面上的欄位名稱；只有地政同仁看到的不同。"""
+        formatted = super()._tracking_value_format_model(model)
+        labels = TRACKING_LABELS.get(model)
+        if labels and self.env.user.has_group(MODULE + '.group_land_user'):
+            records = self.env[model].browse(self.mail_message_id.mapped('res_id')).exists().sudo()
+            projects = records if model == 'project.project' else records.project_id
+            if projects and all(project.project_type_id for project in projects):
+                for value in formatted:
+                    if value['fieldName'] in labels:
+                        value['changedField'] = self.env._(labels[value['fieldName']])
+        return formatted
+
+
+class ResPartner(models.Model):
+    _inherit = 'res.partner'
+
+    def action_view_related_projects(self):
+        """地政同仁從聯絡人看到的是案件與諮詢，用關係人總表的欄位與用語。"""
+        if not self.env.user.has_group(MODULE + '.group_land_user'):
+            return super().action_view_related_projects()
+        self.ensure_one()
+        action = self.env['ir.actions.act_window']._for_xml_id(MODULE + '.party_action')
+        action.update({
+            'name': _("%(name)s's Related Cases", name=self.display_name),
+            'domain': self._party_domain(),
+            'context': {'land_ui': True},
+        })
+        return action
