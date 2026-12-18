@@ -337,6 +337,25 @@ class TestConfidential(ConfidentialCase):
             with self.assertRaises(AccessError):
                 self._as(self.outsider, todo).export_data(['summary'])
 
+    def test_todo_labels(self):
+        """卡片上的案件名稱：自己的待辦看得到，但沒受邀就不顯示案件；快取裡有 sudo 讀過的名稱也一樣。"""
+        case_todo, standalone = self.env['mail.activity'].create([{
+            'summary': 'Own', 'user_id': self.outsider.id, 'date_deadline': fields.Date.today(), **target} for target in (
+                {'res_model_id': self.env['ir.model']._get_id('project.project'), 'res_id': self.case.id},
+                {'project_id': self.case.id})])
+        # 原生會讓負責人追蹤待辦的文件；收回邀請後待辦還在
+        self.case.message_unsubscribe(self.outsider.partner_id.ids)
+        own = self._as(self.outsider, case_todo | standalone)
+        self.case.sudo().display_name  # 讓快取留有名稱
+        self.assertEqual(own.mapped('project_label'), [False, False])
+        rows = own.web_read({'project_label': {}, 'step_label': {}})
+        self.assertEqual([row['project_label'] for row in rows], [False, False])
+        for user in (self.agent, self.boss):
+            # 掛在諮詢上的待辦顯示諮詢名稱，不在這裡比對
+            for todo in self._as(user, self.todos[:3] | case_todo | standalone):
+                self.assertEqual(todo.project_label, 'SECRET-1 SECRETNAME', todo.summary)
+            self.assertEqual(self._as(user, self.todos[1]).step_label, 'SECRETSTEP')
+
     def test_own_todo_on_a_case_without_invitation(self):
         """原生：自己的待辦一定看得到，包括文件名稱（不然不知道要做什麼）；案件欄位仍不顯示。"""
         standalone, on_step = self.todos[2], self.todos[1]
