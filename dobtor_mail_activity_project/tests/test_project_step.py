@@ -122,6 +122,20 @@ class TestProjectStep(TransactionCase):
         self.assertEqual(lines.mapped('apply_todo'), [True, True, True, False])
         self.assertTrue(all(lines.mapped('selected')) and not any(lines.mapped('exists')))
 
+    def test_defaults_of_calling_action_are_ignored(self):
+        """清單動作的 default_user_id 不可清掉專案的負責人，也不可變成待辦的負責人。"""
+        context = {'default_user_id': False, 'default_date_start': '2020-01-01', 'default_name': 'X'}
+        project = self.project.with_user(self.helper).with_context(**context)
+        wizard = self.env['dobtor.project.template.apply'].with_user(self.helper).with_context(**context).browse(
+            project.action_apply_project_template()['res_id'])
+        self.assertEqual((wizard.user_id, wizard.date_start), (self.boss, START))
+        wizard.action_apply()
+        self.env.invalidate_all()
+        self.assertEqual(self.project.user_id, self.boss)
+        steps = self.project._step_tasks()
+        self.assertEqual(steps[0].name, 'Sign')
+        self.assertEqual(self._todos(steps[0])[0].user_id, self.boss)
+
     def test_form_recompute_and_save(self):
         """在視窗改開始日、負責人、範本：明細跟著變，存檔後唯讀欄位沒有遺失。"""
         other = self.template.copy({'name': 'Short', 'line_ids': [Command.create({'plan_id': self.plans[2].id, 'basis': 'start', 'offset_days': 0})]})
@@ -175,6 +189,14 @@ class TestProjectStep(TransactionCase):
                          [('First', START), ('Second', date(2027, 1, 8))])
         self.assertEqual([t.milestone_id.name for t in steps], ['First', 'Second', 'Second', False])
         self.assertTrue(self.project.allow_milestones and self.project.allow_task_dependencies)
+
+    def test_project_period(self):
+        """沒填期間時由最後一步決定；已填的不改。"""
+        project = self._project('No period', date_start=False, date=False)
+        self._apply(project)
+        self.assertEqual((project.date_start, project.date), (START, date(2027, 1, 11)))
+        self._apply()
+        self.assertEqual((self.project.date_start, self.project.date), (START, date(2027, 12, 31)))
 
     def test_existing_milestone(self):
         later, earlier = self.env['project.milestone'].create([
@@ -236,6 +258,8 @@ class TestProjectStep(TransactionCase):
     # ===== 階段 =====
 
     def test_standard_stages(self):
+        # 行業模組可能在選類型時就給了階段
+        self.project.type_ids = False
         self.env['project.task.type'].search([('step_state', '!=', False)]).step_state = False
         steps = self._apply()
         stages = self.project.type_ids.sorted()
@@ -248,7 +272,8 @@ class TestProjectStep(TransactionCase):
         self.assertEqual(other.type_ids, self.project.type_ids, '沿用同一組，不重複建立')
 
     def test_project_with_own_stages_is_untouched(self):
-        own = self.env['project.task.type'].create({'name': 'Mine', 'project_ids': [Command.link(self.project.id)]})
+        own = self.env['project.task.type'].create({'name': 'Mine', 'user_id': False})
+        self.project.type_ids = own
         steps = self._apply()
         self.assertEqual(self.project.type_ids, own)
         self.assertEqual(steps.stage_id, own)
@@ -365,7 +390,17 @@ class TestProjectStep(TransactionCase):
         self.assertEqual(todos.mapped('summary'), ['Prepare 1', 'Prepare 2'])
         self.assertEqual((todos[0].user_id, todos[0].urgency), (self.plain, 'urgent'))
         self.assertEqual(steps[2].activity_plan_id, self.plans[2])
-        self.assertFalse(steps[2].todo_applied, '套的是別的範本，自己的範本輪到時仍要套用')
+        self.assertTrue(steps[2].todo_applied)
+
+    def test_single_step_with_other_plan_not_repeated_on_turn(self):
+        """套的是別的範本也算套過，輪到時不再自動套用自己的範本。"""
+        steps = self._apply()
+        self._step_wizard(steps[1], plan_id=self.plans[2].id).action_apply()
+        self.assertEqual(self._todos(steps[1]).mapped('summary'), ['File 0'])
+        self.assertEqual(steps[1].activity_plan_id, self.plans[1])
+        self._finish(steps[0])
+        self.assertEqual(steps[1].stage_id.step_state, 'doing')
+        self.assertEqual(self._todos(steps[1]).mapped('summary'), ['File 0'])
 
     def test_single_step_not_repeated_on_turn(self):
         steps = self._apply()
