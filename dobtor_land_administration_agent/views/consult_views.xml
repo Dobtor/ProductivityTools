@@ -91,7 +91,8 @@
                     <widget name="web_ribbon" title="Not Engaged" bg_color="text-bg-danger" invisible="active"/>
                     <div class="oe_title">
                         <label for="name" string="What does the client need?"/>
-                        <h1><field name="name" options="{'line_breaks': False}" widget="text" class="text-break"
+                        <!-- 必填沒填時的提示會列出欄位名稱，所以標籤也要給 -->
+                        <h1><field name="name" string="What does the client need?" options="{'line_breaks': False}" widget="text" class="text-break"
                                    placeholder="e.g. Inheritance registration"/></h1>
                     </div>
                     <group>
@@ -120,7 +121,7 @@
                         <page name="parties" string="Parties">
                             <!-- 未立案用前者；立案後直接讀寫案件的同一份 -->
                             <div invisible="has_project">
-                                <field name="party_ids">
+                                <field name="party_ids" string="Parties">
                                 <list editable="bottom">
                                     <field name="sequence" widget="handle"/>
                                     <field name="partner_id" string="Name / Company" required="not contact_name"/>
@@ -133,7 +134,7 @@
                                 </field>
                             </div>
                             <div invisible="not has_project">
-                                <field name="project_party_ids">
+                                <field name="project_party_ids" string="Parties">
                                 <list editable="bottom">
                                     <field name="sequence" widget="handle"/>
                                     <field name="partner_id" string="Name / Company" required="not contact_name"/>
