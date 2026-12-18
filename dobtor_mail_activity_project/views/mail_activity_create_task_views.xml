@@ -1,3 +1,71 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
+
+    <!-- 交辦視窗：獨立視圖，不繼承「建立待辦」，原本的視窗與其他模組加的欄位都不受影響 -->
+    <record id="mail_activity_create_wizard_view_form_delegate" model="ir.ui.view">
+        <field name="name">mail.activity.create.wizard.form.delegate</field>
+        <field name="model">mail.activity.create.wizard</field>
+        <field name="priority">100</field>
+        <field name="arch" type="xml">
+            <form string="Delegate">
+                <field name="delegation_mode" invisible="1"/>
+                <field name="project_candidate_ids" invisible="1"/>
+                <field name="res_model" invisible="1"/>
+                <field name="res_model_id" invisible="1"/>
+                <field name="res_ids" invisible="1"/>
+                <field name="res_known" invisible="1"/>
+                <field name="source_message_id" invisible="1"/>
+                <field name="activity_type_id" invisible="1"/>
+                <div class="oe_title">
+                    <label for="summary" string="What needs to be done"/>
+                    <h1><field name="summary" required="1" placeholder="e.g. Collect the signed documents"/></h1>
+                </div>
+                <group>
+                    <group name="delegate_target">
+                        <field name="project_id" string="Project" required="delegation_mode == 'limited'"
+                               domain="[('id', 'in', project_candidate_ids)] if delegation_mode == 'limited' else []"
+                               options="{'no_create': True, 'no_open': True}"/>
+                        <field name="task_id" string="Task" placeholder="Not linked to a task"
+                               domain="[('project_id', '=', project_id), ('parent_id', '=', False), ('state', 'not in', ['1_done', '1_canceled']), '|', ('stage_id', '=', False), ('stage_id.step_state', '!=', 'done')]"
+                               options="{'no_create': True, 'no_open': True}"/>
+                        <field name="partner_id" string="Customer" options="{'no_create': True, 'no_open': True}"/>
+                    </group>
+                    <group name="delegate_assignment">
+                        <field name="activity_user_id" string="Assign To" widget="many2one_avatar_user"
+                               options="{'no_create': True}"/>
+                        <field name="date_deadline" string="Needed By" required="1"/>
+                        <field name="urgency" string="Urgency" widget="radio" options="{'horizontal': true}"/>
+                    </group>
+                </group>
+                <field name="note" placeholder="Additional notes"/>
+                <footer>
+                    <button string="Delegate" name="action_create_todo" type="object" class="btn-primary"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- 精簡卡片：顯示專案與任務名稱；看不到或沒有專案時維持相關文件 -->
+    <record id="mail_activity_view_kanban_compact_project" model="ir.ui.view">
+        <field name="name">mail.activity.kanban.compact.project</field>
+        <field name="model">mail.activity</field>
+        <field name="inherit_id" ref="dobtor_mail_activity.mail_activity_view_kanban_compact"/>
+        <field name="arch" type="xml">
+            <xpath expr="//templates" position="before">
+                <field name="project_label"/>
+                <field name="step_label"/>
+            </xpath>
+            <xpath expr="//div[@name='activity_card_relation']/a" position="replace">
+                <a t-if="record.project_label.raw_value" name="action_open_document" type="object" title="Open Document">
+                    <div>Project: <field name="project_label"/></div>
+                    <div t-if="record.step_label.raw_value">Task: <field name="step_label"/></div>
+                </a>
+                <a t-elif="record.res_document_display.raw_value" name="action_open_document" type="object" title="Open Document">
+                    <field name="res_document_display"/>
+                </a>
+            </xpath>
+        </field>
+    </record>
+
 </odoo>

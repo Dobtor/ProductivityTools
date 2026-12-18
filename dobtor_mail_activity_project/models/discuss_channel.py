@@ -42,7 +42,8 @@ class DiscussChannel(models.Model):
         """客戶參與中的專案；由人確認後才連結。"""
         return [
             ('id', 'not in', self.project_ids.ids),
-            ('partner_id', 'child_of', customer.commercial_partner_id.ids),
+            '|', ('partner_id', 'child_of', customer.commercial_partner_id.ids),
+            ('party_ids.partner_id', '=', customer.id),
         ]
 
     # ------------------------------------------------------------------
@@ -136,6 +137,15 @@ class DiscussChannel(models.Model):
     def _check_linked_projects(self, projects):
         """只能連結自己看得到的專案，否則可藉編號從說明讀到名稱。"""
         projects.with_env(self.env).check_access('read')
+
+    def _linked_projects_for_todo(self):
+        """由訊息建立待辦時可選的專案：自己看得到的，進行中的排前面（預設第一個）。"""
+        self.ensure_one()
+        # 討論串沒有自己的連結時，用上層頻道的
+        channel = self.sudo()
+        linked = channel.project_ids or channel.parent_channel_id.project_ids
+        return linked.with_env(self.env)._filtered_access('read').sorted(
+            lambda project: (project._progress_state() == 'closed', project.id))
 
     def action_open_discuss(self):
         self.ensure_one()
