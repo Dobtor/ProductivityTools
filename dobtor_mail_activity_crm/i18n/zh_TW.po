@@ -403,3 +403,9 @@ msgstr "略過工時遷移：專案「%(project)s」缺少有效的分析帳戶�
 #: model:ir.model.fields.selection,name:dobtor_mail_activity_crm.selection__account_analytic_line__lead_state__won
 msgid "Won"
 msgstr "成交"
+
+#. module: dobtor_mail_activity_crm
+#. odoo-python
+#: code:addons/dobtor_mail_activity_crm/models/crm_lead.py:0
+msgid "restricted project"
+msgstr "限制存取的專案"

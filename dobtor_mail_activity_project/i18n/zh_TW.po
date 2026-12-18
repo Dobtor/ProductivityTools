@@ -254,6 +254,11 @@ msgid "Any Project"
 msgstr "任一專案"
 
 #. module: dobtor_mail_activity_project
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_dobtor_activity_plan_apply__applied
+msgid "Applied"
+msgstr "已套用"
+
+#. module: dobtor_mail_activity_project
 #: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_dobtor_project_template_apply_line__selected
 #: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_project.activity_plan_apply_view_form
 #: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_project.project_template_apply_view_form
@@ -1445,6 +1450,11 @@ msgid "Show Party Fields"
 msgstr "顯示關係人欄位"
 
 #. module: dobtor_mail_activity_project
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_discuss_channel__show_project_links
+msgid "Show Project Links"
+msgstr "顯示專案連結"
+
+#. module: dobtor_mail_activity_project
 #: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_project.activity_cost_coverage_wizard_view_form
 msgid ""
 "Simple version: no leave, overtime or accrual breakdown. With the Timesheet Cost module, use\n"
@@ -1674,6 +1684,12 @@ msgid ""
 "These roles are already in use and cannot be deleted. Archive them instead: "
 "%(roles)s"
 msgstr "下列角色已被使用，不能刪除，請改為封存：%(roles)s"
+
+#. module: dobtor_mail_activity_project
+#. odoo-python
+#: code:addons/dobtor_mail_activity_project/wizards/activity_plan_apply.py:0
+msgid "These to-dos have already been created."
+msgstr "這些待辦已經建立過了。"
 
 #. module: dobtor_mail_activity_project
 #: model:ir.model.fields.selection,name:dobtor_mail_activity_project.selection__project_project__waiting_for__third_party
@@ -2010,6 +2026,12 @@ msgstr "工作天數"
 #: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_dobtor_project_template_line__offset_days
 msgid "Working Days After"
 msgstr "隔幾個工作天"
+
+#. module: dobtor_mail_activity_project
+#. odoo-python
+#: code:addons/dobtor_mail_activity_project/wizards/project_template_apply.py:0
+msgid "You are not allowed to read the selected record."
+msgstr "你沒有權限讀取選取的資料。"
 
 #. module: dobtor_mail_activity_project
 #. odoo-python

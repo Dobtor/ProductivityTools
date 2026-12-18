@@ -23,6 +23,12 @@ msgid "%(case)s Timeline"
 msgstr "%(case)s 時程"
 
 #. module: dobtor_land_administration_agent
+#. odoo-python
+#: code:addons/dobtor_land_administration_agent/models/project_project.py:0
+msgid "%(name)s's Related Cases"
+msgstr "%(name)s 的相關案件"
+
+#. module: dobtor_land_administration_agent
 #: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.consult_view_kanban
 msgid "<i class=\"fa fa-map-signs me-1 text-muted\" title=\"Source\"/>"
 msgstr "<i class=\"fa fa-map-signs me-1 text-muted\" title=\"來源\"/>"
@@ -204,6 +210,7 @@ msgstr "已取消"
 #: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.land_todo_view_form
 #: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.land_todo_view_list
 #: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.land_todo_view_search
+#: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.party_view_kanban
 #: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.party_view_list
 #: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.party_view_search
 msgid "Case"
@@ -220,11 +227,15 @@ msgid "Case Has Timeline"
 msgstr "案件有時程"
 
 #. module: dobtor_land_administration_agent
+#. odoo-python
+#: code:addons/dobtor_land_administration_agent/models/project_project.py:0
 #: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.case_view_form
 msgid "Case Name"
 msgstr "案件名稱"
 
 #. module: dobtor_land_administration_agent
+#. odoo-python
+#: code:addons/dobtor_land_administration_agent/models/project_project.py:0
 #: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.case_view_form
 #: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.case_view_kanban
 #: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.case_view_list
@@ -251,6 +262,7 @@ msgstr "案件階段"
 #. module: dobtor_land_administration_agent
 #. odoo-python
 #: code:addons/dobtor_land_administration_agent/models/crm_lead.py:0
+#: code:addons/dobtor_land_administration_agent/models/project_project.py:0
 #: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.case_type_view_list
 #: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.case_type_view_search
 #: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.case_view_form
@@ -260,6 +272,7 @@ msgstr "案件階段"
 #: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.consult_view_form
 #: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.consult_view_list
 #: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.consult_view_search
+#: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.party_view_kanban
 #: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.party_view_list
 #: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.party_view_search
 #: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.step_template_view_form
@@ -273,6 +286,12 @@ msgstr "案由"
 #: model:ir.ui.menu,name:dobtor_land_administration_agent.menu_land_case_type
 msgid "Case Types"
 msgstr "案由"
+
+#. module: dobtor_land_administration_agent
+#. odoo-python
+#: code:addons/dobtor_land_administration_agent/models/project_project.py:0
+msgid "Case opened"
+msgstr "已建立案件"
 
 #. module: dobtor_land_administration_agent
 #. odoo-python
@@ -431,6 +450,11 @@ msgid "Consultations"
 msgstr "諮詢"
 
 #. module: dobtor_land_administration_agent
+#: model:ir.model,name:dobtor_land_administration_agent.model_res_partner
+msgid "Contact"
+msgstr "聯絡人"
+
+#. module: dobtor_land_administration_agent
 #: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.land_todo_view_form
 msgid "Continue with New To-do"
 msgstr "延續新增待辦"
@@ -571,7 +595,12 @@ msgstr "今天到期"
 #. module: dobtor_land_administration_agent
 #: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.consult_view_form
 msgid "Email"
-msgstr "Email"
+msgstr "電子郵件"
+
+#. module: dobtor_land_administration_agent
+#: model:ir.model,name:dobtor_land_administration_agent.model_mail_thread
+msgid "Email Thread"
+msgstr ""
 
 #. module: dobtor_land_administration_agent
 #: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.consult_view_search
@@ -696,6 +725,8 @@ msgid "In which situation this template applies"
 msgstr "什麼情形用這份範本"
 
 #. module: dobtor_land_administration_agent
+#. odoo-python
+#: code:addons/dobtor_land_administration_agent/models/project_project.py:0
 #: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.case_template_apply_view_form
 #: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.step_template_view_form
 #: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.step_view_form
@@ -745,13 +776,21 @@ msgid "Linked cases: %(cases)s"
 msgstr "連結案件：%(cases)s"
 
 #. module: dobtor_land_administration_agent
+#: model:ir.model,name:dobtor_land_administration_agent.model_mail_tracking_value
+msgid "Mail Tracking Value"
+msgstr ""
+
+#. module: dobtor_land_administration_agent
+#. odoo-python
+#: code:addons/dobtor_land_administration_agent/models/project_project.py:0
 #: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.case_view_form
 msgid "Main Client"
 msgstr "主要委託人"
 
 #. module: dobtor_land_administration_agent
-#: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.case_view_form
-#: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.consult_view_form
+#: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.party_rows_view_form
+#: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.party_rows_view_kanban
+#: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.party_rows_view_list
 #: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.party_view_list
 #: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.party_view_search
 msgid "Main Contact"
@@ -768,20 +807,22 @@ msgid "My To-dos"
 msgstr "我的待辦"
 
 #. module: dobtor_land_administration_agent
+#: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.party_view_kanban
 #: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.party_view_list
 #: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.party_view_search
 msgid "Name"
 msgstr "姓名"
 
 #. module: dobtor_land_administration_agent
-#: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.case_view_form
 #: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.consult_view_form
+#: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.party_rows_view_form
+#: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.party_rows_view_list
 msgid "Name / Company"
 msgstr "姓名／公司"
 
 #. module: dobtor_land_administration_agent
-#: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.case_view_form
-#: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.consult_view_form
+#: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.party_rows_view_form
+#: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.party_rows_view_list
 msgid "Name Only"
 msgstr "只記姓名"
 
@@ -869,11 +910,6 @@ msgid ""
 msgstr "一個步驟一份：誰負責、幾天完成、要做哪些事。"
 
 #. module: dobtor_land_administration_agent
-#: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.case_view_form
-msgid "Only one per case: ticking a new one clears the previous one."
-msgstr "一個案件只能有一位，勾選新的會取消原本的。"
-
-#. module: dobtor_land_administration_agent
 #: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.land_todo_view_form
 msgid "Open Case"
 msgstr "開啟案件"
@@ -913,6 +949,7 @@ msgstr "在諮詢或案件加入關係人後，都會列在這裡。"
 
 #. module: dobtor_land_administration_agent
 #: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.case_view_search
+#: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.party_rows_view_form
 msgid "Party"
 msgstr "關係人"
 
@@ -923,6 +960,8 @@ msgid "Party Roles"
 msgstr "關係人角色"
 
 #. module: dobtor_land_administration_agent
+#. odoo-python
+#: code:addons/dobtor_land_administration_agent/models/project_project.py:0
 #: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.step_view_form
 #: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.step_view_kanban
 #: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.step_view_list
@@ -930,15 +969,20 @@ msgid "Person in Charge"
 msgstr "負責人"
 
 #. module: dobtor_land_administration_agent
-#: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.case_view_form
 #: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.consult_view_form
 #: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.consult_view_list
 #: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.consult_view_search
+#: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.party_rows_view_form
+#: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.party_rows_view_kanban
+#: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.party_rows_view_list
+#: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.party_view_kanban
 #: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.party_view_list
 msgid "Phone"
 msgstr "電話"
 
 #. module: dobtor_land_administration_agent
+#. odoo-python
+#: code:addons/dobtor_land_administration_agent/models/project_project.py:0
 #: model:ir.model.fields,field_description:dobtor_land_administration_agent.field_project_task__step_due_date
 #: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.step_view_form
 #: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.step_view_kanban
@@ -953,6 +997,8 @@ msgid "Planned Date"
 msgstr "排定日期"
 
 #. module: dobtor_land_administration_agent
+#. odoo-python
+#: code:addons/dobtor_land_administration_agent/models/project_project.py:0
 #: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.case_view_form
 msgid "Planned End"
 msgstr "預定結束"
@@ -1024,8 +1070,15 @@ msgid "Record the first consultation"
 msgstr "登錄第一筆諮詢"
 
 #. module: dobtor_land_administration_agent
-#: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.case_view_form
-#: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.consult_view_form
+#: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.res_partner_view_form_land
+msgid "Related Cases"
+msgstr "相關案件"
+
+#. module: dobtor_land_administration_agent
+#: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.party_rows_view_form
+#: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.party_rows_view_kanban
+#: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.party_rows_view_list
+#: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.party_view_kanban
 #: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.party_view_list
 msgid "Remarks"
 msgstr "說明"
@@ -1042,8 +1095,10 @@ msgid "Restricted case"
 msgstr "無權限檢視的案件"
 
 #. module: dobtor_land_administration_agent
-#: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.case_view_form
-#: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.consult_view_form
+#: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.party_rows_view_form
+#: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.party_rows_view_kanban
+#: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.party_rows_view_list
+#: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.party_view_kanban
 #: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.party_view_list
 #: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.party_view_search
 msgid "Role"
@@ -1080,16 +1135,21 @@ msgid "Specific Person"
 msgstr "指定人員"
 
 #. module: dobtor_land_administration_agent
+#. odoo-python
+#: code:addons/dobtor_land_administration_agent/models/project_project.py:0
 #: model:ir.model.fields,field_description:dobtor_land_administration_agent.field_project_project__stage_id
 #: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.case_view_search
 #: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.consult_view_list
 #: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.consult_view_search
+#: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.party_view_kanban
 #: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.party_view_list
 #: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.party_view_search
 msgid "Stage"
 msgstr "階段"
 
 #. module: dobtor_land_administration_agent
+#. odoo-python
+#: code:addons/dobtor_land_administration_agent/models/project_project.py:0
 #: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.land_todo_view_list
 #: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.step_view_kanban
 #: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.step_view_list
@@ -1099,6 +1159,7 @@ msgstr "狀態"
 #. module: dobtor_land_administration_agent
 #. odoo-python
 #: code:addons/dobtor_land_administration_agent/models/mail_activity.py:0
+#: code:addons/dobtor_land_administration_agent/models/project_project.py:0
 #: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.case_view_form
 #: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.land_delegate_view_form
 #: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.land_todo_view_form
@@ -1128,6 +1189,12 @@ msgstr "步驟範本"
 #: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.case_type_view_list
 msgid "Step Templates"
 msgstr "步驟範本"
+
+#. module: dobtor_land_administration_agent
+#. odoo-python
+#: code:addons/dobtor_land_administration_agent/models/project_task.py:0
+msgid "Step added"
+msgstr "已新增步驟"
 
 #. module: dobtor_land_administration_agent
 #: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.land_todo_view_kanban
