@@ -38,6 +38,8 @@ class MailActivityRelationDiagram(models.Model):
             project = Project.browse(project_id).exists() if project_id else Project
             if not project and res_model and res_id:
                 project = self._project_from_res(res_model, res_id)
+            # 看不到的專案不可當根，否則任何人都能用編號或關聯文件讀到名稱（快取可能留有 sudo 讀過的值）
+            project = project and project._filtered_access('read')
 
         # 方案 C：無專案且前端未傳 partner 時，由 res(如 crm.lead)反推客戶，
         # 確保「CRM 尚未建專案但有客戶」仍能顯示客戶為根的關聯樹。
@@ -228,9 +230,11 @@ class MailActivityRelationDiagram(models.Model):
                 continue
             records = records[:self._RELATION_TREE_LIMIT]
             acts_maps[model_name] = self._incomplete_activities_by_res(model_name, records.ids)
+            # 看不到的專案當作未歸專案：不畫節點，名稱也就不會外露
+            visible_projects = records[proj_field]._filtered_access('read')
             for rec in records:
                 proj = rec[proj_field][:1]
-                if proj:
+                if proj and proj in visible_projects:
                     referenced_project_ids.add(proj.id)
                     key = (proj.id, model_name)
                     by_project[key] = by_project.get(key, Model.browse()) | rec

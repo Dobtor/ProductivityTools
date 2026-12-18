@@ -57,7 +57,7 @@ class TestCardMode(TransactionCase):
         self.assertEqual(len(compact.xpath("//progressbar")), 1)
         # 標準看板上的欄位（含其他模組加的）精簡版都有
         names = [{f.get('name') for f in arch.xpath("/kanban/field")} for arch in (standard, compact)]
-        self.assertEqual(names[0], names[1])
+        self.assertFalse(names[0] - names[1])
         buttons = {b.get('name') for b in compact.xpath("//button")}
         self.assertEqual(buttons, {'action_done_wizard', 'action_postpone_wizard', 'action_claim_activity'})
 

@@ -31,7 +31,7 @@ class CrmLead(models.Model):
     def _compute_project_party_ids(self):
         for lead in self:
             project = lead.project_id._origin if lead.has_project else False
-            # 依使用者權限搜尋：看不到專案時，只列出由這筆商機看得到的列
+            # 依使用者權限搜尋：看不到專案的人，也看不到專案上的關係人
             lead.project_party_ids = self.env['project.party'].search(
                 [('project_id', '=', project.id)]) if project else False
 
