@@ -31,30 +31,36 @@
         <field name="progress_state">closed</field>
     </record>
     <record id="step_stage_todo" model="project.task.type" forcecreate="0">
+        <!-- 原生預設成建立者的個人階段，其他人會看不到 -->
+        <field name="user_id" eval="False"/>
         <field name="name">未開始</field>
         <field name="sequence">1</field>
         <field name="fold" eval="False"/>
         <field name="step_state">todo</field>
     </record>
     <record id="step_stage_doing" model="project.task.type" forcecreate="0">
+        <field name="user_id" eval="False"/>
         <field name="name">進行中</field>
         <field name="sequence">2</field>
         <field name="fold" eval="False"/>
         <field name="step_state">doing</field>
     </record>
     <record id="step_stage_wait_customer" model="project.task.type" forcecreate="0">
+        <field name="user_id" eval="False"/>
         <field name="name">等客戶</field>
         <field name="sequence">3</field>
         <field name="fold" eval="False"/>
         <field name="step_state">wait_customer</field>
     </record>
     <record id="step_stage_wait_third" model="project.task.type" forcecreate="0">
+        <field name="user_id" eval="False"/>
         <field name="name">等機關</field>
         <field name="sequence">4</field>
         <field name="fold" eval="False"/>
         <field name="step_state">wait_third</field>
     </record>
     <record id="step_stage_done" model="project.task.type" forcecreate="0">
+        <field name="user_id" eval="False"/>
         <field name="name">完成</field>
         <field name="sequence">5</field>
         <field name="fold" eval="True"/>
