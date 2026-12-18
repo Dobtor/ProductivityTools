@@ -3,12 +3,16 @@
 
 各功能的細節測試在提供功能的模組；這裡只測接在一起、而且用承辦帳號時仍然成立的部分。
 """
+import re
 from datetime import date, timedelta
+
+from lxml import etree
 
 from odoo import Command
 from odoo.exceptions import UserError
 from odoo.tests import Form
 from odoo.tests.common import TransactionCase, freeze_time, new_test_user, tagged
+from odoo.tools.safe_eval import safe_eval
 
 L = 'dobtor_land_administration_agent.'
 START = date(2026, 12, 21)  # 週一
@@ -171,3 +175,149 @@ class TestLandFlow(LandFlow):
         case.write({'party_ids': [Command.create({'contact_name': 'From case', 'role_id': self._role('代理人').id})]})
         self.env.invalidate_all()
         self.assertIn('From case', lead.project_party_ids.mapped('contact_name'))
+
+    def test_step_buttons(self):
+        """步驟清單與表單的按鈕：完成步驟要已開始、沒有未完成待辦；完成後都不出現。"""
+        steps = self._apply(self._case())
+
+        def visible(step, view_type):
+            view = self.env.ref('%sstep_view_%s' % (L, view_type))
+            arch = etree.fromstring(step.get_view(view.id, view_type)['arch'])
+            self.env.invalidate_all()
+            values = {name: step[name] for name in ('state', 'step_started', 'open_activity_count')}
+            return {button.get('name') for button in arch.iter('button')
+                    if not safe_eval(button.get('invisible') or 'False', values)}
+
+        delegate = {'action_delegate_activity', 'action_step_apply_plan'}
+        self.assertEqual(visible(steps[0], 'list'), delegate, '還有待辦')
+        self.assertEqual(visible(steps[0], 'form'), set())
+        for todo in self._todos(steps[0]):
+            self._complete(todo)
+        self.assertEqual(visible(steps[0], 'list'), delegate | {'action_step_done'})
+        self.assertEqual(visible(steps[0], 'form'), {'action_step_done'})
+        self.assertEqual(visible(steps[1], 'list'), delegate, '還沒輪到')
+        steps[0].action_step_done()
+        self.assertEqual(visible(steps[0], 'list') | visible(steps[0], 'form'), set())
+
+    def test_delegate_button_on_case(self):
+        """表單要先存檔才能交辦；清單每一列都能交辦，開的是地政視窗。"""
+        case = self._case()
+        Case = self.env['project.project'].with_user(self.assistant)
+        form = etree.fromstring(Case.get_view(self.env.ref(L + 'case_view_form').id, 'form')['arch'])
+        button, = form.xpath("//header/button[@name='action_delegate_activity']")
+        self.assertTrue(safe_eval(button.get('invisible'), {'id': False}))
+        self.assertFalse(safe_eval(button.get('invisible'), {'id': case.id}))
+        rows = etree.fromstring(Case.get_view(self.env.ref(L + 'case_view_list').id, 'list')['arch'])
+        button, = rows.xpath("./button[@name='action_delegate_activity']")
+        self.assertFalse(button.get('invisible'))
+        action = case.with_context(land_ui=True).action_delegate_activity()
+        self.assertEqual(action['views'][0][0], self.env.ref(L + 'land_delegate_view_form').id)
+
+
+# 地政畫面不可出現的字樣
+FORBIDDEN = re.compile(r'opportunit|\btasks?\b|\bprojects?\b|商機|任務|專案|潛在客戶|下次面試', re.I)
+CJK = re.compile('[\u4e00-\u9fff]')
+
+
+@tagged('post_install', '-at_install')
+class TestLandWording(TransactionCase):
+    """本模組的每一個視圖、動作、選單，英文與中文都查。自動列出，之後新增的畫面也會查到。
+
+    和網頁一樣只給視圖編號與語言，不帶 land_ui；看的是欄位標籤、提示、選項、按鈕、內文，
+    以及自訂篩選、分組選單列得到的欄位。
+    """
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.boss = new_test_user(
+            cls.env, 'wording_boss', groups=L + 'group_land_manager', email='wording_boss@example.com')
+
+    def _own(self, model):
+        data = self.env['ir.model.data'].search([('module', '=', L[:-1]), ('model', '=', model)])
+        return self.env[model].browse(data.mapped('res_id')).exists()
+
+    def _terms(self, env, views, view_type):
+        """[(位置, 文字)]。views：一次載入的 [(編號, 類型)]；只看 view_type 那一個。"""
+        view = env['ir.ui.view'].sudo().browse(dict((kind, view_id) for view_id, kind in views)[view_type])
+        result = env[view.model].get_views(views)
+        info = {model: data['fields'] for model, data in result['models'].items()}
+        terms = []
+
+        def add(where, text):
+            if text and str(text).strip():
+                terms.append((where, str(text).strip()))
+
+        def walk(node, model):
+            if not isinstance(node.tag, str) or {'1', 'True'} & {node.get('invisible'), node.get('column_invisible')}:
+                return
+            if node.tag == 'field' and node.getparent().tag == 'kanban':
+                return  # 只是載入資料
+            name = node.get('name') or node.tag
+            for attribute in ('string', 'help', 'placeholder', 'title', 'confirm', 'aria-label', 'sum'):
+                add('%s/%s' % (name, attribute), node.get(attribute))
+            add(name, node.text)
+            for child in node:
+                add(name, child.tail)
+            field = info.get(model, {}).get(name) if node.tag == 'field' else None
+            if field:
+                if not node.get('string') and not node.get('nolabel') and view_type != 'kanban':
+                    add(name + '/label', field['string'])
+                if not node.get('help') and view_type != 'search':
+                    add(name + '/tooltip', field.get('help'))
+                for _value, label in field.get('selection') or []:
+                    add(name + '/option', label)
+                model = field.get('relation') or model
+            for child in node:
+                walk(child, model)
+
+        walk(etree.fromstring(result['views'][view_type]['arch']), view.model)
+        if view_type == 'search':
+            for name, field in info[view.model].items():
+                if field.get('searchable') or field.get('groupable'):
+                    add(name + '/custom filter', field['string'])
+        return terms
+
+    def _all_terms(self, lang):
+        env = self.env(user=self.boss, context={'lang': lang})
+        terms = {}
+        for action in self._own('ir.actions.act_window'):
+            values = env['ir.actions.act_window']._for_xml_id(action.get_external_id()[action.id])
+            terms['action %s' % action.id] = [('name', values['name']), ('help', re.sub('<[^>]+>', ' ', values['help'] or ''))]
+            # 動作一次載入所有視圖，搜尋視圖的自訂篩選取決於這一組
+            views = [(view_id, kind) for view_id, kind in values['views'] if view_id]
+            if values['search_view_id']:
+                terms['%s search' % values['name']] = self._terms(
+                    env, views + [(values['search_view_id'][0], 'search')], 'search')
+        for view in self._own('ir.ui.view').filtered(lambda v: v.mode == 'primary' and v.type != 'qweb'):
+            terms[view.name] = [term for term in self._terms(env, [(view.id, view.type)], view.type)
+                                if '/custom filter' not in term[0]]
+        menus = env['ir.ui.menu'].browse(self._own('ir.ui.menu').ids)
+        terms['menus'] = [(str(menu.id), menu.name) for menu in menus]
+        return terms
+
+    def _check(self, lang):
+        terms = self._all_terms(lang)
+        self.assertGreater(len(terms), 30, '前提：真的有列出本模組的視圖')
+        bad = [(view, *term) for view, rows in terms.items() for term in rows if FORBIDDEN.search(term[1])]
+        self.assertFalse(bad)
+        return terms
+
+    def test_english(self):
+        self._check('en_US')
+
+    def test_chinese(self):
+        if 'zh_TW' not in dict(self.env['res.lang'].get_installed()):
+            self.skipTest('zh_TW is not installed')
+        terms = self._check('zh_TW')
+        # 自己的畫面不可留下沒翻譯的英文；Email、LINE 這類專有名詞除外
+        missing = {term for rows in terms.values() for where, term in rows
+                   if '/custom filter' not in where and re.search('[A-Za-z]{2}', term) and not CJK.search(term)}
+        self.assertFalse(missing - {'Email', 'LINE'})
+
+    def test_check_can_fail(self):
+        """反向：原生的專案表單、一般的交辦視窗一定會被抓到。"""
+        for xmlid in ('project.edit_project', 'crm.crm_lead_view_form'):
+            view = self.env.ref(xmlid)
+            terms = self._terms(self.env(user=self.boss), [(view.id, view.type)], view.type)
+            self.assertTrue([term for _where, term in terms if FORBIDDEN.search(term)], xmlid)

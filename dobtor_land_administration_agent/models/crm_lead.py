@@ -38,6 +38,10 @@ class CrmLead(models.Model):
             for name, (label, help_text) in labels.items():
                 if name in fields_info:
                     fields_info[name] = dict(fields_info[name], string=label, help=help_text)
+            # 潛在客戶挖掘是業務功能，不列在自訂篩選與分組
+            if 'lead_mining_request_id' in fields_info:
+                fields_info['lead_mining_request_id'] = dict(
+                    fields_info['lead_mining_request_id'], searchable=False, groupable=False)
         return result
 
     # ------------------------------------------------------------------ 聊天區用語
