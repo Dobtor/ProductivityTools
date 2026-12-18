@@ -14,6 +14,8 @@ class TestActivityPlan(TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        # 比對的是英文原文，固定語言才不受安裝的譯文影響
+        cls.env = cls.env(context=dict(cls.env.context, lang='en_US'))
         cls.user = new_test_user(
             cls.env, login='plan_user', email='plan_user@example.com', tz='Asia/Taipei',
             groups='base.group_user,project.group_project_user')

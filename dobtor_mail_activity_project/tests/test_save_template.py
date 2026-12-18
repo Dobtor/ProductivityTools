@@ -13,6 +13,8 @@ class TestSaveTemplate(TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        # 比對的是英文原文，固定語言才不受安裝的譯文影響
+        cls.env = cls.env(context=dict(cls.env.context, lang='en_US'))
         groups = 'base.group_user,project.group_project_user'
         cls.manager = new_test_user(cls.env, login='save_manager', email='save_manager@example.com',
                                     tz='Asia/Taipei', groups='base.group_user,project.group_project_manager')
