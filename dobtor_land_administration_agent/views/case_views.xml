@@ -78,18 +78,8 @@
                     </group>
                     <notebook>
                         <page name="parties" string="Parties">
-                            <field name="party_ids">
-                                <list editable="bottom">
-                                    <field name="sequence" widget="handle"/>
-                                    <field name="partner_id" string="Name / Company" required="not contact_name"/>
-                                    <field name="contact_name" string="Name Only" required="not partner_id" optional="show"/>
-                                    <field name="role_id" string="Role" options="{'no_create': True, 'no_open': True}"/>
-                                    <field name="note" string="Remarks" optional="show"/>
-                                    <field name="phone" string="Phone" optional="show"/>
-                                    <field name="is_main" string="Main Contact" widget="boolean_toggle" options="{'autosave': False}"
-                                           help="Only one per case: ticking a new one clears the previous one."/>
-                                </list>
-                            </field>
+                            <field name="party_ids"
+                                   context="{'land_ui': True, 'list_view_ref': 'dobtor_land_administration_agent.party_rows_view_list', 'kanban_view_ref': 'dobtor_land_administration_agent.party_rows_view_kanban', 'form_view_ref': 'dobtor_land_administration_agent.party_rows_view_form'}"/>
                         </page>
                         <page name="steps" string="Steps">
                             <field name="case_step_ids"

@@ -468,3 +468,50 @@ class TestCase(TransactionCase):
         self.assertFalse(land['privacy_visibility']['help'])
         self.assertTrue(general['tasks']['searchable'])
         self.assertFalse(land['tasks']['searchable'], '名稱夾帶任務字樣的欄位不列在自訂篩選')
+
+    # ---------------- 畫面走查（7.3）----------------
+    def test_list_tooltips_use_view_labels(self):
+        """清單標題的提示來自欄位原文，地政畫面要換成視圖上的名稱。"""
+        views = [(self.env.ref(MODULE + 'case_view_list').id, 'list')]
+        info = self.env['project.project'].with_user(self.handler).get_views(views)
+        fields_info = info['models']['project.project']['fields']
+        self.assertEqual(fields_info['project_ref']['string'], 'Case No.')
+        self.assertEqual(fields_info['user_id']['string'], 'Handler')
+        native = self.env['project.project'].with_user(self.handler).get_views([(False, 'list')])
+        self.assertEqual(native['models']['project.project']['fields']['user_id']['string'], 'Project Manager')
+
+    def test_chatter_wording(self):
+        case = self.env['project.project'].with_user(self.manager).create({
+            'name': 'Wording', 'project_type_id': self.env.ref(MODULE + 'case_type_sale').id})
+        self.assertIn('Case opened', case.message_ids.mapped('body')[-1])
+        plain = self.env['project.project'].with_user(self.outsider).create({'name': 'Plain'})
+        self.assertNotIn('Case opened', ''.join(plain.message_ids.mapped('body')))
+        self.env.flush_all()
+        self.cr.precommit.run()
+        case.project_ref = 'L-W1'
+        self.env.flush_all()
+        self.cr.precommit.run()
+        values = case.message_ids.sudo().tracking_value_ids.filtered(lambda v: v.field_id.name == 'project_ref')
+        self.assertTrue(values)
+        self.assertEqual(values.with_user(self.manager).sudo()._tracking_value_format()[0]['changedField'], 'Case No.')
+        self.assertEqual(
+            values.with_user(self.outsider).sudo()._tracking_value_format()[0]['changedField'], 'Project Number')
+
+    def test_contact_button_wording(self):
+        partner = self.env['res.partner'].create({'name': 'Tooltip'})
+        land, other = (partner.with_user(user).action_view_related_projects() for user in (self.handler, self.outsider))
+        self.assertTrue(land['context'].get('land_ui'))
+        self.assertFalse(other['context'].get('land_ui'))
+        arch = {user: self.env['res.partner'].with_user(user).get_view(
+            self.env.ref('base.view_partner_form').id, 'form')['arch'] for user in (self.handler, self.outsider)}
+        self.assertIn('Related Cases', arch[self.handler])
+        self.assertNotIn('Related Projects', arch[self.handler])
+        self.assertIn('Related Projects', arch[self.outsider])
+
+    def test_parties_are_cards_on_mobile(self):
+        """手機上關係人用卡片與表單，電腦維持清單直接填。"""
+        view = self.env.ref(MODULE + 'case_view_form').id
+        for mobile, tag in ((False, 'list'), (True, 'kanban')):
+            arch = etree.fromstring(self.env['project.project'].with_user(self.handler).get_view(
+                view, 'form', mobile=mobile)['arch'])
+            self.assertTrue(arch.xpath("//field[@name='party_ids']/%s" % tag))

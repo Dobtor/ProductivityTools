@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """步驟＝project.task 的第一層任務。"""
-from odoo import api, fields, models
+from odoo import _, api, fields, models
 
 
 class ProjectTask(models.Model):
@@ -33,3 +33,8 @@ class ProjectTask(models.Model):
             # 排序欄位要存在資料庫，依有沒有甘特圖決定
             arch.set('default_order', '%s, sequence, id' % self._step_due_field())
         return arch, view
+
+    def _creation_message(self):
+        if self.project_id.sudo().project_type_id and self.project_id._is_land_case():
+            return _("Step added")
+        return super()._creation_message()
