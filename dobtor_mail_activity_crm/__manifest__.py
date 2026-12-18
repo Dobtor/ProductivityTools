@@ -29,7 +29,6 @@ with the Project bridge.
         'security/party_security.xml',
         'views/crm_lead_views.xml',
         'views/crm_lead_party_views.xml',
-        'views/crm_meeting_views.xml',
         'views/project_project_views.xml',
         'views/presales_report_views.xml',
     ],
