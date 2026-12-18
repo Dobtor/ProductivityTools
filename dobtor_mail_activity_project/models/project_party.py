@@ -78,7 +78,9 @@ class ProjectParty(models.Model):
     source_ref = fields.Char(string='Project Number', compute='_compute_source_labels')
     stage_label = fields.Char(string='Stage', compute='_compute_source_labels')
     # 只供分組；畫面顯示一律用 stage_label（會過濾看不到的專案）
-    project_stage_id = fields.Many2one(related='project_id.stage_id', string='Project Stage', store=True)
+    project_stage_id = fields.Many2one(
+        'project.project.stage', string='Project Stage', compute='_compute_source_values', store=True,
+        groups='project.group_project_stages')
 
     _sql_constraints = [
         ('project_partner_role_uniq', 'unique(project_id, partner_id, role_id)',
@@ -96,12 +98,22 @@ class ProjectParty(models.Model):
         self.ensure_one()
         return self.project_id
 
-    @api.depends('project_id.project_type_id', 'project_id.user_id')
+    @api.depends('project_id.project_type_id', 'project_id.user_id', 'project_id.stage_id')
     def _compute_source_values(self):
         for party in self:
-            source = party._get_source()
+            source = party._get_readable_source()
             party.project_type_id = source.project_type_id if source else False
             party.user_id = source.user_id if source else False
+            party.project_stage_id = source.stage_id if source and source._name == 'project.project' else False
+
+    def _get_readable_source(self):
+        """存檔的列一律取來源的值（讀取時由記錄規則限制）；表單試算還沒存檔，
+        而儲存欄位是以 sudo 計算，任何人填入專案編號就拿得到值，所以這時要看使用者本人的權限。"""
+        source = self._get_source()
+        if source and source._origin and not isinstance(self.id, int):
+            if not source._origin.sudo(False)._filtered_access('read'):
+                return source.browse()
+        return source
 
     @api.depends('project_id.display_name', 'project_id.project_ref', 'project_id.stage_id.name')
     @api.depends_context('uid', 'lang', 'allowed_company_ids')

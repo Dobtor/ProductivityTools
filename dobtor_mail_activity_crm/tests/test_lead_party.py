@@ -285,3 +285,172 @@ class TestLeadParty(TransactionCase):
                 self.env.invalidate_all()
                 tree = str(self.env['mail.activity'].with_user(user).get_relation_tree(**kwargs))
                 self.assertEqual('LP Secret' in tree, seen, kwargs)
+
+    # ------------------------------------------------------------ 獨立審查重現的問題
+    def _secret(self, **vals):
+        """受邀成員才看得到的專案；self.sales 沒有受邀。"""
+        project = self.env['project.project'].with_user(self.user).create({
+            'name': 'LP Secret', 'privacy_visibility': 'employees', 'partner_id': self.alice.id,
+            'project_type_id': self.type.id, 'user_id': self.user.id, **vals})
+        project.privacy_visibility = 'followers'
+        self.env.flush_all()
+        self.env.invalidate_all()
+        self.assertFalse(project.with_user(self.sales)._filtered_access('read'), '前提：沒受邀看不到')
+        return project
+
+    def _rows(self, project):
+        self.env.invalidate_all()
+        return {(row.partner_id, row.contact_name, row.is_main) for row in project.sudo().party_ids}
+
+    def test_customer_change_does_not_reach_hidden_project(self):
+        """P9 (a)：只改自己諮詢的客戶，不可動到看不到的案件。"""
+        lead = self._lead(user=self.sales)
+        secret = self._secret()
+        lead.sudo().project_id = secret
+        before = self._rows(secret)
+        self.assertEqual(len(before), 1)
+        lead.with_user(self.sales).partner_id = self.bob
+        self.assertEqual(lead.sudo().partner_id, self.bob)
+        self.assertEqual(self._rows(secret), before)
+
+    def test_new_lead_does_not_reach_hidden_project(self):
+        """P9 (b)：以 API 新增或改寫諮詢，指定看不到的案件也不可寫進去。"""
+        secret = self._secret(project_type_id=False)
+        before = self._rows(secret)
+        self._lead(user=self.sales, partner_id=self.bob.id, project_id=secret.id)
+        self.assertEqual(self._rows(secret), before)
+        self.assertFalse(secret.sudo().project_type_id, '類型也不可帶過去')
+        lead = self._lead(user=self.sales, partner_id=self.bob.id)
+        self.env['mail.activity'].with_user(self.sales).create({
+            'res_model_id': self.env['ir.model']._get_id('crm.lead'), 'res_id': lead.id, 'summary': 'Mine',
+            'user_id': self.sales.id})
+        lead.project_id = False  # 原本有專案時，搬移工時那一步就會因為看不到新專案而擋下
+        lead.write({'project_id': secret.id})
+        self.assertEqual(self._rows(secret), before)
+        self.assertFalse(secret.sudo().next_activity_id, '待辦也不可掛過去')
+        self.Party.with_user(self.sales).create({
+            'lead_id': lead.id, 'contact_name': 'Sneaky', 'role_id': self.buyer.id})
+        self.assertEqual(self._rows(secret), before)
+
+    def test_confirmed_order_still_links(self):
+        """確認訂單回填專案時，業務看得到但不能修改該專案，關係人與待辦仍要帶過去。"""
+        if 'project_id' not in self.env['sale.order']._fields:
+            self.skipTest('sale_project not installed')
+        lead = self._lead(user=self.sales, partner_id=self.bob.id)
+        todo = self.env['mail.activity'].with_user(self.sales).create({
+            'res_model_id': self.env['ir.model']._get_id('crm.lead'), 'res_id': lead.id, 'summary': 'Call',
+            'user_id': self.sales.id})
+        project = self.env['project.project'].with_user(self.user).create({
+            'name': 'LP Delivery', 'privacy_visibility': 'employees', 'allow_timesheets': True})
+        self.assertFalse(project.with_user(self.sales).has_access('write'))
+        order = self.env['sale.order'].create({
+            'partner_id': self.bob.id, 'opportunity_id': lead.id, 'project_id': project.id, 'user_id': self.sales.id})
+        order.with_user(self.sales).action_confirm()
+        self.env.invalidate_all()
+        self.assertEqual(lead.sudo().project_id, project)
+        self.assertEqual(project.party_ids.partner_id, self.bob)
+        self.assertEqual(todo.sudo().project_id, project)
+
+    def test_onchange_does_not_reveal_hidden_project(self):
+        """P3：表單試算不可拿到看不到的案件的類型、負責人、階段。"""
+        self.env.ref('base.group_user').implied_ids |= self.env.ref('project.group_project_stages')
+        stage = self.env['project.project.stage'].create({'name': 'LP Stage'})
+        secret = self._secret(stage_id=stage.id)
+        names = ('project_type_id', 'user_id', 'project_stage_id', 'display_source', 'source_ref', 'stage_label')
+        spec = {'project_id': {}, 'lead_id': {}, **{
+            name: {'fields': {'display_name': {}}} if name.endswith('_id') else {} for name in names}}
+
+        def values(user, **vals):
+            self.env.invalidate_all()
+            result = self.Party.with_user(user).onchange({}, [], spec)['value']
+            result.update(self.Party.with_user(user).onchange(vals, list(vals), spec)['value'])
+            return {name: result.get(name) for name in names}
+        self.assertFalse([value for value in values(self.sales, project_id=secret.id).values() if value])
+        seen = values(self.user, project_id=secret.id)
+        self.assertEqual((seen['project_type_id']['id'], seen['project_stage_id']['id']), (self.type.id, stage.id))
+        hidden_lead = self._lead()
+        self.assertFalse([value for value in values(self.sales2, lead_id=hidden_lead.id).values() if value])
+        # 正常寫入仍存正確值，不受寫入者權限影響
+        lead = self._lead(user=self.sales)
+        lead.sudo().project_id = secret
+        self.env.invalidate_all()
+        self.assertEqual(secret.sudo().party_ids.project_type_id, self.type)
+        self.assertEqual(secret.sudo().party_ids.user_id, self.user)
+        self.assertEqual(secret.sudo().party_ids.project_stage_id, stage)
+
+    def test_open_todos_follow_to_the_case(self):
+        """W5：掛在諮詢上、還沒有專案的未完成待辦，立案後跟著到案件，成為下一步。"""
+        lead = self._lead(team_id=self.env['crm.team'].create({'name': 'LP no presales'}).id)
+        lead.project_id = False
+        Activity = self.env['mail.activity'].with_user(self.user)
+        target = {'res_model_id': self.env['ir.model']._get_id('crm.lead'), 'res_id': lead.id, 'user_id': self.user.id}
+        todo, done = Activity.create([{**target, 'summary': 'Open'}, {**target, 'summary': 'Finished'}])
+        other = Activity.create({**target, 'res_id': self._lead().id, 'summary': 'Other lead'})
+        done.sudo()._action_done()
+        self.assertFalse(todo.project_id)
+        lead.action_engage()
+        self.env.invalidate_all()
+        self.assertEqual(todo.project_id, lead.project_id)
+        self.assertEqual(lead.project_id.next_activity_id, todo)
+        self.assertFalse(done.project_id, '已完成的不動')
+        self.assertFalse(other.project_id)
+
+    def test_copy_engaged_inquiry(self):
+        """W7：複製已立案的諮詢不可接到舊案；共用的售前專案照舊保留。"""
+        lead, project = self._engaged()
+        before = self._rows(project)
+        copied = lead.copy({'partner_id': self.bob.id})
+        self.assertFalse(copied.has_project)
+        self.assertEqual(copied.project_id, self.presales)
+        self.assertEqual(self._rows(project), before)
+        self.assertEqual(copied.party_ids.partner_id, self.bob, '新諮詢只帶自己的客戶')
+        self.assertEqual(copied.project_type_id, self.type)
+        self.assertEqual(self._lead().copy().project_id, self.presales)
+
+    def test_delete_project_returns_parties(self):
+        """W8：刪除案件，諮詢的關係人回到諮詢；只在案件登錄的一起刪除。"""
+        lead = self._lead()
+        lead.write({'party_ids': [Command.create({'contact_name': 'From inquiry', 'role_id': self.buyer.id})]})
+        rows = lead.party_ids
+        lead.action_engage()
+        project = lead.project_id
+        second = self._lead(partner_id=self.bob.id)
+        second.project_id = project
+        own = self.Party.with_user(self.user).create({
+            'project_id': project.id, 'contact_name': 'From project', 'role_id': self.buyer.id})
+        project.unlink()
+        self.env.invalidate_all()
+        self.assertEqual(lead.party_ids, rows)
+        self.assertEqual(len(lead.party_ids.filtered('is_main')), 1)
+        self.assertEqual(second.party_ids.partner_id, self.bob)
+        self.assertFalse(own.exists())
+        self.assertEqual(rows.project_type_id, self.type, '案由改回取自諮詢')
+
+    def test_unlinked_inquiry_does_not_show_old_project(self):
+        """W9：解除案件後，諮詢不顯示也不能改舊案的關係人。"""
+        lead, project = self._engaged()
+        old = project.party_ids
+        lead.project_id = False
+        self.env.invalidate_all()
+        self.assertFalse(lead.party_ids & old)
+        self.assertEqual(lead.party_ids.partner_id, self.alice, '諮詢自己的委任人')
+        for command in (Command.delete(old.id), Command.unlink(old.id), Command.update(old.id, {'note': 'x'}),
+                        Command.link(old.id)):
+            with self.assertRaises(UserError), self.cr.savepoint():
+                lead.write({'party_ids': [command]})
+        lead.write({'party_ids': [Command.delete(lead.party_ids.id)]})
+        self.assertFalse(lead.party_ids)
+        self.assertTrue(old.exists())
+        self.assertFalse(old.note)
+        self.assertEqual(project.party_ids, old)
+
+    def test_change_customer_and_add_same_person(self):
+        """W10：同一次存檔換客戶，又手動把同一人加為委任人。"""
+        lead, project = self._engaged()
+        row = {'partner_id': self.bob.id, 'role_id': self.client_role.id, 'note': 'typed'}
+        lead.write({'partner_id': self.bob.id, 'project_party_ids': [Command.create(row)]})
+        added = project.party_ids.filtered(lambda p: p.partner_id == self.bob)
+        self.assertEqual((len(added), added.note), (1, 'typed'))
+        open_lead = self._lead()
+        open_lead.write({'partner_id': self.bob.id, 'party_ids': [Command.create(row)]})
+        self.assertEqual(len(open_lead.party_ids.filtered(lambda p: p.partner_id == self.bob)), 1)
