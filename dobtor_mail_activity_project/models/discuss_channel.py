@@ -42,7 +42,8 @@ class DiscussChannel(models.Model):
         """客戶參與中的專案；由人確認後才連結。"""
         return [
             ('id', 'not in', self.project_ids.ids),
-            ('partner_id', 'child_of', customer.commercial_partner_id.ids),
+            '|', ('partner_id', 'child_of', customer.commercial_partner_id.ids),
+            ('party_ids.partner_id', '=', customer.id),
         ]
 
     # ------------------------------------------------------------------
@@ -84,10 +85,7 @@ class DiscussChannel(models.Model):
             if not old and not channel.project_ids:
                 continue
             projects = channel._describable_projects()
-            line = _(
-                "Linked projects: %(projects)s",
-                projects=", ".join(projects.mapped('display_name')),
-            ) if projects else False
+            line = channel._project_line_text(projects) if projects else False
             description = self._replace_project_line(channel.description or '', old, line)
             if description != (channel.description or '') or line != old:
                 channel.with_context(skip_project_line=True).write({
@@ -95,6 +93,11 @@ class DiscussChannel(models.Model):
                 })
         # 上面用 sudo 讀過連結，快取不能留給受權限限制的讀取
         self.invalidate_recordset(['project_ids'])
+
+    @api.model
+    def _project_line_text(self, projects):
+        """說明那一行的文字；用語不同的模組覆寫這裡。"""
+        return _("Linked projects: %(projects)s", projects=", ".join(projects.mapped('display_name')))
 
     @api.model
     def _replace_project_line(self, description, old, new):
@@ -136,6 +139,15 @@ class DiscussChannel(models.Model):
     def _check_linked_projects(self, projects):
         """只能連結自己看得到的專案，否則可藉編號從說明讀到名稱。"""
         projects.with_env(self.env).check_access('read')
+
+    def _linked_projects_for_todo(self):
+        """由訊息建立待辦時可選的專案：自己看得到的，進行中的排前面（預設第一個）。"""
+        self.ensure_one()
+        # 討論串沒有自己的連結時，用上層頻道的
+        channel = self.sudo()
+        linked = channel.project_ids or channel.parent_channel_id.project_ids
+        return linked.with_env(self.env)._filtered_access('read').sorted(
+            lambda project: (project._progress_state() == 'closed', project.id))
 
     def action_open_discuss(self):
         self.ensure_one()
