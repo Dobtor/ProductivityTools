@@ -2,6 +2,7 @@
 """套用步驟範本：預覽步驟、人員、日期，可勾選與修改，一次建立任務、里程碑、先後關係與待辦。"""
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
+from odoo.tools.misc import clean_context
 
 
 class ProjectTemplateApply(models.TransientModel):
@@ -66,6 +67,7 @@ class ProjectTemplateApply(models.TransientModel):
 
     def action_apply(self):
         self.ensure_one()
+        self = self.with_context(clean_context(self.env.context))
         project = self.project_id
         project.check_access('write')
         lines = self.line_ids.sorted('sequence')

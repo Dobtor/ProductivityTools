@@ -122,6 +122,20 @@ class TestProjectStep(TransactionCase):
         self.assertEqual(lines.mapped('apply_todo'), [True, True, True, False])
         self.assertTrue(all(lines.mapped('selected')) and not any(lines.mapped('exists')))
 
+    def test_defaults_of_calling_action_are_ignored(self):
+        """清單動作的 default_user_id 不可清掉專案的負責人，也不可變成待辦的負責人。"""
+        context = {'default_user_id': False, 'default_date_start': '2020-01-01', 'default_name': 'X'}
+        project = self.project.with_user(self.helper).with_context(**context)
+        wizard = self.env['dobtor.project.template.apply'].with_user(self.helper).with_context(**context).browse(
+            project.action_apply_project_template()['res_id'])
+        self.assertEqual((wizard.user_id, wizard.date_start), (self.boss, START))
+        wizard.action_apply()
+        self.env.invalidate_all()
+        self.assertEqual(self.project.user_id, self.boss)
+        steps = self.project._step_tasks()
+        self.assertEqual(steps[0].name, 'Sign')
+        self.assertEqual(self._todos(steps[0])[0].user_id, self.boss)
+
     def test_form_recompute_and_save(self):
         """在視窗改開始日、負責人、範本：明細跟著變，存檔後唯讀欄位沒有遺失。"""
         other = self.template.copy({'name': 'Short', 'line_ids': [Command.create({'plan_id': self.plans[2].id, 'basis': 'start', 'offset_days': 0})]})
@@ -244,6 +258,8 @@ class TestProjectStep(TransactionCase):
     # ===== 階段 =====
 
     def test_standard_stages(self):
+        # 行業模組可能在選類型時就給了階段
+        self.project.type_ids = False
         self.env['project.task.type'].search([('step_state', '!=', False)]).step_state = False
         steps = self._apply()
         stages = self.project.type_ids.sorted()
@@ -256,7 +272,8 @@ class TestProjectStep(TransactionCase):
         self.assertEqual(other.type_ids, self.project.type_ids, '沿用同一組，不重複建立')
 
     def test_project_with_own_stages_is_untouched(self):
-        own = self.env['project.task.type'].create({'name': 'Mine', 'project_ids': [Command.link(self.project.id)]})
+        own = self.env['project.task.type'].create({'name': 'Mine', 'user_id': False})
+        self.project.type_ids = own
         steps = self._apply()
         self.assertEqual(self.project.type_ids, own)
         self.assertEqual(steps.stage_id, own)

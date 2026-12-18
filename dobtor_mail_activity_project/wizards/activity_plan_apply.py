@@ -2,6 +2,7 @@
 """在單一步驟套用交辦範本：預覽待辦，可取消、改人、改日期。"""
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
+from odoo.tools.misc import clean_context
 
 
 class ActivityPlanApply(models.TransientModel):
@@ -36,6 +37,7 @@ class ActivityPlanApply(models.TransientModel):
 
     def action_apply(self):
         self.ensure_one()
+        self = self.with_context(clean_context(self.env.context))
         task, lines = self.task_id, self.line_ids.filtered('selected')
         task.check_access('write')
         if not lines:

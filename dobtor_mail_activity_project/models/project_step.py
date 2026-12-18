@@ -9,6 +9,7 @@ import pytz
 
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
+from odoo.tools.misc import clean_context
 
 STARTED_STATES = ('doing', 'wait_customer', 'wait_third')
 
@@ -102,7 +103,8 @@ class ProjectTask(models.Model):
         self.check_access('write')
         if self._is_step_done():
             raise UserError(_('"%(step)s" is already completed.', step=self.name))
-        wizard = self.env['dobtor.activity.plan.apply'].create({
+        # 清單動作帶來的 default_user_id 等預設值不可套到視窗
+        wizard = self.env['dobtor.activity.plan.apply'].with_context(clean_context(self.env.context)).create({
             'task_id': self.id,
             'plan_id': (self.activity_plan_id or self.stage_id.dobtor_activity_plan_id).id,
             'date_start': max(self._step_planned_start(), fields.Date.context_today(self)),
@@ -208,7 +210,9 @@ class ProjectProject(models.Model):
         """開啟套用步驟範本的視窗。"""
         self.ensure_one()
         self.check_access('write')
-        wizard = self.env['dobtor.project.template.apply'].create({'project_id': self.id})
+        # 清單動作帶來的預設值（例如 default_user_id）不可套到視窗，否則套用時會蓋掉專案原本的負責人
+        wizard = self.env['dobtor.project.template.apply'].with_context(
+            clean_context(self.env.context)).create({'project_id': self.id})
         return {
             'type': 'ir.actions.act_window',
             'name': _('Apply Step Template'),
