@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="case_stage_prepare" model="project.project.stage" forcecreate="0">
+        <field name="name">準備中</field>
+        <field name="sequence">1</field>
+        <field name="fold" eval="False"/>
+    </record>
+    <record id="case_stage_running" model="project.project.stage" forcecreate="0">
+        <field name="name">進行中</field>
+        <field name="sequence">2</field>
+        <field name="fold" eval="False"/>
+    </record>
+    <record id="case_stage_paused" model="project.project.stage" forcecreate="0">
+        <field name="name">暫停</field>
+        <field name="sequence">3</field>
+        <field name="fold" eval="False"/>
+    </record>
+    <record id="case_stage_closed" model="project.project.stage" forcecreate="0">
+        <field name="name">結案</field>
+        <field name="sequence">4</field>
+        <field name="fold" eval="True"/>
+    </record>
+    <record id="case_stage_archived" model="project.project.stage" forcecreate="0">
+        <field name="name">歸檔</field>
+        <field name="sequence">5</field>
+        <field name="fold" eval="True"/>
+    </record>
+    <record id="step_stage_todo" model="project.task.type" forcecreate="0">
+        <field name="name">未開始</field>
+        <field name="sequence">1</field>
+        <field name="fold" eval="False"/>
+    </record>
+    <record id="step_stage_doing" model="project.task.type" forcecreate="0">
+        <field name="name">進行中</field>
+        <field name="sequence">2</field>
+        <field name="fold" eval="False"/>
+    </record>
+    <record id="step_stage_wait_customer" model="project.task.type" forcecreate="0">
+        <field name="name">等客戶</field>
+        <field name="sequence">3</field>
+        <field name="fold" eval="False"/>
+    </record>
+    <record id="step_stage_wait_third" model="project.task.type" forcecreate="0">
+        <field name="name">等機關</field>
+        <field name="sequence">4</field>
+        <field name="fold" eval="False"/>
+    </record>
+    <record id="step_stage_done" model="project.task.type" forcecreate="0">
+        <field name="name">完成</field>
+        <field name="sequence">5</field>
+        <field name="fold" eval="True"/>
+    </record>
+</odoo>
