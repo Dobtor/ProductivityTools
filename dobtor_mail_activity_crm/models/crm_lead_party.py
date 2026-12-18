@@ -40,7 +40,7 @@ class CrmLead(models.Model):
     @api.depends('project_type_id', 'party_ids', 'project_party_ids')
     def _compute_show_party_fields(self):
         """沒有建立專案類型、也沒有相關資料時，商機表單維持原樣。"""
-        has_type = bool(self.env['dobtor.project.type'].search_count([], limit=1))
+        has_type = self.env['dobtor.project.type']._is_in_use()
         for lead in self:
             lead.show_party_fields = has_type or bool(
                 lead.project_type_id or lead.party_ids or lead.project_party_ids)
@@ -126,7 +126,7 @@ class CrmLead(models.Model):
 
     def _sync_parties(self):
         """掛到專案、確保有客戶。沒有使用專案類型與關係人的公司不做任何事。"""
-        has_type = bool(self.env['dobtor.project.type'].sudo().search_count([], limit=1))
+        has_type = self.env['dobtor.project.type']._is_in_use()
         self._attach_parties()
         for lead in self._filtered_syncable():
             rows = lead._party_rows()

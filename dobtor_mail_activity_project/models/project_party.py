@@ -18,6 +18,11 @@ class DobtorProjectType(models.Model):
         help="Only a hint: other roles can still be used on the project.")
     project_count = fields.Integer(string='Projects', compute='_compute_project_count')
 
+    @api.model
+    def _is_in_use(self):
+        """公司有沒有啟用中的專案類型。沒有的話，相關的欄位與按鈕都不出現，既有客戶的畫面不變。"""
+        return bool(self.sudo().search_count([('active', '=', True)], limit=1))
+
     @api.depends_context('uid', 'allowed_company_ids')
     def _compute_project_count(self):
         # 不用 sudo：數量也不可透露看不到的專案
@@ -248,7 +253,7 @@ class ProjectProject(models.Model):
     @api.depends('project_ref', 'project_type_id', 'assistant_id', 'party_ids')
     def _compute_show_party_fields(self):
         """沒有建立專案類型、也沒填過這些欄位時，專案表單維持原樣。"""
-        has_type = bool(self.env['dobtor.project.type'].search_count([], limit=1))
+        has_type = self.env['dobtor.project.type']._is_in_use()
         for project in self:
             project.show_party_fields = has_type or bool(
                 project.project_ref or project.project_type_id or project.assistant_id or project.party_ids)
