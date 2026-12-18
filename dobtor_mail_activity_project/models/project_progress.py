@@ -6,6 +6,11 @@
 - 任務、階段、專案的變更由 @api.depends 觸發（連任務狀態被其他任務帶動改變也涵蓋得到）。
 - 待辦用 res_model／res_id 指向文件，depends 穿不過去，由 mail.activity 的覆寫呼叫 _queue_progress()。
 - 跨日由每日排程更新。
+
+寫入時機：使用者的交易內只算、不寫專案那一列，值放在快取，同一請求讀得到；交易提交後才用另一個短交易重算並寫入。
+在交易內寫的話，同一專案的兩個人會互相等待並收到 SerializationFailure；而且兩人同時各完成一件待辦時，
+各自的快照都看不到對方，下一步會停在已完成的那件。提交後重算用的是雙方都提交後的資料，就沒有這兩個問題。
+測試、模組安裝升級時沒有「提交後」，直接寫入（見 _progress_write_now）。
 """
 import logging
 from collections import defaultdict
@@ -14,7 +19,9 @@ from datetime import datetime
 import psycopg2
 import pytz
 
-from odoo import _, api, fields, models
+from odoo import SUPERUSER_ID, _, api, fields, models
+from odoo.modules import module as odoo_module
+from odoo.modules.registry import Registry
 from odoo.addons.project.models.project_task import CLOSED_STATES
 from odoo.exceptions import ValidationError
 from odoo.tools import SQL, split_every
@@ -24,6 +31,7 @@ _logger = logging.getLogger(__name__)
 PROGRESS_COLUMNS = {'next_activity_id': 'int4', 'next_summary': 'varchar', 'next_user_id': 'int4',
                     'next_date': 'date', 'waiting_for': 'varchar', 'attention': 'varchar'}
 PROGRESS_FIELDS = tuple(PROGRESS_COLUMNS)
+PENDING = 'dobtor_mail_activity_project.progress'
 
 
 class ProjectTaskType(models.Model):
@@ -95,8 +103,10 @@ class ProjectTask(models.Model):
         result = super().write(vals)
         branch = branch.filtered(lambda task: task.project_id.id != projects[task.id])
         if branch:
-            activities = self.env['mail.activity'].sudo().with_context(active_test=False).search(
-                [('res_model', '=', 'project.task'), ('res_id', 'in', branch.ids)])
+            # 只處理未完成的：已完成、已取消的是歷史，換到別的專案會改變過去的分組與統計
+            Activity = self.env['mail.activity'].sudo()
+            activities = Activity.search(
+                [('res_model', '=', 'project.task'), ('res_id', 'in', branch.ids)] + Activity._project_todo_domain())
             activities._project_follow_document({a.id: projects[a.res_id] for a in activities})
         moved = self.env['project.task'].sudo().union(
             *(task for task, values in before if [task[name] for name in names] != values))
@@ -213,6 +223,9 @@ class ProjectProject(models.Model):
                 project[name] = project._origin[name]
         if real:
             real._progress_store(PROGRESS_COLUMNS, real._progress_values())
+            if not real._progress_write_now():
+                # 算出來沒變也要排：另一個人剛提交的變更，這個交易的快照看不到
+                real._progress_after_commit()
 
     def _progress_values(self):
         """回傳 {專案 id: {欄位: 值}}。整批查詢，不逐筆。"""
@@ -272,47 +285,59 @@ class ProjectProject(models.Model):
             return 'due_soon'
         return None
 
-    def _progress_activity_links(self):
+    @api.model
+    def _progress_links_sql(self, todo):
         """待辦屬於哪個專案：掛在任務上（含子任務）歸任務的專案，掛在專案上歸該專案，
         其餘看待辦自己的專案欄位。與 mail.activity._progress_projects() 同一套規則。
-        拆成三段各自用得到索引，待辦多的客戶也不會整表掃描。"""
-        ids = list(self.ids)
-        self.env['mail.activity'].flush_model(['res_model', 'res_id', 'project_id'])
-        self.env['project.task'].flush_model(['project_id'])
+
+        todo：CTE 名稱。待辦先篩選並 MATERIALIZED，再去找任務：寫成子查詢讓資料庫自己決定順序的話，
+        沒有統計資料時（剛還原、剛大量匯入）會選到要跑數十秒的計劃。
+        """
         return SQL("""
-            SELECT t.project_id, a.id
-              FROM project_task t JOIN mail_activity a ON a.res_model = 'project.task' AND a.res_id = t.id
-             WHERE t.project_id = ANY(%(ids)s)
-             UNION ALL
-            SELECT a.res_id, a.id
-              FROM mail_activity a
-             WHERE a.res_model = 'project.project' AND a.res_id = ANY(%(ids)s)
-             UNION ALL
-            SELECT a.project_id, a.id
-              FROM mail_activity a
-             WHERE a.project_id = ANY(%(ids)s) AND a.res_model IS DISTINCT FROM 'project.project'
-               AND NOT EXISTS (SELECT 1 FROM project_task t WHERE a.res_model = 'project.task'
-                                  AND t.id = a.res_id AND t.project_id IS NOT NULL)
-        """, ids=ids)
+            SELECT CASE WHEN a.res_model = 'project.project' THEN a.res_id
+                        ELSE COALESCE(t.project_id, a.project_id) END AS project_id, a.id, a.moment
+              FROM %s a LEFT JOIN project_task t ON a.res_model = 'project.task' AND t.id = a.res_id
+        """, SQL.identifier(todo))
+
+    @api.model
+    def _progress_flush_links(self):
+        self.env['mail.activity'].flush_model(['res_model', 'res_id', 'project_id', 'date_deadline', 'done_date'])
+        self.env['project.task'].flush_model(['project_id'])
+
+    def _progress_activity_links(self):
+        """這些專案的未完成待辦：(專案 id, 待辦 id, 到期日)。"""
+        self._progress_flush_links()
+        Activity = self.env['mail.activity'].sudo()
+        return SQL(
+            """ WITH todo AS MATERIALIZED %s, link AS (%s)
+                SELECT project_id, id, moment FROM link WHERE project_id = ANY(%s) """,
+            Activity._search(Activity._project_todo_domain()).subselect(
+                'id', 'res_model', 'res_id', 'project_id', 'date_deadline AS moment'),
+            self._progress_links_sql('todo'), list(self.ids))
 
     def _progress_next_activities(self):
         """每個專案未完成待辦中到期日最早的一件；同日取編號較小者。回傳 {專案 id: 待辦}。"""
-        Activity = self.env['mail.activity'].sudo()
-        Activity.flush_model(['date_deadline'])
         rows = self.env.execute_query(SQL(
-            """ SELECT DISTINCT ON (link.project_id) link.project_id, activity.id
-                  FROM (%s) AS link(project_id, id) JOIN mail_activity activity ON activity.id = link.id
-                 WHERE activity.id IN %s
-                 ORDER BY link.project_id, activity.date_deadline, activity.id """,
-            self._progress_activity_links(), Activity._search(Activity._project_todo_domain()).subselect()))
-        activities = Activity.browse([activity_id for _project_id, activity_id in rows])
+            'SELECT DISTINCT ON (project_id) project_id, id FROM (%s) link ORDER BY project_id, moment, id',
+            self._progress_activity_links()))
+        activities = self.env['mail.activity'].sudo().browse([activity_id for _project_id, activity_id in rows])
         return {project_id: activity for (project_id, _id), activity in zip(rows, activities)}
+
+    @api.model
+    def _progress_write_now(self):
+        """這個交易可不可以直接寫專案：提交後重算、排程、測試、安裝升級。
+
+        測試的資料沒有提交，另開連線看不到還可能互相卡住；安裝升級時登錄檔還沒備妥，也沒有其他使用者。
+        """
+        return bool(self.env.context.get('progress_write_now') or odoo_module.current_test
+                    or self.env.registry.in_test_mode() or not self.env.registry.ready)
 
     def _progress_store(self, columns, values):
         """直接更新資料庫，且只更新有變的列。columns：{欄位: 資料庫型別}；values：{專案 id: {欄位: 值}}。
 
         不走 ORM 寫入：那會改專案的 write_date／write_uid，讓沒人編輯過的專案看起來被改過；
         沒變的列不碰，也就不會與正在編輯同一專案的人互相衝突。
+        使用者的交易內只放進快取，提交後才寫。
         """
         names = list(columns)
         identifiers = SQL(', ').join(map(SQL.identifier, names))
@@ -323,6 +348,15 @@ class ProjectProject(models.Model):
             new = [values[project_id][name] for name in names]
             if new != current:
                 changed.append([project_id, *new])
+        if not self._progress_write_now():
+            by_id = {row[0]: row[1:] for row in changed}
+            for project in self.browse(list(by_id)):
+                for name, value in zip(names, by_id[project.id]):
+                    self.env.cache.set(project, self._fields[name], value, check_dirty=False)
+            unchanged = self.browse([project.id for project in self if project.id not in by_id])
+            unchanged.invalidate_recordset(names, flush=False)
+            self.modified(names)
+            return
         if changed:
             ids, *new_columns = (list(column) for column in zip(*changed))
             self.env.cr.execute(SQL(
@@ -348,22 +382,33 @@ class ProjectProject(models.Model):
         if not real:
             return
         real = real.sudo()
+        # 新建的專案沒有過去的紀錄，不必為它查所有待辦；這一列是這個交易新增的，直接寫不會碰到別人
+        real.flush_recordset(['create_date'])
+        now = self.env.cr.now()
+        new = real.filtered(lambda project: project.create_date == now)
+        new.with_context(progress_write_now=True)._progress_store({'last_movement_date': 'date'}, {
+            project.id: {'last_movement_date': project._progress_local_date()} for project in new})
+        real -= new
+        if not real:
+            return
+        self._progress_flush_links()
         self.env['project.task'].flush_model(['date_last_stage_update'])
-        self.env['mail.activity'].flush_model(['done_date'])
         ids = list(real.ids)
         rows = self.env.execute_query(SQL(
-            """ SELECT project_id, max(moment) FROM (
-                    SELECT id, create_date FROM project_project WHERE id = ANY(%(ids)s)
+            """ WITH done AS MATERIALIZED (
+                    SELECT id, res_model, res_id, project_id, done_date AS moment
+                      FROM mail_activity WHERE done_date IS NOT NULL
+                )
+                SELECT project_id, max(moment) FROM (
+                    SELECT id, create_date FROM project_project
                     UNION ALL
-                    SELECT project_id, %(task_moment)s FROM project_task WHERE project_id = ANY(%(ids)s)
+                    SELECT project_id, %(task_moment)s FROM project_task
                     UNION ALL
-                    SELECT project_id, create_date FROM project_update WHERE project_id = ANY(%(ids)s)
+                    SELECT project_id, create_date FROM project_update
                     UNION ALL
-                    SELECT link.project_id, activity.done_date
-                      FROM (%(links)s) AS link(project_id, id)
-                      JOIN mail_activity activity ON activity.id = link.id AND activity.done_date IS NOT NULL
-                ) AS movement(project_id, moment) GROUP BY project_id """,
-            ids=ids, links=real._progress_activity_links(),
+                    SELECT project_id, moment FROM (%(links)s) AS link
+                ) AS movement(project_id, moment) WHERE project_id = ANY(%(ids)s) GROUP BY project_id """,
+            ids=ids, links=self._progress_links_sql('done'),
             task_moment=SQL('greatest(date_last_stage_update, progress_date)')
             if 'progress_date' in self.env['project.task']._fields else SQL('date_last_stage_update')))
         moments = dict(rows)
@@ -380,9 +425,10 @@ class ProjectProject(models.Model):
             self.env.add_to_compute(self._fields[name], projects)
 
     def _refresh_progress(self):
-        """立即批次計算並寫入。"""
-        self._queue_progress()
-        self.sudo()._recompute_recordset(PROGRESS_FIELDS)
+        """立即批次計算並寫入，用於排程與升級；一般流程用 _queue_progress()。"""
+        projects = self.sudo().with_context(progress_write_now=True)
+        projects._queue_progress()
+        projects._recompute_recordset(PROGRESS_FIELDS)
 
     def _progress_touch(self):
         """專案今天有動靜。同一天第二次以後不寫資料庫。"""
@@ -391,6 +437,57 @@ class ProjectProject(models.Model):
         if projects:
             projects._progress_store({'last_movement_date': 'date'}, {
                 project.id: {'last_movement_date': project._progress_local_date()} for project in projects})
+            if not projects._progress_write_now():
+                projects._progress_after_commit(touched=True)
+
+    def _progress_after_commit(self, touched=False):
+        """排入提交後重算；同一交易只排一次，專案累積在一起。交易回復時由游標清掉。"""
+        postcommit = self.env.cr.postcommit
+        if PENDING not in postcommit.data:
+            pending = postcommit.data[PENDING] = {'projects': set(), 'touched': set()}
+            dbname, Model = self.env.cr.dbname, type(self)
+            postcommit.add(lambda: Model._progress_run_after_commit(dbname, pending['projects'], pending['touched']))
+        postcommit.data[PENDING]['projects'].update(self.ids)
+        if touched:
+            postcommit.data[PENDING]['touched'].update(self.ids)
+
+    @classmethod
+    def _progress_run_after_commit(cls, dbname, project_ids, touched_ids):
+        """使用者的資料已經存好了，這裡不論發生什麼都不可以讓他看到錯誤。"""
+        try:
+            registry = Registry(dbname)
+            for attempt in range(3):
+                try:
+                    cls._progress_rewrite(registry, project_ids, touched_ids)
+                    return
+                except psycopg2.OperationalError as error:  # 等鎖逾時、死結
+                    _logger.info('Project progress: attempt %s failed (%s)', attempt + 1, type(error).__name__)
+            # 有人長時間佔用這個專案：請排程盡快全部重算一次，不要停在舊的內容直到隔天
+            with registry.cursor() as cr:
+                env = api.Environment(cr, SUPERUSER_ID, {})
+                cron = env.ref('dobtor_mail_activity_project.ir_cron_refresh_project_progress', raise_if_not_found=False)
+                if cron:
+                    cron._trigger()
+        except Exception:
+            _logger.exception('Project progress: could not refresh projects %s', sorted(project_ids))
+
+    @classmethod
+    def _progress_rewrite(cls, registry, project_ids, touched_ids=()):
+        """用獨立的短交易重算並寫入。
+
+        先鎖住專案再讀待辦，而且用 READ COMMITTED（每句都看得到最新提交的資料）：同一專案的重算會排隊，
+        最後一個一定看得到所有人的變更。預設的 REPEATABLE READ 快照在等鎖之前就固定了，可能把舊值寫回去。
+        """
+        with registry.cursor() as cr:
+            cr.execute('SET TRANSACTION ISOLATION LEVEL READ COMMITTED')
+            cr.execute("SET LOCAL lock_timeout = '100ms'")
+            cr.execute('SELECT id FROM project_project WHERE id = ANY(%s) ORDER BY id FOR NO KEY UPDATE',
+                       [list(project_ids)])
+            ids = [row[0] for row in cr.fetchall()]
+            env = api.Environment(cr, SUPERUSER_ID, {'progress_write_now': True})
+            projects = env['project.project'].browse(ids)
+            projects.browse([i for i in ids if i in touched_ids])._progress_touch()
+            projects._refresh_progress()
 
     def write(self, vals):
         """換專案階段（例如暫停後恢復，停滯要重新起算）與發布專案更新也算動靜。"""
@@ -414,23 +511,32 @@ class ProjectProject(models.Model):
     def _cron_refresh_progress(self, batch_size=200, auto_commit=False):
         """每日更新：沒有人動過的專案，跨日後也會變成逾期、停滯或即將到期。
 
-        分批提交，縮短鎖住專案的時間；撞到有人正在寫同一個專案時，這一批重做，不影響其他批。
+        分批提交，縮短鎖住專案的時間。一批失敗就改成逐一處理，只跳過有問題的專案並記錄，不影響其他專案。
         """
         ids = self.sudo().search(self._progress_followed_domain(), order='id').ids
-        for batch in split_every(batch_size, ids):
-            for attempt in range(1, 4):
-                try:
+        registry = self.env.registry
+
+        def refresh(batch):
+            if auto_commit:
+                self._progress_rewrite(registry, batch)
+            else:
+                with self.env.cr.savepoint():
                     self.sudo().browse(batch).exists()._refresh_progress()
-                    if auto_commit:
-                        self.env.cr.commit()
-                    break
-                except psycopg2.OperationalError:
-                    if not auto_commit:
-                        raise
-                    self.env.cr.rollback()
-                    if attempt == 3:
-                        _logger.exception('Project progress: %s projects skipped until the next run', len(batch))
-        return len(ids)
+        failed = []
+        for batch in split_every(batch_size, ids):
+            try:
+                refresh(batch)
+                continue
+            except Exception:
+                _logger.warning('Project progress: a batch of %s projects failed, retrying one by one',
+                                len(batch), exc_info=True)
+            for project_id in batch:
+                try:
+                    refresh([project_id])
+                except Exception:
+                    failed.append(project_id)
+                    _logger.exception('Project progress: project %s skipped', project_id)
+        return len(ids) - len(failed)
 
 
 class ResCompany(models.Model):
@@ -497,7 +603,7 @@ class MailActivity(models.Model):
     # 下一步看文件，依專案分組與權限看 project_id；兩者不一致時，待辦會同時出現在兩個專案。
     # - 掛在任務（任務有專案）或專案上：project_id 一律等於文件的專案，直接改成別的會被改回來。
     # - 換文件：原本的專案是由舊文件帶來的，就換成新文件的，新文件沒有專案就清空；自己填的保留。
-    # - 任務換專案：任務與子任務上的待辦（含已完成）跟著走。
+    # - 任務換專案：任務與子任務上未完成的待辦跟著走；已完成、已取消的是歷史，不動，還原時才對齊。
     # 原本沒有填專案的不主動補（_project_fill_empty），既有客戶的清單與分組不變。提報有自己的歸屬，不處理。
 
     @api.model
@@ -567,7 +673,7 @@ class MailActivity(models.Model):
         result = super(MailActivity, self.with_context(project_following=True) if moving else self).write(vals)
         if moving and 'project_id' not in vals:
             self._project_follow_document(old_projects)
-        elif not following and (moving or 'project_id' in vals):
+        elif not following and (moving or 'project_id' in vals or vals.get('active')):
             self._project_align()
         projects = self._progress_projects()
         self._progress_update(before | projects)
