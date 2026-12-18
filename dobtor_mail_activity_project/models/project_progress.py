@@ -5,15 +5,20 @@
 同一交易不管改幾次，到讀取或寫回資料庫時才整批算一次，之後在同一請求重新讀取就是新值。
 - 任務、階段、專案的變更由 @api.depends 觸發（連任務狀態被其他任務帶動改變也涵蓋得到）。
 - 待辦用 res_model／res_id 指向文件，depends 穿不過去，由 mail.activity 的覆寫呼叫 _queue_progress()。
+- 跨日由每日排程更新。
 """
+import logging
 from datetime import datetime
 
+import psycopg2
 import pytz
 
 from odoo import _, api, fields, models
 from odoo.addons.project.models.project_task import CLOSED_STATES
 from odoo.exceptions import ValidationError
-from odoo.tools import SQL
+from odoo.tools import SQL, split_every
+
+_logger = logging.getLogger(__name__)
 
 PROGRESS_COLUMNS = {'next_activity_id': 'int4', 'next_summary': 'varchar', 'next_user_id': 'int4',
                     'next_date': 'date', 'waiting_for': 'varchar', 'attention': 'varchar'}
@@ -74,6 +79,18 @@ class ProjectTask(models.Model):
     def _step_sorted(self):
         return self.sorted(lambda task: (
             not task._step_due(), task._step_due() or datetime.min, task.sequence, task.id))
+
+    def write(self, vals):
+        """記錄專案的動靜：步驟換階段或狀態、回報進度（甘特圖模組的 progress、progress_date）。
+        下一步等欄位不在這裡處理，由 project.project 的 @api.depends 觸發。"""
+        names = [name for name in ('stage_id', 'state', 'progress', 'progress_date')
+                 if name in vals and name in self._fields]
+        before = [(task, [task[name] for name in names]) for task in self.sudo()] if names else []
+        result = super().write(vals)
+        moved = self.env['project.task'].sudo().union(
+            *(task for task, values in before if [task[name] for name in names] != values))
+        moved.project_id._progress_touch()
+        return result
 
 
 class ProjectProject(models.Model):
@@ -162,7 +179,7 @@ class ProjectProject(models.Model):
         project = self.sudo()
         company = project._progress_company()
         return pytz.timezone(
-            project.user_id.tz or company.partner_id.tz or company.resource_calendar_id.tz or 'UTC')
+            project.user_id.tz or project.create_uid.tz or company.partner_id.tz or company.resource_calendar_id.tz or 'UTC')
 
     def _progress_local_date(self, moment=None):
         """UTC 時間（預設現在）在這個專案時區的日期。"""
@@ -356,6 +373,54 @@ class ProjectProject(models.Model):
         self._queue_progress()
         self.sudo()._recompute_recordset(PROGRESS_FIELDS)
 
+    def _progress_touch(self):
+        """專案今天有動靜。同一天第二次以後不寫資料庫。"""
+        projects = self.sudo()
+        projects._recompute_recordset(['last_movement_date'])
+        if projects:
+            projects._progress_store({'last_movement_date': 'date'}, {
+                project.id: {'last_movement_date': project._progress_local_date()} for project in projects})
+
+    def write(self, vals):
+        """換專案階段（例如暫停後恢復，停滯要重新起算）與發布專案更新也算動靜。"""
+        names = [name for name in ('stage_id', 'last_update_id') if name in vals]
+        before = [(project, [project[name] for name in names]) for project in self.sudo()] if names else []
+        result = super().write(vals)
+        self.env['project.project'].union(
+            *(project for project, values in before if [project[name] for name in names] != values))._progress_touch()
+        return result
+
+    @api.model
+    def _progress_followed_domain(self):
+        """未結案的專案：與 _progress_state() 的 closed 相反。"""
+        return [
+            ('active', '=', True),
+            '|', '|', ('stage_id', '=', False), ('stage_id.progress_state', 'in', ('running', 'paused')),
+            '&', ('stage_id.progress_state', '=', False), ('stage_id.fold', '=', False),
+        ]
+
+    @api.model
+    def _cron_refresh_progress(self, batch_size=200, auto_commit=False):
+        """每日更新：沒有人動過的專案，跨日後也會變成逾期、停滯或即將到期。
+
+        分批提交，縮短鎖住專案的時間；撞到有人正在寫同一個專案時，這一批重做，不影響其他批。
+        """
+        ids = self.sudo().search(self._progress_followed_domain(), order='id').ids
+        for batch in split_every(batch_size, ids):
+            for attempt in range(1, 4):
+                try:
+                    self.sudo().browse(batch).exists()._refresh_progress()
+                    if auto_commit:
+                        self.env.cr.commit()
+                    break
+                except psycopg2.OperationalError:
+                    if not auto_commit:
+                        raise
+                    self.env.cr.rollback()
+                    if attempt == 3:
+                        _logger.exception('Project progress: %s projects skipped until the next run', len(batch))
+        return len(ids)
+
 
 class ResCompany(models.Model):
     _inherit = 'res.company'
@@ -420,7 +485,7 @@ class MailActivity(models.Model):
     @api.model_create_multi
     def create(self, vals_list):
         activities = super().create(vals_list)
-        activities._progress_projects()._queue_progress()
+        activities._progress_update(activities._progress_projects())
         return activities
 
     def write(self, vals):
@@ -429,11 +494,23 @@ class MailActivity(models.Model):
         # 換專案時新舊都要更新，所以寫入前先記下來
         before = self._progress_projects()
         result = super().write(vals)
-        (before | self._progress_projects())._queue_progress()
+        projects = self._progress_projects()
+        self._progress_update(before | projects)
+        if vals.get('done_date'):
+            self.sudo().filtered(lambda a: not a._progress_is_report())._progress_projects()._progress_touch()
         return result
 
     def unlink(self):
         projects = self._progress_projects()
         result = super().unlink()
-        projects.exists()._queue_progress()
+        self._progress_update(projects.exists())
         return result
+
+    def _progress_is_report(self):
+        return 'is_helpdesk' in self._fields and self.is_helpdesk
+
+    @api.model
+    def _progress_update(self, projects):
+        projects._queue_progress()
+        # 任務的未完成數沒有儲存、也無法宣告對待辦的相依，同一請求後面再讀時要重算
+        self.env['project.task'].invalidate_model(['open_activity_count'], flush=False)

@@ -301,3 +301,256 @@ class TestProgress(ProgressCase):
         groups = self.env['project.project'].web_read_group(
             [('id', 'in', (self.project | late).ids)], ['__count'], ['attention'])['groups']
         self.assertEqual([group['attention'] for group in groups], ['overdue', 'due_soon'])
+
+
+@tagged('post_install', '-at_install')
+class TestProgressTriggers(ProgressCase):
+    """每個會改變下一步的動作各一項；先確認改之前的值，確保測試真的會失敗。"""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.second = cls._project('Second case')
+
+    def _next(self, project=None):
+        """回到資料庫重讀，等同使用者重新整理。"""
+        project = project or self.project
+        self.env.flush_all()
+        project.invalidate_recordset()
+        return project.next_summary or ''
+
+    # ===== 待辦 =====
+
+    def test_todo_create_edit_unlink(self):
+        self.assertEqual(self._next(), '')
+        first = self._todo('First', 2)
+        self.assertEqual(self._next(), 'First')
+        second = self._todo('Second', 1)
+        self.assertEqual(self._next(), 'Second')
+        second.date_deadline = self._day(3)
+        self.assertEqual(self._next(), 'First', '改期')
+        first.summary = 'Renamed'
+        self.assertEqual(self._next(), 'Renamed')
+        first.unlink()
+        self.assertEqual(self._next(), 'Second', '刪除')
+
+    def test_todo_reassign(self):
+        todo = self._todo('T', 1)
+        self.assertEqual(self.project.next_user_id, self.user)
+        self.env['mail.activity.reassign.wizard'].with_user(self.user).with_context(
+            default_activity_id=todo.id).create({'new_user_id': self.other_user.id, 'reason': 'x'}).action_confirm()
+        self._next()
+        self.assertFalse(todo.active, '變更指派＝建立新待辦並取消原待辦')
+        self.assertNotEqual(self.project.next_activity_id, todo)
+        self.assertEqual(self.project.next_user_id, self.other_user)
+        self.project.next_activity_id.sudo().user_id = self.user  # 領取、會議中改派：直接改負責人
+        self._next()
+        self.assertEqual(self.project.next_user_id, self.user)
+
+    def test_todo_done_cancel_restore(self):
+        self._todo('Later', 5)
+        done, cancelled = self._todo('Done', 1), self._todo('Cancelled', 2)
+        self.assertEqual(self._next(), 'Done')
+        self._finish(done)
+        self.assertEqual(self._next(), 'Cancelled')
+        self.env['mail.activity.cancel.wizard'].with_user(self.user).create({
+            'activity_id': cancelled.id, 'reason': 'x'}).action_cancel_activity()
+        self.assertEqual(self._next(), 'Later')
+        cancelled.action_restore()
+        self.assertEqual(self._next(), 'Cancelled')
+        done.action_restore()
+        self.assertEqual(self._next(), 'Done')
+
+    def test_todo_postpone_and_replan(self):
+        todo = self._todo('T', 1, planned_date=self._day(1))
+        self._todo('Other', 2)
+        self.env['mail.activity.postpone.wizard'].with_user(self.user).with_context(
+            default_activity_id=todo.id).create({'reason': 'x'}).action_postpone()
+        self.assertFalse(todo.planned_date)
+        self.assertEqual(self._next(), 'T', '延期只清空計畫日，到期日不變')
+        todo.planned_date = self._day(4)
+        self.assertEqual(todo.date_deadline, self._day(4), '計畫日晚於到期日時，到期日順延')
+        self.assertEqual(self._next(), 'Other')
+
+    def test_todo_merge_unmerge(self):
+        master, source = self._todo('Master', 5), self._todo('Source', 1)
+        self.assertEqual(self._next(), 'Source')
+        source.action_merge(master)
+        self.assertEqual((self._next(), self.project.next_date), ('Master', self._day(1)), '併入後取較早的到期日')
+        source.action_unmerge()
+        master.date_deadline = self._day(5)
+        self.assertEqual(self._next(), 'Source')
+
+    def test_todo_moves_to_another_project(self):
+        mine, theirs = self._step('Mine', 9), self._step('Theirs', 9, project=self.second)
+        todo = self._todo('T', 1, record=mine)
+        self.assertEqual((self._next(), self._next(self.second)),
+                         ('T', 'Confirm the step is complete: Theirs'))
+        todo.write({'res_id': theirs.id})
+        self.assertEqual((self._next(), self._next(self.second)),
+                         ('Confirm the step is complete: Mine', 'T'), '新舊兩個專案都要更新')
+        free = self._todo('Free', 0, record=False, project_id=self.project.id)
+        self.assertFalse(free.res_model)
+        self.assertEqual(self._next(), 'Free', '沒掛文件的待辦看專案欄位')
+        free.project_id = self.second
+        self.assertEqual((self._next(), self._next(self.second)), ('Confirm the step is complete: Mine', 'Free'))
+
+    def test_todo_on_task_belongs_to_the_tasks_project(self):
+        todo = self._todo('T', 1, record=self._step('Mine', 9))
+        self.assertFalse(todo.project_id, '專案欄位空白也要歸到任務的專案')
+        self.assertEqual(self._next(), 'T')
+        todo.project_id = self.second
+        self.assertEqual((self._next(), self._next(self.second)), ('T', ''), '任務的專案優先')
+
+    def test_many_changes_are_computed_once(self):
+        self.env.flush_all()
+        calls = []
+        Project = type(self.env['project.project'])
+        origin = Project._progress_values
+
+        def values(records):
+            calls.append(len(records))
+            return origin(records)
+        self.patch(Project, '_progress_values', values)
+        todos = [self._todo('T%s' % index, index) for index in range(1, 11)]
+        todos += [self._todo('S%s' % index, index, record=self.second) for index in range(1, 11)]
+        for todo in todos[::2]:
+            todo.summary = 'x'
+        self.env.flush_all()
+        self.assertEqual(calls, [2], '同一交易多次變更，兩個專案合起來只算一次')
+
+    # ===== 任務 =====
+
+    def test_task_create_date_state_stage(self):
+        first = self._step('First', 1)
+        self._step('Second', 2, state='wait_customer')
+        self.assertTrue(self._next().endswith('First'))
+        self._set_due(first, self._due(3))
+        self.assertTrue(self._next().endswith('Second'), '改預定完成日')
+        self.assertEqual(self.project.waiting_for, 'customer')
+        self._set_due(first, self._due(1))
+        first.state = '1_done'
+        self.assertTrue(self._next().endswith('Second'), '改狀態')
+        first.state = '01_in_progress'
+        self.assertTrue(self._next().endswith('First'))
+        first.stage_id = self.stages['done']
+        self.assertTrue(self._next().endswith('Second'), '改階段')
+
+    def test_task_project_parent_archive_unlink(self):
+        first, second = self._step('First', 1), self._step('Second', 2)
+        self._todo('On second', 0, record=second)
+        self.assertEqual(self._next(), 'On second')
+        second.project_id = self.second
+        self.assertEqual((self._next(), self._next(self.second)),
+                         ('Confirm the step is complete: First', 'On second'), '任務換專案，待辦跟著走')
+        third = self._step('Third', 3)
+        first.parent_id = third
+        self.assertTrue(self._next().endswith('Third'), '變成子任務後不再是步驟')
+        third.active = False
+        self.assertFalse(self._next().endswith('Third'), '封存')
+        second.sudo().unlink()
+        self.assertEqual(self._next(self.second), '', '刪除任務時待辦一起消失')
+
+    def test_task_stage_meaning_changes(self):
+        self._step('A', 1, state='wait_customer')
+        self._next()
+        self.assertEqual(self.project.waiting_for, 'customer')
+        self.stages['wait_customer'].step_state = 'wait_third'
+        self._next()
+        self.assertEqual(self.project.waiting_for, 'third_party')
+
+    # ===== 專案 =====
+
+    def test_project_manager_stage_archive(self):
+        self._todo('T', 1)
+        self._next()
+        self.assertEqual(self.project.attention, 'due_soon')
+        self.project.user_id = False
+        self._next()
+        self.assertEqual(self.project.attention, 'unassigned')
+        self.project.stage_id = self.closed
+        self.assertEqual(self._next(), '')
+        self.closed.progress_state = 'running'
+        self.assertEqual(self._next(), 'T', '專案階段的設定改變')
+        self._step('A', 1)
+        self.project.active = False
+        self.assertEqual(self._next(), '')
+        self.project.active = True
+        self.assertEqual(self._next(), 'Confirm the step is complete: A', '封存時原生會刪除專案上的待辦')
+
+    # ===== 動靜 =====
+
+    def _moved(self):
+        self._next()
+        return self.project.last_movement_date
+
+    def test_movement(self):
+        step = self._step('A', 20)
+        child = self._step('A.1', 20, parent_id=step.id)
+        todo = self._todo('T', 20)
+        report = {'progress_date': fields.Datetime.now()} if 'progress_date' in step._fields else None
+        actions = [
+            lambda: self._finish(todo),
+            lambda: step.write({'stage_id': self.stages['doing'].id}),
+            lambda: child.write({'state': '03_approved'}),
+            lambda: self.env['project.update'].create(
+                {'project_id': self.project.id, 'name': 'U', 'status': 'on_track'}),
+            lambda: self.project.write({'stage_id': self.paused.id}),
+        ] + ([lambda: step.write(report)] if report else [])
+        for index, action in enumerate(actions):
+            self._set_moved(30)
+            self.assertEqual(self._moved(), self._day(-30))
+            action()
+            self.assertEqual(self._moved(), self.today, '動作 %s' % index)
+
+    def test_not_movement(self):
+        step = self._step('A', 20)
+        self._set_moved(30)
+        todo = self._todo('T', 20)
+        todo.date_deadline = self._day(21)
+        todo._action_cancel(feedback='x')
+        step.write({'name': 'B', 'stage_id': step.stage_id.id})
+        self.assertEqual(self._moved(), self._day(-30), '新增、改期、取消待辦與沒有真的換階段都不算')
+        self.assertEqual(self.project.attention, 'stalled')
+
+    def test_movement_baseline_for_existing_projects(self):
+        step = self._step('A', 20)
+        todo = self._todo('T', 20, record=step)
+        self._finish(todo)
+        self.env.flush_all()
+        cr = self.env.cr
+        cr.execute("UPDATE project_project SET create_date = '2030-01-01', last_movement_date = NULL WHERE id = %s",
+                   self.project.ids)
+        cr.execute("UPDATE project_task SET date_last_stage_update = '2030-02-01' WHERE id = %s", step.ids)
+        cr.execute("UPDATE mail_activity SET done_date = '2030-03-01 20:00:00' WHERE id = %s", todo.ids)
+        self.env.invalidate_all()
+        self.env.add_to_compute(self.project._fields['last_movement_date'], self.project)
+        self.assertEqual(self.project.last_movement_date, fields.Date.to_date('2030-03-02'), '最近一次，以台灣日期計')
+
+    # ===== 每日排程 =====
+
+    def test_cron(self):
+        cron = self.env.ref('dobtor_mail_activity_project.ir_cron_refresh_project_progress')
+        self.assertEqual(cron.nextcall.strftime('%H:%M'), '21:30', '05:30（台灣）')
+        self._todo('T', 0)
+        paused, closed, folded = (self._project(name) for name in ('Paused', 'Closed', 'Folded'))
+        paused.stage_id, closed.stage_id = self.paused, self.closed
+        folded.stage_id = self.env['project.project.stage'].create({'name': 'F', 'fold': True})
+        self._next()
+        self.assertEqual(self.project.attention, 'due_soon')
+        refreshed = []
+        Project = type(self.env['project.project'])
+        origin = Project._refresh_progress
+
+        def refresh(records):
+            refreshed.extend(records.ids)
+            return origin(records)
+        self.patch(Project, '_refresh_progress', refresh)
+        with freeze_time('2030-05-15 21:30:00'):  # 台灣 5/16 05:30，UTC 仍是 5/15
+            self._next()
+            self.assertEqual(self.project.attention, 'due_soon', '排程執行前還是昨天的值')
+            self.env['project.project']._cron_refresh_progress(batch_size=1)
+        self._next()
+        self.assertEqual(self.project.attention, 'overdue')
+        self.assertTrue({self.project.id, self.second.id, paused.id} <= set(refreshed))
+        self.assertFalse({closed.id, folded.id} & set(refreshed), '只處理未結案專案')
