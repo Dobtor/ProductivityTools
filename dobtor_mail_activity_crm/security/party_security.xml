@@ -1,3 +1,53 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
+    <record id="access_project_party_salesman" model="ir.model.access">
+        <field name="name">project.party.salesman</field>
+        <field name="model_id" ref="dobtor_mail_activity_project.model_project_party"/>
+        <field name="group_id" ref="sales_team.group_sale_salesman"/>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="True"/>
+    </record>
+
+    <!-- 看得到來源商機，就看得到該列（與專案的群組規則是 OR）；條件與 crm.lead 原生規則相同。
+         已掛到專案的列只給讀：看不到那個專案的人不能改；看得到專案的人由專案的規則放行。 -->
+    <record id="project_party_lead_own_read_rule" model="ir.rule">
+        <field name="name">Related Party: own leads (read)</field>
+        <field name="model_id" ref="dobtor_mail_activity_project.model_project_party"/>
+        <field name="domain_force">[('lead_id', '!=', False), '|', ('lead_id.user_id', '=', user.id), ('lead_id.user_id', '=', False)]</field>
+        <field name="groups" eval="[(4, ref('sales_team.group_sale_salesman'))]"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="project_party_lead_own_write_rule" model="ir.rule">
+        <field name="name">Related Party: own leads without project (edit)</field>
+        <field name="model_id" ref="dobtor_mail_activity_project.model_project_party"/>
+        <field name="domain_force">[('project_id', '=', False), ('lead_id', '!=', False), '|', ('lead_id.user_id', '=', user.id), ('lead_id.user_id', '=', False)]</field>
+        <field name="groups" eval="[(4, ref('sales_team.group_sale_salesman'))]"/>
+        <field name="perm_read" eval="False"/>
+    </record>
+    <record id="project_party_lead_all_read_rule" model="ir.rule">
+        <field name="name">Related Party: all leads (read)</field>
+        <field name="model_id" ref="dobtor_mail_activity_project.model_project_party"/>
+        <field name="domain_force">[('lead_id', '!=', False)]</field>
+        <field name="groups" eval="[(4, ref('sales_team.group_sale_salesman_all_leads'))]"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="project_party_lead_all_write_rule" model="ir.rule">
+        <field name="name">Related Party: all leads without project (edit)</field>
+        <field name="model_id" ref="dobtor_mail_activity_project.model_project_party"/>
+        <field name="domain_force">[('project_id', '=', False), ('lead_id', '!=', False)]</field>
+        <field name="groups" eval="[(4, ref('sales_team.group_sale_salesman_all_leads'))]"/>
+        <field name="perm_read" eval="False"/>
+    </record>
+    <!-- 全域規則（AND）：還沒有專案的列依商機的公司 -->
+    <record id="project_party_lead_comp_rule" model="ir.rule">
+        <field name="name">Related Party: lead multi-company</field>
+        <field name="model_id" ref="dobtor_mail_activity_project.model_project_party"/>
+        <field name="domain_force">['|', '|', ('project_id', '!=', False), ('lead_id', '=', False), ('lead_id.company_id', 'in', company_ids + [False])]</field>
+    </record>
 </odoo>
