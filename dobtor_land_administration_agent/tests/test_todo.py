@@ -17,6 +17,8 @@ class TestLandTodo(TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        # 比對的是英文原文，固定語言才不受安裝的譯文影響
+        cls.env = cls.env(context=dict(cls.env.context, lang='en_US'))
         cls.user = new_test_user(
             cls.env, login='land_todo_user', email='land_todo_user@example.com',
             groups='base.group_user,%sgroup_land_user' % MODULE)

@@ -17,6 +17,8 @@ class TestProjectStep(TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        # 比對的是英文原文，固定語言才不受安裝的譯文影響
+        cls.env = cls.env(context=dict(cls.env.context, lang='en_US'))
         # 承辦：一般專案使用者，另外給修改專案的權限（行業模組的承辦群組就是這樣給）
         cls.editor_group = cls.env['res.groups'].create({'name': 'Project editors'})
         cls.env['ir.model.access'].create({

@@ -19,6 +19,8 @@ class ProgressCase(TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        # 比對的是英文原文，固定語言才不受安裝的譯文影響
+        cls.env = cls.env(context=dict(cls.env.context, lang='en_US'))
         freezer = freeze_time(NOW)
         freezer.start()
         cls.addClassCleanup(freezer.stop)

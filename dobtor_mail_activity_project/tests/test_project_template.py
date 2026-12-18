@@ -12,6 +12,8 @@ class TestProjectTemplate(TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        # 比對的是英文原文，固定語言才不受安裝的譯文影響
+        cls.env = cls.env(context=dict(cls.env.context, lang='en_US'))
         cls.manager = new_test_user(
             cls.env, login='tmpl_manager', email='tmpl_manager@example.com',
             groups='base.group_user,project.group_project_manager')

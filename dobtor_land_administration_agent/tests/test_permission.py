@@ -15,6 +15,8 @@ class LandCase(TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        # 比對的是英文原文，固定語言才不受安裝的譯文影響
+        cls.env = cls.env(context=dict(cls.env.context, lang='en_US'))
         cls.assistant, cls.agent, cls.outsider = (
             new_test_user(cls.env, login, groups=USER, email='%s@example.com' % login, tz='Asia/Taipei')
             for login in ('land_assistant', 'land_agent', 'land_outsider'))
