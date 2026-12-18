@@ -1,0 +1,238 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ==================== 步驟範本 ==================== -->
+    <record id="step_template_view_form" model="ir.ui.view">
+        <field name="name">land.step.template.form</field>
+        <field name="model">dobtor.project.template</field>
+        <field name="priority">200</field>
+        <field name="arch" type="xml">
+            <form string="Step Template">
+                <sheet>
+                    <field name="active" invisible="1"/>
+                    <field name="step_count" invisible="1"/>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <div class="oe_title">
+                        <label for="name" string="Template Name"/>
+                        <h1><field name="name" string="Template Name" placeholder="e.g. Sale with a mortgage"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="project_type_id" string="Case Type" options="{'no_create': True, 'no_open': True}"
+                                   help="Leave empty to offer the template on every case."/>
+                            <field name="is_default" string="Default When Opening a Case"
+                                   help="Suggested first for cases of this type."/>
+                        </group>
+                        <group>
+                            <field name="note" string="When to Use" placeholder="In which situation this template applies"/>
+                        </group>
+                    </group>
+                    <!-- 前端的 line_ids 不含還沒存檔的列，所以用 step_count 判斷是不是第一步 -->
+                    <field name="line_ids" string="Steps" nolabel="1"
+                           context="{'default_basis': 'prev' if step_count else 'start', 'default_offset_days': 1 if step_count else 0}">
+                        <list editable="bottom">
+                            <field name="sequence" widget="handle"/>
+                            <field name="plan_id" string="Step" options="{'no_quick_create': True}"
+                                   context="{'land_ui': True, 'default_res_model': 'project.task', 'form_view_ref': 'dobtor_land_administration_agent.todo_template_view_form'}"/>
+                            <field name="milestone_name" string="Installment / Milestone"
+                                   help="Steps with the same name share one installment."/>
+                            <field name="basis" string="Counted From"/>
+                            <field name="offset_days" string="Working Days After" width="110px"/>
+                            <field name="step_role" string="In Charge" help="Who is in charge of the step."/>
+                            <field name="duration_days" string="Working Days"/>
+                            <field name="todo_count" string="To-dos" sum="Total"/>
+                        </list>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="step_template_view_list" model="ir.ui.view">
+        <field name="name">land.step.template.list</field>
+        <field name="model">dobtor.project.template</field>
+        <field name="priority">200</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="project_type_id" string="Case Type"/>
+                <field name="name" string="Template Name"/>
+                <field name="is_default" string="Default When Opening a Case"/>
+                <field name="step_count" string="Steps"/>
+                <field name="todo_count" string="To-dos"/>
+                <field name="note" string="When to Use" optional="hide"/>
+            </list>
+        </field>
+    </record>
+    <record id="step_template_view_search" model="ir.ui.view">
+        <field name="name">land.step.template.search</field>
+        <field name="model">dobtor.project.template</field>
+        <field name="priority">200</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" string="Template Name"/>
+                <field name="project_type_id" string="Case Type"/>
+                <filter name="is_default" string="Default When Opening a Case" domain="[('is_default', '=', True)]"/>
+                <separator/>
+                <filter name="archived" string="Archived" domain="[('active', '=', False)]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_type" string="Case Type" context="{'group_by': 'project_type_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="step_template_action" model="ir.actions.act_window">
+        <field name="name">Step Templates</field>
+        <field name="res_model">dobtor.project.template</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('step_template_view_list')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('step_template_view_form')})]"/>
+        <field name="search_view_id" ref="step_template_view_search"/>
+        <field name="context">{'land_ui': True}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Create a step template</p>
+            <p>Apply it to a case to create its steps, installments and to-dos at once.</p>
+        </field>
+    </record>
+
+    <!-- ==================== 交辦範本 ==================== -->
+    <record id="todo_template_view_form" model="ir.ui.view">
+        <field name="name">land.todo.template.form</field>
+        <field name="model">mail.activity.plan</field>
+        <field name="priority">200</field>
+        <field name="arch" type="xml">
+            <form string="To-do Template">
+                <sheet>
+                    <field name="active" invisible="1"/>
+                    <field name="res_model" invisible="1"/>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <div class="oe_title">
+                        <label for="name" string="Step Name"/>
+                        <h1><field name="name" string="Step Name" placeholder="e.g. Collect documents"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="step_role" string="In Charge" help="Who is in charge of the step."/>
+                            <field name="duration_days" string="Working Days" help="Working days needed to complete the step."/>
+                        </group>
+                        <group>
+                            <field name="project_template_ids" string="Used in Step Templates" widget="many2many_tags" readonly="1"/>
+                            <field name="company_id" groups="base.group_multi_company" placeholder="Available for all Companies"/>
+                        </group>
+                    </group>
+                    <div class="alert alert-info" role="status" invisible="not project_template_ids">
+                        Changes also apply to the step templates above. Cases already opened are not affected.
+                    </div>
+                    <notebook>
+                        <page name="default_todos" string="Default To-dos">
+                            <field name="template_ids" string="Default To-dos" nolabel="1"
+                                   context="{'default_res_model': res_model, 'default_delay_unit': 'workdays', 'default_delay_from': 'after_plan_date', 'default_responsible_type': step_role == 'manager' and 'project_manager' or 'project_assistant'}">
+                                <list editable="bottom">
+                                    <field name="company_id" column_invisible="1"/>
+                                    <field name="note" column_invisible="1"/>
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="summary" string="What to Do" required="1"/>
+                                    <field name="activity_type_id" string="Action Type" optional="hide" options="{'no_quick_create': True}"/>
+                                    <field name="responsible_type" string="Assignee" widget="filterable_selection"
+                                           options="{'whitelisted_values': ['other', 'project_manager', 'project_assistant']}"/>
+                                    <field name="responsible_id" string="Specific Person" readonly="responsible_type != 'other'"
+                                           required="responsible_type == 'other'" widget="many2one_avatar_user" optional="hide"/>
+                                    <field name="delay_count" string="Days After Step Start" help="Counted in the unit of this row, working days by default."/>
+                                    <field name="delay_unit" string="Unit" optional="hide"/>
+                                    <field name="delay_from" string="Counted" optional="hide"/>
+                                    <field name="urgency" string="Urgency"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page name="instructions" string="Instructions">
+                            <field name="step_note" string="Instructions" nolabel="1" placeholder="Copied to the step when the template is applied."/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="todo_template_view_list" model="ir.ui.view">
+        <field name="name">land.todo.template.list</field>
+        <field name="model">mail.activity.plan</field>
+        <field name="priority">200</field>
+        <field name="arch" type="xml">
+            <list default_order="name, id">
+                <field name="name" string="Step Name"/>
+                <field name="step_role" string="In Charge"/>
+                <field name="duration_days" string="Working Days"/>
+                <field name="steps_count" string="To-dos"/>
+                <field name="project_template_ids" string="Used in Step Templates" widget="many2many_tags"/>
+            </list>
+        </field>
+    </record>
+    <record id="todo_template_view_search" model="ir.ui.view">
+        <field name="name">land.todo.template.search</field>
+        <field name="model">mail.activity.plan</field>
+        <field name="priority">200</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" string="Step Name"/>
+                <filter name="archived" string="Archived" domain="[('active', '=', False)]"/>
+            </search>
+        </field>
+    </record>
+    <record id="todo_template_action" model="ir.actions.act_window">
+        <field name="name">To-do Templates</field>
+        <field name="res_model">mail.activity.plan</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('todo_template_view_list')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('todo_template_view_form')})]"/>
+        <field name="search_view_id" ref="todo_template_view_search"/>
+        <field name="domain">[('res_model', '=', 'project.task')]</field>
+        <field name="context">{'land_ui': True, 'default_res_model': 'project.task'}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Create a to-do template</p>
+            <p>One template per step: who is in charge, how long it takes and what has to be done.</p>
+        </field>
+    </record>
+
+    <!-- ==================== 案由 ==================== -->
+    <record id="case_type_view_list" model="ir.ui.view">
+        <field name="name">land.case.type.list</field>
+        <field name="model">dobtor.project.type</field>
+        <field name="priority">200</field>
+        <field name="arch" type="xml">
+            <list editable="bottom" default_group_by="group_name" expand="1">
+                <field name="sequence" widget="handle"/>
+                <field name="name" string="Case Type"/>
+                <field name="group_name" string="Category" optional="hide"/>
+                <field name="role_ids" string="Common Roles" widget="many2many_tags" options="{'no_create': True}"/>
+                <field name="template_ids" string="Step Templates" widget="many2many_tags" readonly="1"/>
+                <field name="project_count" string="Cases"/>
+                <field name="active" string="Active" widget="boolean_toggle" optional="hide"/>
+            </list>
+        </field>
+    </record>
+    <record id="case_type_view_search" model="ir.ui.view">
+        <field name="name">land.case.type.search</field>
+        <field name="model">dobtor.project.type</field>
+        <field name="priority">200</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" string="Case Type"/>
+                <field name="group_name" string="Category"/>
+                <filter name="archived" string="Archived" domain="[('active', '=', False)]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_category" string="Category" context="{'group_by': 'group_name'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="case_type_action" model="ir.actions.act_window">
+        <field name="name">Case Types</field>
+        <field name="res_model">dobtor.project.type</field>
+        <field name="view_mode">list</field>
+        <field name="view_ids" eval="[(5, 0, 0), (0, 0, {'view_mode': 'list', 'view_id': ref('case_type_view_list')})]"/>
+        <field name="search_view_id" ref="case_type_view_search"/>
+        <field name="context">{'land_ui': True}</field>
+    </record>
+
+    <menuitem id="menu_land_step_template" name="Step Templates" parent="menu_land_config" action="step_template_action" sequence="10" groups="group_land_manager"/>
+    <menuitem id="menu_land_todo_template" name="To-do Templates" parent="menu_land_config" action="todo_template_action" sequence="20" groups="group_land_manager"/>
+    <menuitem id="menu_land_case_type" name="Case Types" parent="menu_land_config" action="case_type_action" sequence="30" groups="group_land_manager"/>
+</odoo>

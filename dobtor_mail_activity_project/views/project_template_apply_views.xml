@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="project_template_apply_view_form" model="ir.ui.view">
+        <field name="name">dobtor.project.template.apply.form</field>
+        <field name="model">dobtor.project.template.apply</field>
+        <field name="arch" type="xml">
+            <form>
+                <group>
+                    <group>
+                        <field name="project_id" invisible="1"/>
+                        <field name="project_type_id" invisible="1"/>
+                        <field name="template_id" required="1" options="{'no_create': True, 'no_open': True}"/>
+                        <field name="date_start"/>
+                    </group>
+                    <group>
+                        <field name="user_id" widget="many2one_avatar_user"/>
+                        <field name="assistant_id" widget="many2one_avatar_user"/>
+                    </group>
+                </group>
+                <group>
+                    <field name="todo_mode" widget="radio"/>
+                </group>
+                <!-- 唯讀欄位要 force_save：換範本時明細是新的，沒有 force_save 存檔會被丟掉 -->
+                <field name="line_ids" nolabel="1">
+                    <list editable="bottom" create="0" delete="0" decoration-muted="exists or not selected">
+                        <field name="sequence" column_invisible="1"/>
+                        <field name="task_id" column_invisible="1"/>
+                        <field name="basis" column_invisible="1"/>
+                        <field name="offset_days" column_invisible="1"/>
+                        <field name="can_apply_todo" column_invisible="1"/>
+                        <field name="selected" readonly="exists" force_save="1"/>
+                        <field name="plan_id" readonly="1" force_save="1" options="{'no_open': True}"/>
+                        <field name="milestone_name" readonly="exists" force_save="1"/>
+                        <field name="user_id" readonly="exists" force_save="1" widget="many2one_avatar_user"/>
+                        <field name="date_start" readonly="exists" force_save="1"/>
+                        <field name="date_end" readonly="exists" force_save="1"/>
+                        <field name="apply_todo" readonly="not can_apply_todo" force_save="1"
+                               column_invisible="parent.todo_mode == 'none'"/>
+                        <field name="todo_count" sum="Total"/>
+                        <field name="exists" readonly="1" force_save="1"/>
+                    </list>
+                </field>
+                <footer>
+                    <button name="action_apply" type="object" string="Apply" class="btn-primary" data-hotkey="q"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel" data-hotkey="x"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

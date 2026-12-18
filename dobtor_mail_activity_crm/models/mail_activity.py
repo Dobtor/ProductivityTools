@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 
-from odoo import api, fields, models
+from odoo import _, api, fields, models
 
 
 class MailActivity(models.Model):
@@ -31,6 +31,17 @@ class MailActivity(models.Model):
                 activity.lead_id = activity.res_id
             elif not activity.lead_id:
                 activity.lead_id = False
+
+    @api.depends('lead_id.name')
+    def _compute_source_labels(self):
+        """掛在商機上的待辦顯示商機名稱；看不到商機就留空。"""
+        super()._compute_source_labels()
+        on_lead = self.filtered(lambda a: a.res_model == 'crm.lead' and a.res_id)
+        leads = self.env['crm.lead'].browse(on_lead.mapped('res_id')).exists()._filtered_access('read')
+        names = {lead.id: lead.name for lead in leads}
+        for activity in on_lead:
+            name = names.get(activity.res_id)
+            activity.project_label = _("%(name)s (Inquiry)", name=name) if name else False
 
     def _guarded_related_fields(self):
         return super()._guarded_related_fields() | {'lead_id'}

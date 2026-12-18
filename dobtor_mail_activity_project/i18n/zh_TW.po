@@ -16,6 +16,82 @@ msgstr ""
 "Plural-Forms: \n"
 
 #. module: dobtor_mail_activity_project
+#. odoo-python
+#: code:addons/dobtor_mail_activity_project/models/project_template.py:0
+msgid ""
+"\"%(name)s\" is already the default template of this project type. Only one "
+"default is allowed."
+msgstr "「%(name)s」已經是這個專案類型的預設範本，只能有一份預設。"
+
+#. module: dobtor_mail_activity_project
+#. odoo-python
+#: code:addons/dobtor_mail_activity_project/models/project_step.py:0
+msgid "\"%(step)s\" is already completed."
+msgstr "「%(step)s」已經完成。"
+
+#. module: dobtor_mail_activity_project
+#. odoo-python
+#: code:addons/dobtor_mail_activity_project/models/project_step.py:0
+msgid "\"%(step)s\" still has %(count)s open to-dos. Complete them first."
+msgstr "「%(step)s」還有 %(count)s 件待辦沒完成，請先完成。"
+
+#. module: dobtor_mail_activity_project
+#. odoo-python
+#: code:addons/dobtor_mail_activity_project/models/project_progress.py:0
+msgid "\"Due Soon Within\" cannot be negative."
+msgstr "「提前天數」不可小於 0。"
+
+#. module: dobtor_mail_activity_project
+#. odoo-python
+#: code:addons/dobtor_mail_activity_project/models/project_progress.py:0
+msgid "\"Stalled After\" must be at least 1 day."
+msgstr "「停滯天數」至少要 1 天。"
+
+#. module: dobtor_mail_activity_project
+#. odoo-python
+#: code:addons/dobtor_mail_activity_project/models/activity_plan.py:0
+msgid "%(activity)s, assigned to %(name)s, due on the %(deadline)s"
+msgstr "%(activity)s，指派給 %(name)s，到期日 %(deadline)s"
+
+#. module: dobtor_mail_activity_project
+#. odoo-python
+#: code:addons/dobtor_mail_activity_project/models/res_partner.py:0
+msgid ""
+"%(contacts)s cannot be deleted because it is a related party of:\n"
+"%(projects)s\n"
+"Remove it from these projects first, or archive the contact instead."
+msgstr ""
+"無法刪除 %(contacts)s，因為是下列專案的關係人：\n"
+"%(projects)s\n"
+"請先從這些專案移除，或改為封存聯絡人。"
+
+#. module: dobtor_mail_activity_project
+#. odoo-python
+#: code:addons/dobtor_mail_activity_project/models/res_company.py:0
+msgid ""
+"%(count)s timesheet entries carry a cost center (counted twice with "
+"payroll)."
+msgstr "有 %(count)s 筆工時帶了成本中心（會與薪資重複計算）。"
+
+#. module: dobtor_mail_activity_project
+#. odoo-python
+#: code:addons/dobtor_mail_activity_project/models/res_partner.py:0
+msgid "%(name)s's Related Projects"
+msgstr "%(name)s 的相關專案"
+
+#. module: dobtor_mail_activity_project
+#. odoo-python
+#: code:addons/dobtor_mail_activity_project/models/project_template.py:0
+msgid "%(type)s (saved from %(project)s)"
+msgstr "%(type)s（由 %(project)s 存成）"
+
+#. module: dobtor_mail_activity_project
+#. odoo-python
+#: code:addons/dobtor_mail_activity_project/models/project_template.py:0
+msgid "%s (copy)"
+msgstr "%s（副本）"
+
+#. module: dobtor_mail_activity_project
 #: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_project.mail_activity_done_wizard_view_form_project
 msgid ""
 "<i class=\"fa fa-exclamation-triangle\"/>\n"
@@ -45,9 +121,42 @@ msgstr ""
 "                        <span class=\"ms-1\">關聯專案後即可登錄工時。</span>"
 
 #. module: dobtor_mail_activity_project
+#: model:ir.model.fields,help:dobtor_mail_activity_project.field_res_company__dobtor_due_soon_days
+#: model:ir.model.fields,help:dobtor_mail_activity_project.field_res_config_settings__dobtor_due_soon_days
+msgid ""
+"A project is due soon when its nearest due date is at most this number of "
+"days away. 0 means today only."
+msgstr "最近的到期日在這個天數之內，專案就列為即將到期。0 表示只看當天。"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,help:dobtor_mail_activity_project.field_res_company__dobtor_stall_days
+#: model:ir.model.fields,help:dobtor_mail_activity_project.field_res_config_settings__dobtor_stall_days
+msgid ""
+"A project is stalled when nothing moved for more than this number of days."
+msgstr "超過這個天數沒有動靜，專案就列為停滯。"
+
+#. module: dobtor_mail_activity_project
+#. odoo-python
+#: code:addons/dobtor_mail_activity_project/models/project_party.py:0
+msgid "A related party must be linked to a project."
+msgstr "關係人必須屬於一個專案。"
+
+#. module: dobtor_mail_activity_project
 #: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_mail_activity_done_wizard__accumulated_hours
 msgid "Accumulated Hours"
 msgstr "累計工時"
+
+#. module: dobtor_mail_activity_project
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_project.view_task_form2_related_activities
+msgid "Action Type"
+msgstr "安排動作"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_dobtor_project_template__active
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_dobtor_project_type__active
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_project_party_role__active
+msgid "Active"
+msgstr "啟用"
 
 #. module: dobtor_mail_activity_project
 #: model:ir.model,name:dobtor_mail_activity_project.model_mail_activity
@@ -61,6 +170,21 @@ msgid "Activity Execution"
 msgstr "待辦執行"
 
 #. module: dobtor_mail_activity_project
+#: model:ir.model,name:dobtor_mail_activity_project.model_mail_activity_plan
+msgid "Activity Plan"
+msgstr "活動計畫"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model,name:dobtor_mail_activity_project.model_mail_activity_plan_template
+msgid "Activity plan template"
+msgstr ""
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model,name:dobtor_mail_activity_project.model_mail_activity_schedule
+msgid "Activity schedule plan Wizard"
+msgstr ""
+
+#. module: dobtor_mail_activity_project
 #: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_mail_activity__actual_hours
 #: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_project.mail_activity_view_form_schedule_project
 #: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_project.mail_activity_view_list_history_project
@@ -69,14 +193,181 @@ msgid "Actual Hours"
 msgstr "實際工時"
 
 #. module: dobtor_mail_activity_project
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_activity_cost_coverage_line__actual_cost
+msgid "Actual Personnel Cost"
+msgstr "實際人力成本"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,help:dobtor_mail_activity_project.field_activity_cost_coverage_line__unallocated_cost
+msgid ""
+"Actual cost minus timesheet cost: time not logged, idle time, or hourly "
+"costs set too low."
+msgstr "實際成本減工時成本：沒記工時、閒置，或時薪成本設得太低。"
+
+#. module: dobtor_mail_activity_project
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_project.view_task_form2_related_activities
+msgid "Add Related To-do"
+msgstr "新增相關待辦"
+
+#. module: dobtor_mail_activity_project
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_project.project_task_view_tree_open_todo
+msgid "Add To-do"
+msgstr "新增待辦"
+
+#. module: dobtor_mail_activity_project
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_project.mail_activity_create_wizard_view_form_delegate
+msgid "Additional notes"
+msgstr "補充說明"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_activity_cost_coverage_line__allocated_cost
+msgid "Allocated by Timesheets"
+msgstr "工時已分攤"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_dobtor_activity_plan_apply_line__exists
+msgid "Already There"
+msgstr "已經有"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_dobtor_project_template_apply_line__exists
+msgid "Already in Project"
+msgstr "專案已有"
+
+#. module: dobtor_mail_activity_project
 #: model:ir.model,name:dobtor_mail_activity_project.model_account_analytic_line
 msgid "Analytic Line"
 msgstr "分析項目"
 
 #. module: dobtor_mail_activity_project
+#: model:ir.model.fields,help:dobtor_mail_activity_project.field_res_company__activity_cost_center_plan_id
+#: model:ir.model.fields,help:dobtor_mail_activity_project.field_res_config_settings__activity_cost_center_plan_id
+msgid ""
+"Analytic plan of the cost centers (departments). Payroll costs are recorded "
+"on it; timesheets never carry it (they are recorded on the project plan), so"
+" the same labour cost is not counted twice."
+msgstr "成本中心（部門）的分析計畫。薪資成本記在這裡；工時一律不帶它（工時記在專案計畫），同一份人力成本才不會被算兩次。"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields.selection,name:dobtor_mail_activity_project.selection__mail_activity_create_wizard__delegation_mode__open
+msgid "Any Project"
+msgstr "任一專案"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_dobtor_activity_plan_apply__applied
+msgid "Applied"
+msgstr "已套用"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_dobtor_project_template_apply_line__selected
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_project.activity_plan_apply_view_form
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_project.project_template_apply_view_form
+msgid "Apply"
+msgstr "套用"
+
+#. module: dobtor_mail_activity_project
+#. odoo-python
+#: code:addons/dobtor_mail_activity_project/models/activity_template.py:0
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_project.view_task_form2_dobtor_activity_plan
+msgid "Apply Activity Plan"
+msgstr "套用活動計畫"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_project_task__todo_auto
+msgid "Apply Automatically"
+msgstr "輪到時自動套用"
+
+#. module: dobtor_mail_activity_project
+#. odoo-python
+#: code:addons/dobtor_mail_activity_project/models/project_step.py:0
+#: model:ir.model,name:dobtor_mail_activity_project.model_dobtor_project_template_apply
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_project.edit_project_apply_template
+msgid "Apply Step Template"
+msgstr "套用步驟範本"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model,name:dobtor_mail_activity_project.model_dobtor_project_template_apply_line
+msgid "Apply Step Template Line"
+msgstr "套用步驟範本明細"
+
+#. module: dobtor_mail_activity_project
+#. odoo-python
+#: code:addons/dobtor_mail_activity_project/models/project_step.py:0
+#: model:ir.model,name:dobtor_mail_activity_project.model_dobtor_activity_plan_apply
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_project.view_task_form2_step
+msgid "Apply To-do Template"
+msgstr "套用交辦範本"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model,name:dobtor_mail_activity_project.model_dobtor_activity_plan_apply_line
+msgid "Apply To-do Template Line"
+msgstr "套用交辦範本明細"
+
+#. module: dobtor_mail_activity_project
+#: model_terms:ir.actions.act_window,help:dobtor_mail_activity_project.action_project_template
+msgid ""
+"Apply it to a project to create its tasks, milestones and to-dos at once."
+msgstr "套用到專案，一次建立任務、里程碑與待辦。"
+
+#. module: dobtor_mail_activity_project
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_project.activity_plan_view_form_step
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_project.dobtor_project_type_view_form
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_project.dobtor_project_type_view_search
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_project.project_party_role_view_search
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_project.project_template_view_form
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_project.project_template_view_search
+msgid "Archived"
+msgstr "已封存"
+
+#. module: dobtor_mail_activity_project
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_project.mail_activity_create_wizard_view_form_delegate
+msgid "Assign To"
+msgstr "交給誰"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_dobtor_activity_plan_apply_line__user_id
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_dobtor_project_template_apply_line__user_id
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_project.view_task_form2_related_activities
+msgid "Assignee"
+msgstr "負責人"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_mail_activity_plan_template__responsible_type
+msgid "Assignment"
+msgstr "指派"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_project_project__assistant_id
+msgid "Assistant"
+msgstr "協辦"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_mail_activity_create_wizard__project_candidate_ids
+msgid "Available Projects"
+msgstr "可選專案"
+
+#. module: dobtor_mail_activity_project
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_project.activity_plan_view_form_step
+msgid "Available for all Companies"
+msgstr "所有公司皆可使用"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_dobtor_project_template_apply_line__can_apply_todo
+msgid "Can Apply Todo"
+msgstr "可套用交辦"
+
+#. module: dobtor_mail_activity_project
 #: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_mail_activity__can_log_timesheet
 msgid "Can Log Timesheet"
 msgstr "可登錄工時"
+
+#. module: dobtor_mail_activity_project
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_project.activity_cost_coverage_wizard_view_form
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_project.activity_plan_apply_view_form
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_project.mail_activity_create_wizard_view_form_delegate
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_project.project_template_apply_view_form
+msgid "Cancel"
+msgstr "取消"
 
 #. module: dobtor_mail_activity_project
 #. odoo-python
@@ -99,9 +390,60 @@ msgstr ""
 "請確認待辦已關聯專案任務/線索，或公司已設定預設工時表專案。"
 
 #. module: dobtor_mail_activity_project
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_dobtor_project_type__group_name
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_project.dobtor_project_type_view_search
+msgid "Category"
+msgstr "分類"
+
+#. module: dobtor_mail_activity_project
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_project.activity_plan_view_form_step
+msgid ""
+"Changes also apply to the step templates using this to-do template. Existing"
+" projects are not affected."
+msgstr "修改後，用到它的步驟範本一起更新；已建立的專案不受影響。"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model,name:dobtor_mail_activity_project.model_discuss_channel_member
+msgid "Channel Member"
+msgstr ""
+
+#. module: dobtor_mail_activity_project
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_project.res_config_settings_view_form_activity_timesheet
+msgid "Check Cost Setup"
+msgstr "檢查成本設定"
+
+#. module: dobtor_mail_activity_project
+#. odoo-python
+#: code:addons/dobtor_mail_activity_project/models/project_party.py:0
+msgid "Choose a contact or enter a name for each related party."
+msgstr "每位關係人都要選擇聯絡人，或填寫姓名。"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields.selection,name:dobtor_mail_activity_project.selection__project_project_stage__progress_state__closed
+msgid "Closed"
+msgstr "結案"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_dobtor_project_type__role_ids
+msgid "Common Roles"
+msgstr "常用角色"
+
+#. module: dobtor_mail_activity_project
 #: model:ir.model,name:dobtor_mail_activity_project.model_res_company
 msgid "Companies"
 msgstr "公司"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_activity_cost_coverage_wizard__company_id
+msgid "Company"
+msgstr "公司"
+
+#. module: dobtor_mail_activity_project
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_project.activity_cost_coverage_wizard_view_form
+msgid ""
+"Compares each cost center's actual personnel cost (payroll) with the cost\n"
+"                    allocated by its employees' timesheets. The gap is time not logged or idle."
+msgstr "比較各成本中心的實際人力成本（薪資）與其員工工時分攤的成本。差額就是沒記工時或閒置的人力。"
 
 #. module: dobtor_mail_activity_project
 #: model:ir.model,name:dobtor_mail_activity_project.model_mail_activity_done_wizard
@@ -109,14 +451,179 @@ msgid "Complete Activity Wizard"
 msgstr "完成待辦精靈"
 
 #. module: dobtor_mail_activity_project
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_project.view_task_form2_step
+msgid "Complete Step"
+msgstr "完成步驟"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,help:dobtor_mail_activity_project.field_project_project__step_progress
+msgid "Completed and total top-level tasks."
+msgstr "已完成與全部的第一層任務數。"
+
+#. module: dobtor_mail_activity_project
 #: model:ir.model,name:dobtor_mail_activity_project.model_res_config_settings
 msgid "Config Settings"
 msgstr "配置設定"
 
 #. module: dobtor_mail_activity_project
+#. odoo-python
+#: code:addons/dobtor_mail_activity_project/models/project_progress.py:0
+msgid "Confirm the step is complete: %(step)s"
+msgstr "確認步驟是否完成：%(step)s"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model,name:dobtor_mail_activity_project.model_res_partner
+msgid "Contact"
+msgstr "聯絡人"
+
+#. module: dobtor_mail_activity_project
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_project.discuss_channel_view_list_project
+msgid "Conversation"
+msgstr "對話"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_project_project__channel_count
+msgid "Conversation Count"
+msgstr "對話數"
+
+#. module: dobtor_mail_activity_project
+#. odoo-python
+#: code:addons/dobtor_mail_activity_project/models/discuss_channel.py:0
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_project_project__channel_ids
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_project.project_view_form_channels
+msgid "Conversations"
+msgstr "對話"
+
+#. module: dobtor_mail_activity_project
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_project.activity_plan_view_form_step
+msgid "Copied to the task description when the template is applied."
+msgstr "套用範本時帶入任務說明。"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,help:dobtor_mail_activity_project.field_mail_activity_plan__step_note
+msgid "Copied to the task description."
+msgstr "套用時帶入任務說明。"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_activity_cost_coverage_line__cost_center_id
+msgid "Cost Center"
+msgstr "成本中心"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_res_company__activity_cost_center_plan_id
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_res_config_settings__activity_cost_center_plan_id
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_project.res_config_settings_view_form_activity_timesheet
+msgid "Cost Center Analytic Plan"
+msgstr "成本中心分析計畫"
+
+#. module: dobtor_mail_activity_project
+#. odoo-python
+#: code:addons/dobtor_mail_activity_project/models/res_company.py:0
+msgid "Cost Setup Check"
+msgstr "成本設定檢查"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_dobtor_project_template_apply_line__basis
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_dobtor_project_template_line__basis
+msgid "Counted From"
+msgstr "從哪天算"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_activity_cost_coverage_line__coverage_rate
+msgid "Coverage (%)"
+msgstr "覆蓋率（%）"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_dobtor_activity_plan_apply_line__selected
+msgid "Create"
+msgstr "建立"
+
+#. module: dobtor_mail_activity_project
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_project.view_task_form2_related_activities
+msgid "Create Related To-do"
+msgstr "建立相關待辦"
+
+#. module: dobtor_mail_activity_project
 #: model:ir.model,name:dobtor_mail_activity_project.model_mail_activity_create_wizard
 msgid "Create To-do Wizard"
 msgstr "建立待辦精靈"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_dobtor_project_template_apply_line__apply_todo
+msgid "Create To-dos"
+msgstr "套用交辦"
+
+#. module: dobtor_mail_activity_project
+#: model_terms:ir.actions.act_window,help:dobtor_mail_activity_project.action_project_template
+msgid "Create a step template"
+msgstr "建立步驟範本"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields.selection,name:dobtor_mail_activity_project.selection__dobtor_project_template_apply__todo_mode__turn
+msgid "Create each step's to-dos when its turn comes"
+msgstr "輪到該步驟時再套用"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields.selection,name:dobtor_mail_activity_project.selection__dobtor_project_template_apply__todo_mode__all
+msgid "Create the to-dos of every step now"
+msgstr "一次套用所有步驟的交辦範本"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,help:dobtor_mail_activity_project.field_project_task__todo_auto
+msgid "Create the to-dos of the template when the previous step is completed."
+msgstr "前一步完成時，自動依交辦範本建立待辦。"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_activity_cost_coverage_line__create_uid
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_activity_cost_coverage_wizard__create_uid
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_dobtor_activity_plan_apply__create_uid
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_dobtor_activity_plan_apply_line__create_uid
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_dobtor_project_template__create_uid
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_dobtor_project_template_apply__create_uid
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_dobtor_project_template_apply_line__create_uid
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_dobtor_project_template_line__create_uid
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_dobtor_project_type__create_uid
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_project_party__create_uid
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_project_party_role__create_uid
+msgid "Created by"
+msgstr "建立者"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_activity_cost_coverage_line__create_date
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_activity_cost_coverage_wizard__create_date
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_dobtor_activity_plan_apply__create_date
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_dobtor_activity_plan_apply_line__create_date
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_dobtor_project_template__create_date
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_dobtor_project_template_apply__create_date
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_dobtor_project_template_apply_line__create_date
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_dobtor_project_template_line__create_date
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_dobtor_project_type__create_date
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_project_party__create_date
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_project_party_role__create_date
+msgid "Created on"
+msgstr "建立時間"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_activity_cost_coverage_line__currency_id
+msgid "Currency"
+msgstr "幣別"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields.selection,name:dobtor_mail_activity_project.selection__project_project__waiting_for__customer
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_project.mail_activity_create_wizard_view_form_delegate
+msgid "Customer"
+msgstr "客戶"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_dobtor_project_template__is_default
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_project.project_template_view_search
+msgid "Default"
+msgstr "預設"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_project_task_type__dobtor_activity_plan_id
+msgid "Default Activity Plan"
+msgstr "預設活動計畫"
 
 #. module: dobtor_mail_activity_project
 #: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_res_company__default_timesheet_project_id
@@ -126,9 +633,98 @@ msgid "Default Timesheet Project"
 msgstr "預設工時表專案"
 
 #. module: dobtor_mail_activity_project
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_project.activity_plan_view_form_step
+msgid "Default To-dos"
+msgstr "預設待辦"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_mail_activity_plan_template__delay_unit
+msgid "Delay units"
+msgstr "延遲單位"
+
+#. module: dobtor_mail_activity_project
+#. odoo-python
+#: code:addons/dobtor_mail_activity_project/wizards/mail_activity_create_task.py:0
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_project.mail_activity_create_wizard_view_form_delegate
+msgid "Delegate"
+msgstr "交辦"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_mail_activity_create_wizard__delegation_mode
+msgid "Delegation Mode"
+msgstr "交辦模式"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,help:dobtor_mail_activity_project.field_project_project__waiting_for
+msgid ""
+"Derived from the step status of the current task stage. Empty when no stage "
+"of the project has one."
+msgstr "依目前步驟所在階段的步驟狀態判斷。專案的階段都沒有設定步驟狀態時留空。"
+
+#. module: dobtor_mail_activity_project
 #: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_project.mail_activity_view_form_schedule_timesheet
 msgid "Description"
 msgstr "說明"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model,name:dobtor_mail_activity_project.model_discuss_channel
+msgid "Discussion Channel"
+msgstr ""
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_activity_cost_coverage_line__display_name
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_activity_cost_coverage_wizard__display_name
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_dobtor_activity_plan_apply__display_name
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_dobtor_activity_plan_apply_line__display_name
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_dobtor_project_template__display_name
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_dobtor_project_template_apply__display_name
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_dobtor_project_template_apply_line__display_name
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_dobtor_project_template_line__display_name
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_dobtor_project_type__display_name
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_project_party__display_name
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_project_party_role__display_name
+msgid "Display Name"
+msgstr "顯示名稱"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields.selection,name:dobtor_mail_activity_project.selection__dobtor_project_template_apply__todo_mode__none
+msgid "Do not create to-dos"
+msgstr "先不套用，之後在各步驟個別套用"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields.selection,name:dobtor_mail_activity_project.selection__project_task_type__step_state__done
+msgid "Done"
+msgstr "完成"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_dobtor_activity_plan_apply_line__date_deadline
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_project.view_task_form2_related_activities
+msgid "Due Date"
+msgstr "期限"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields.selection,name:dobtor_mail_activity_project.selection__project_project__attention__due_soon
+msgid "Due Soon"
+msgstr "即將到期"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_res_company__dobtor_due_soon_days
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_res_config_settings__dobtor_due_soon_days
+msgid "Due Soon Within (Days)"
+msgstr "提前天數"
+
+#. module: dobtor_mail_activity_project
+#. odoo-python
+#: code:addons/dobtor_mail_activity_project/models/res_company.py:0
+msgid ""
+"Employees logging time without an hourly cost (their timesheets cost 0): "
+"%(names)s"
+msgstr "有記工時但沒設時薪成本的員工（工時成本為 0）：%(names)s"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,help:dobtor_mail_activity_project.field_activity_cost_coverage_line__cost_center_id
+msgid "Empty: timesheets of employees whose department has no cost center."
+msgstr "空白：所屬部門沒有成本中心的員工工時。"
 
 #. module: dobtor_mail_activity_project
 #: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_res_company__dobtor_activity_timesheet_enabled
@@ -137,9 +733,65 @@ msgid "Enable Activity Timesheet Recording"
 msgstr "啟用工時記錄"
 
 #. module: dobtor_mail_activity_project
+#. odoo-python
+#: code:addons/dobtor_mail_activity_project/wizards/project_template_apply.py:0
+msgid "Every selected step needs a start and an end date."
+msgstr "勾選的步驟都要有開始日與預定完成日。"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,help:dobtor_mail_activity_project.field_res_company__activity_personnel_cost_account_ids
+#: model:ir.model.fields,help:dobtor_mail_activity_project.field_res_config_settings__activity_personnel_cost_account_ids
+msgid ""
+"Expense accounts counted as personnel cost in the timesheet coverage report."
+" Leave empty to count every expense recorded on the cost center."
+msgstr "工時覆蓋率報表中算作人力成本的費用科目。留空＝成本中心上的所有費用都算。"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields.selection,name:dobtor_mail_activity_project.selection__dobtor_activity_plan_apply_line__urgency__flexible
+#: model:ir.model.fields.selection,name:dobtor_mail_activity_project.selection__mail_activity_plan_template__urgency__flexible
+msgid "Flexible"
+msgstr "彈性"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_project_project_stage__progress_state
+msgid "Follow-up Status"
+msgstr "追蹤狀態"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_activity_cost_coverage_wizard__date_from
+msgid "From"
+msgstr "起"
+
+#. module: dobtor_mail_activity_project
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_project.project_party_view_search
+msgid "Group By"
+msgstr "分組"
+
+#. module: dobtor_mail_activity_project
 #: model:res.groups,name:dobtor_mail_activity_project.group_hide_project_todo_app
 msgid "Hidden: project_todo To-do App"
 msgstr "隱藏：project_todo 待辦事項 App"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_res_company__dobtor_activity_hide_project_fields
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_res_config_settings__dobtor_activity_hide_project_fields
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_project.res_config_settings_view_form_activity_timesheet
+msgid "Hide Project / Opportunity on To-dos"
+msgstr "待辦隱藏專案／商機欄位"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_mail_activity__hide_project_fields
+msgid "Hide Project Fields"
+msgstr "隱藏專案欄位"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,help:dobtor_mail_activity_project.field_res_company__dobtor_activity_hide_project_fields
+#: model:ir.model.fields,help:dobtor_mail_activity_project.field_res_config_settings__dobtor_activity_hide_project_fields
+msgid ""
+"Hide the Project and Opportunity fields on to-dos and the Create To-do "
+"dialog: they are derived from the linked document. Timesheets still go to "
+"the derived project, otherwise to the default timesheet project."
+msgstr "待辦與「建立待辦」不顯示專案、商機欄位，改由關聯文件推算。工時照樣記到推算出的專案，推算不出時記到預設工時專案。"
 
 #. module: dobtor_mail_activity_project
 #: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_project.mail_activity_view_form_schedule_timesheet
@@ -166,6 +818,117 @@ msgid "Hours to Log"
 msgstr "登記工時"
 
 #. module: dobtor_mail_activity_project
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_activity_cost_coverage_line__id
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_activity_cost_coverage_wizard__id
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_dobtor_activity_plan_apply__id
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_dobtor_activity_plan_apply_line__id
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_dobtor_project_template__id
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_dobtor_project_template_apply__id
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_dobtor_project_template_apply_line__id
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_dobtor_project_template_line__id
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_dobtor_project_type__id
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_project_party__id
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_project_party_role__id
+msgid "ID"
+msgstr "ID"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields.selection,name:dobtor_mail_activity_project.selection__project_project_stage__progress_state__running
+#: model:ir.model.fields.selection,name:dobtor_mail_activity_project.selection__project_task_type__step_state__doing
+msgid "In Progress"
+msgstr "進行中"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_mail_activity_plan__step_note
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_project.activity_plan_view_form_step
+msgid "Instructions"
+msgstr "辦理說明"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_project_project__last_movement_date
+msgid "Last Movement"
+msgstr "最後動靜"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_activity_cost_coverage_line__write_uid
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_activity_cost_coverage_wizard__write_uid
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_dobtor_activity_plan_apply__write_uid
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_dobtor_activity_plan_apply_line__write_uid
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_dobtor_project_template__write_uid
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_dobtor_project_template_apply__write_uid
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_dobtor_project_template_apply_line__write_uid
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_dobtor_project_template_line__write_uid
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_dobtor_project_type__write_uid
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_project_party__write_uid
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_project_party_role__write_uid
+msgid "Last Updated by"
+msgstr "最後更新者"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_activity_cost_coverage_line__write_date
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_activity_cost_coverage_wizard__write_date
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_dobtor_activity_plan_apply__write_date
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_dobtor_activity_plan_apply_line__write_date
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_dobtor_project_template__write_date
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_dobtor_project_template_apply__write_date
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_dobtor_project_template_apply_line__write_date
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_dobtor_project_template_line__write_date
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_dobtor_project_type__write_date
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_project_party__write_date
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_project_party_role__write_date
+msgid "Last Updated on"
+msgstr "最後更新時間"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,help:dobtor_mail_activity_project.field_project_project__last_movement_date
+msgid ""
+"Last day a to-do was completed, a task changed stage or state, or progress "
+"was reported."
+msgstr "最近一次完成待辦、任務換階段或狀態、回報進度的日期。"
+
+#. module: dobtor_mail_activity_project
+#. odoo-python
+#: code:addons/dobtor_mail_activity_project/models/activity_plan.py:0
+msgid "Launch Plans"
+msgstr "套用計畫"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,help:dobtor_mail_activity_project.field_dobtor_project_template__project_type_id
+msgid "Leave empty to offer the template on every project."
+msgstr "留空表示所有專案都可以使用。"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_activity_cost_coverage_wizard__line_ids
+msgid "Lines"
+msgstr "明細"
+
+#. module: dobtor_mail_activity_project
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_project.discuss_channel_view_form_project
+msgid "Link"
+msgstr "連結"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_discuss_channel__project_ids
+msgid "Linked Projects"
+msgstr "連結專案"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_discuss_channel__project_line
+msgid "Linked Projects Line"
+msgstr "連結專案說明行"
+
+#. module: dobtor_mail_activity_project
+#. odoo-python
+#: code:addons/dobtor_mail_activity_project/models/discuss_channel.py:0
+msgid "Linked projects: %(projects)s"
+msgstr "連結專案：%(projects)s"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields.selection,name:dobtor_mail_activity_project.selection__mail_activity_create_wizard__delegation_mode__limited
+msgid "Listed Projects"
+msgstr "列出的專案"
+
+#. module: dobtor_mail_activity_project
 #: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_mail_activity_done_wizard__log_only
 msgid "Log Only"
 msgstr "僅登錄工時"
@@ -189,9 +952,225 @@ msgid "Log time only, do not complete activity"
 msgstr "僅登記時間，不完成待辦"
 
 #. module: dobtor_mail_activity_project
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_project_party__is_main
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_project.project_party_view_search
+msgid "Main Contact"
+msgstr "主要聯絡人"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model,name:dobtor_mail_activity_project.model_base_partner_merge_automatic_wizard
+msgid "Merge Partner Wizard"
+msgstr ""
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model,name:dobtor_mail_activity_project.model_mail_message
+msgid "Message"
+msgstr "訊息"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_dobtor_project_template_apply_line__milestone_name
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_dobtor_project_template_line__milestone_name
+msgid "Milestone"
+msgstr "里程碑"
+
+#. module: dobtor_mail_activity_project
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_project.project_party_view_search
+msgid "My Projects"
+msgstr "我的專案"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_dobtor_project_template__name
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_dobtor_project_type__name
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_project_party_role__name
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_project.project_party_view_list
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_project.project_party_view_search
+msgid "Name"
+msgstr "名稱"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_project_party__partner_id
+msgid "Name / Company"
+msgstr "姓名／公司"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_project_party__contact_name
+msgid "Name Only"
+msgstr "只記姓名"
+
+#. module: dobtor_mail_activity_project
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_project.mail_activity_create_wizard_view_form_delegate
+msgid "Needed By"
+msgstr "什麼時候要"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_project_project__attention
+msgid "Needs Attention"
+msgstr "需要處理"
+
+#. module: dobtor_mail_activity_project
+#. odoo-python
+#: code:addons/dobtor_mail_activity_project/models/project_task.py:0
+#: code:addons/dobtor_mail_activity_project/models/project_task_todo.py:0
+msgid "New Activity"
+msgstr "新增待辦"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_project_project__next_user_id
+msgid "Next Assignee"
+msgstr "誰來做"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_project_project__next_date
+msgid "Next Due Date"
+msgstr "到期"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_project_project__next_summary
+msgid "Next Step"
+msgstr "下一步"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_project_project__next_activity_id
+msgid "Next To-do"
+msgstr "下一件待辦"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields.selection,name:dobtor_mail_activity_project.selection__project_project__attention__unassigned
+msgid "No Manager"
+msgstr "未指派負責人"
+
+#. module: dobtor_mail_activity_project
+#. odoo-python
+#: code:addons/dobtor_mail_activity_project/models/activity_template.py:0
+msgid ""
+"No activity plan for tasks yet. Create one in Project › Configuration › Task"
+" Plans."
+msgstr "還沒有任務用的活動計畫。請到「專案 › 設定 › 任務計畫」建立。"
+
+#. module: dobtor_mail_activity_project
+#. odoo-python
+#: code:addons/dobtor_mail_activity_project/models/res_company.py:0
+msgid ""
+"No cost center analytic plan is set: timesheets are not kept off the cost "
+"centers."
+msgstr "尚未設定成本中心分析計畫：工時不會排除成本中心。"
+
+#. module: dobtor_mail_activity_project
+#. odoo-python
+#: code:addons/dobtor_mail_activity_project/models/res_company.py:0
+msgid "No problem found."
+msgstr "沒有發現問題。"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_activity_cost_coverage_line__unallocated_cost
+msgid "Not Covered"
+msgstr "未覆蓋"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields.selection,name:dobtor_mail_activity_project.selection__project_task_type__step_state__todo
+msgid "Not Started"
+msgstr "未開始"
+
+#. module: dobtor_mail_activity_project
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_project.mail_activity_create_wizard_view_form_delegate
+msgid "Not linked to a task"
+msgstr "不屬於任何任務"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,help:dobtor_mail_activity_project.field_dobtor_project_template_line__duration_days
+#: model:ir.model.fields,help:dobtor_mail_activity_project.field_mail_activity_plan__duration_days
+msgid "Number of working days needed to complete the step."
+msgstr "完成這個步驟需要幾個工作天。"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,help:dobtor_mail_activity_project.field_project_task_type__dobtor_activity_plan_id
+msgid ""
+"Offered by the task's \"Apply Activity Plan\" button while the task is in "
+"this stage."
+msgstr "任務在這個階段時，「套用活動計畫」按鈕預設帶入這個計畫。"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,help:dobtor_mail_activity_project.field_discuss_channel__suggested_project_ids
+msgid "Ongoing projects of the only customer in this conversation."
+msgstr "這個對話中唯一一位客戶參與中的專案。"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,help:dobtor_mail_activity_project.field_dobtor_project_type__role_ids
+msgid "Only a hint: other roles can still be used on the project."
+msgstr "只作提示，專案仍可使用其他角色。"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,help:dobtor_mail_activity_project.field_project_party__is_main
+msgid "Only one person: ticking a new one clears the previous one."
+msgstr "只能有一位，勾選新的會取消原本的。"
+
+#. module: dobtor_mail_activity_project
+#. odoo-python
+#: code:addons/dobtor_mail_activity_project/models/project_template.py:0
+msgid "Only to-do templates for tasks can be used as steps."
+msgstr "只有適用於任務的交辦範本可以當作步驟。"
+
+#. module: dobtor_mail_activity_project
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_project.mail_activity_view_kanban_compact_project
+msgid "Open Document"
+msgstr "開啟文件"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_project_task__open_activity_count
+msgid "Open To-dos"
+msgstr "未完成待辦"
+
+#. module: dobtor_mail_activity_project
 #: model:ir.model.fields,help:dobtor_mail_activity_project.field_mail_activity_done_wizard__log_only
 msgid "Opened from \"Log Time\": only log hours, do not complete the activity."
 msgstr "由「登錄工時」開啟：只登錄工時，不完成待辦。"
+
+#. module: dobtor_mail_activity_project
+#. odoo-python
+#: code:addons/dobtor_mail_activity_project/models/res_partner.py:0
+msgid "Other projects not listed here"
+msgstr "其他未列出的專案"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields.selection,name:dobtor_mail_activity_project.selection__project_project__attention__overdue
+msgid "Overdue"
+msgstr "已逾期"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields.selection,name:dobtor_mail_activity_project.selection__project_project_stage__progress_state__paused
+msgid "Paused"
+msgstr "暫停"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,help:dobtor_mail_activity_project.field_project_project_stage__progress_state
+msgid ""
+"Paused projects are never reported as stalled; closed projects are not "
+"followed up at all. When empty, stages folded in Kanban count as closed and "
+"the others as in progress."
+msgstr "暫停的專案不列為停滯；結案的專案不再追蹤。留空時，看板中收合的階段視為結案，其餘視為進行中。"
+
+#. module: dobtor_mail_activity_project
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_project.res_config_settings_view_form_activity_timesheet
+msgid ""
+"Payroll is recorded on the cost centers; timesheets never carry them (they "
+"go to the project plan), so labour cost is not counted twice."
+msgstr "薪資記在成本中心；工時一律不帶成本中心（記在專案計畫），人力成本才不會被算兩次。"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_res_company__activity_personnel_cost_account_ids
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_res_config_settings__activity_personnel_cost_account_ids
+msgid "Personnel Cost Accounts"
+msgstr "人力成本科目"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_project_party__phone
+msgid "Phone"
+msgstr "電話"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_dobtor_project_template_apply_line__date_end
+msgid "Planned Completion"
+msgstr "預定完成"
 
 #. module: dobtor_mail_activity_project
 #. odoo-python
@@ -200,13 +1179,26 @@ msgid "Please enter valid hours (must be greater than 0)"
 msgstr "請輸入有效的工時（必須大於 0）"
 
 #. module: dobtor_mail_activity_project
+#: model:ir.model.fields.selection,name:dobtor_mail_activity_project.selection__dobtor_project_template_apply_line__basis__prev
+#: model:ir.model.fields.selection,name:dobtor_mail_activity_project.selection__dobtor_project_template_line__basis__prev
+msgid "Previous step completed"
+msgstr "前一步完成"
+
+#. module: dobtor_mail_activity_project
 #: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_project.res_company_view_form_inherit_productivity
 msgid "Productivity Settings"
 msgstr "生產力設定"
 
 #. module: dobtor_mail_activity_project
+#. odoo-python
+#: code:addons/dobtor_mail_activity_project/models/project_party.py:0
+#: model:ir.model,name:dobtor_mail_activity_project.model_project_project
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_dobtor_project_template_apply__project_id
 #: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_mail_activity__project_id
 #: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_mail_activity_create_wizard__project_id
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_project_party__project_id
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_project.discuss_channel_view_form_project
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_project.mail_activity_create_wizard_view_form_delegate
 msgid "Project"
 msgstr "專案"
 
@@ -225,9 +1217,161 @@ msgid ""
 msgstr "專案「%(project)s」缺少有效的分析帳戶。請在專案設定中設定。"
 
 #. module: dobtor_mail_activity_project
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_dobtor_project_template_apply__assistant_id
+#: model:ir.model.fields.selection,name:dobtor_mail_activity_project.selection__mail_activity_plan__step_role__assistant
+#: model:ir.model.fields.selection,name:dobtor_mail_activity_project.selection__mail_activity_plan_template__responsible_type__project_assistant
+msgid "Project Assistant"
+msgstr "專案協辦"
+
+#. module: dobtor_mail_activity_project
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_project.res_config_settings_view_form_project_progress
+msgid "Project Follow-up"
+msgstr "專案追蹤"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_mail_activity__project_label
+msgid "Project Label"
+msgstr "專案名稱"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_dobtor_project_template_apply__user_id
+#: model:ir.model.fields.selection,name:dobtor_mail_activity_project.selection__mail_activity_plan__step_role__manager
+#: model:ir.model.fields.selection,name:dobtor_mail_activity_project.selection__mail_activity_plan_template__responsible_type__project_manager
+msgid "Project Manager"
+msgstr "專案負責人"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_project_party__display_source
+msgid "Project Name"
+msgstr "專案名稱"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_project_party__source_ref
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_project_project__project_ref
+msgid "Project Number"
+msgstr "專案編號"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model,name:dobtor_mail_activity_project.model_project_project_stage
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_project_party__project_stage_id
+msgid "Project Stage"
+msgstr "專案階段"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model,name:dobtor_mail_activity_project.model_dobtor_project_type
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_dobtor_project_template__project_type_id
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_dobtor_project_template_apply__project_type_id
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_project_party__project_type_id
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_project_project__project_type_id
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_project.project_party_view_search
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_project.project_template_view_search
+msgid "Project Type"
+msgstr "專案類型"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.actions.act_window,name:dobtor_mail_activity_project.dobtor_project_type_action
+#: model:ir.ui.menu,name:dobtor_mail_activity_project.menu_dobtor_project_type
+msgid "Project Types"
+msgstr "專案類型"
+
+#. module: dobtor_mail_activity_project
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_project.res_config_settings_view_form_activity_timesheet
+msgid ""
+"Project and opportunity are derived from the linked document (or the "
+"ownership mind map); timesheets go to the derived project, otherwise to the "
+"default timesheet project."
+msgstr "專案、商機由關聯文件（或歸屬心智圖）推算；工時記到推算出的專案，推算不出時記到預設工時專案。"
+
+#. module: dobtor_mail_activity_project
+#. odoo-python
+#: code:addons/dobtor_mail_activity_project/models/project_party.py:0
+msgid "Project number %(ref)s is already used by another project."
+msgstr "專案編號 %(ref)s 已被其他專案使用。"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields.selection,name:dobtor_mail_activity_project.selection__dobtor_project_template_apply_line__basis__start
+#: model:ir.model.fields.selection,name:dobtor_mail_activity_project.selection__dobtor_project_template_line__basis__start
+msgid "Project start"
+msgstr "專案開始日"
+
+#. module: dobtor_mail_activity_project
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_project.mail_activity_view_kanban_compact_project
+msgid "Project:"
+msgstr "專案："
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_dobtor_project_type__project_count
+msgid "Projects"
+msgstr "專案數"
+
+#. module: dobtor_mail_activity_project
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_project.res_config_settings_view_form_project_progress
+msgid "Projects Needing Attention"
+msgstr "需要處理的專案"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,help:dobtor_mail_activity_project.field_discuss_channel__project_ids
+msgid ""
+"Projects discussed here. The channel description lists them and is kept up "
+"to date."
+msgstr "這個對話討論的專案。頻道說明會列出這些專案並自動更新。"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.actions.server,name:dobtor_mail_activity_project.ir_cron_refresh_project_progress_ir_actions_server
+msgid "Refresh Project Next Steps and Attention"
+msgstr "更新專案的下一步與需要處理"
+
+#. module: dobtor_mail_activity_project
 #: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_account_analytic_line__activity_id
 msgid "Related Activity"
 msgstr "關聯待辦"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.actions.act_window,name:dobtor_mail_activity_project.project_party_action
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_project_project__party_ids
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_project.project_project_view_form_party
+msgid "Related Parties"
+msgstr "關係人"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model,name:dobtor_mail_activity_project.model_project_party
+msgid "Related Party"
+msgstr "關係人"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model,name:dobtor_mail_activity_project.model_project_party_role
+msgid "Related Party Role"
+msgstr "關係人角色"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.actions.act_window,name:dobtor_mail_activity_project.project_party_role_action
+#: model:ir.ui.menu,name:dobtor_mail_activity_project.menu_project_party_role
+msgid "Related Party Roles"
+msgstr "關係人角色"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_res_partner__party_count
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_res_users__party_count
+msgid "Related Project Count"
+msgstr "相關專案數"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_res_partner__party_ids
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_res_users__party_ids
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_project.res_partner_view_form_party
+msgid "Related Projects"
+msgstr "相關專案"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_project_task__related_activity_count
+msgid "Related To-do Count"
+msgstr "相關待辦數"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_project_task__related_activity_ids
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_project.view_task_form2_related_activities
+msgid "Related To-dos"
+msgstr "相關待辦"
 
 #. module: dobtor_mail_activity_project
 #: model:ir.model.fields,help:dobtor_mail_activity_project.field_mail_activity__project_id
@@ -235,6 +1379,251 @@ msgid ""
 "Related project. Used for the relation diagram, customer fallback and "
 "grouped report."
 msgstr "關聯專案。用於關聯圖、客戶回退與分組報告。"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_project_party__note
+msgid "Remarks"
+msgstr "說明"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_project_party__user_id
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_project.project_party_view_search
+msgid "Responsible"
+msgstr "負責人"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_project_party__role_id
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_project.project_party_view_search
+msgid "Role"
+msgstr "角色"
+
+#. module: dobtor_mail_activity_project
+#. odoo-python
+#: code:addons/dobtor_mail_activity_project/models/res_company.py:0
+msgid ""
+"Salary rules with a project-plan analytic account (counted twice with "
+"timesheets): %(rules)s"
+msgstr "薪資規則帶了專案計畫的分析帳戶（會與工時重複計算）：%(rules)s"
+
+#. module: dobtor_mail_activity_project
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_project.edit_project_save_as_template
+msgid "Save as Template"
+msgstr "存成範本"
+
+#. module: dobtor_mail_activity_project
+#: model:res.groups,comment:dobtor_mail_activity_project.group_timesheet_cost_viewer
+msgid ""
+"Sees timesheet cost amounts (timesheet views and reports, project "
+"profitability, presales cost). Timesheet costs reveal pay levels: grant to "
+"payroll staff and management only."
+msgstr "可看工時成本金額（工時畫面與報表、專案獲利、售前成本）。工時成本可反推薪資水準：只授予薪資人員與管理階層。"
+
+#. module: dobtor_mail_activity_project
+#. odoo-python
+#: code:addons/dobtor_mail_activity_project/wizards/activity_plan_apply.py:0
+msgid "Select at least one to-do."
+msgstr "請至少選一件待辦。"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_dobtor_project_template_apply_line__sequence
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_dobtor_project_template_line__sequence
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_dobtor_project_type__sequence
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_project_party__sequence
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_project_party_role__sequence
+msgid "Sequence"
+msgstr "順序"
+
+#. module: dobtor_mail_activity_project
+#. odoo-python
+#: code:addons/dobtor_mail_activity_project/wizards/activity_cost_coverage.py:0
+msgid "Set the cost center analytic plan in the settings first."
+msgstr "請先在設定中指定成本中心分析計畫。"
+
+#. module: dobtor_mail_activity_project
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_project.activity_cost_coverage_wizard_view_form
+msgid "Show"
+msgstr "顯示"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_project_project__show_party_fields
+msgid "Show Party Fields"
+msgstr "顯示關係人欄位"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_discuss_channel__show_project_links
+msgid "Show Project Links"
+msgstr "顯示專案連結"
+
+#. module: dobtor_mail_activity_project
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_project.activity_cost_coverage_wizard_view_form
+msgid ""
+"Simple version: no leave, overtime or accrual breakdown. With the Timesheet Cost module, use\n"
+"                    Labour Cost › Periods for the full reconciliation."
+msgstr "簡易版：不分假別、加班與應計。裝了工時成本模組時，完整對帳請用「人力成本 › 期間」。"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_project_party__stage_label
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_project.project_party_view_search
+msgid "Stage"
+msgstr "階段"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields.selection,name:dobtor_mail_activity_project.selection__project_project__attention__stalled
+msgid "Stalled"
+msgstr "停滯"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_res_company__dobtor_stall_days
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_res_config_settings__dobtor_stall_days
+msgid "Stalled After (Days)"
+msgstr "停滯天數"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields.selection,name:dobtor_mail_activity_project.selection__dobtor_activity_plan_apply_line__urgency__standard
+#: model:ir.model.fields.selection,name:dobtor_mail_activity_project.selection__mail_activity_plan_template__urgency__standard
+msgid "Standard"
+msgstr "標準"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_dobtor_project_template_apply_line__date_start
+msgid "Start"
+msgstr "開始"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_dobtor_project_template_apply__date_start
+msgid "Start Date"
+msgstr "開始日"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_dobtor_activity_plan_apply__date_start
+msgid "Start From"
+msgstr "從哪天開始"
+
+#. module: dobtor_mail_activity_project
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_project.view_task_form2_related_activities
+msgid "Status"
+msgstr "狀態"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_dobtor_activity_plan_apply__task_id
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_dobtor_project_template_apply_line__plan_id
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_dobtor_project_template_line__plan_id
+msgid "Step"
+msgstr "步驟"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_dobtor_project_template_line__step_role
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_mail_activity_plan__step_role
+msgid "Step Assignee"
+msgstr "步驟負責人"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_dobtor_project_template__step_count
+msgid "Step Count"
+msgstr "步驟數"
+
+#. module: dobtor_mail_activity_project
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_project.activity_plan_view_form_step
+msgid "Step Name"
+msgstr "步驟名稱"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_project_task__step_started
+msgid "Step Started"
+msgstr "步驟已開始"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_project_task_type__step_state
+msgid "Step Status"
+msgstr "步驟狀態"
+
+#. module: dobtor_mail_activity_project
+#. odoo-python
+#: code:addons/dobtor_mail_activity_project/models/project_template.py:0
+#: model:ir.model,name:dobtor_mail_activity_project.model_dobtor_project_template
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_dobtor_project_template_apply__template_id
+msgid "Step Template"
+msgstr "步驟範本"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_project_project__step_template_available
+msgid "Step Template Available"
+msgstr "有可用的步驟範本"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model,name:dobtor_mail_activity_project.model_dobtor_project_template_line
+msgid "Step Template Line"
+msgstr "步驟範本明細"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.actions.act_window,name:dobtor_mail_activity_project.action_project_template
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_dobtor_project_type__template_ids
+#: model:ir.ui.menu,name:dobtor_mail_activity_project.menu_project_template
+msgid "Step Templates"
+msgstr "步驟範本"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_dobtor_project_template__line_ids
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_dobtor_project_template_apply__line_ids
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_project.project_template_view_form
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_project.project_template_view_list
+msgid "Steps"
+msgstr "步驟"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_project_project__step_progress
+msgid "Steps Done"
+msgstr "完成步驟"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,help:dobtor_mail_activity_project.field_dobtor_project_template_line__milestone_name
+msgid "Steps with the same name share one milestone."
+msgstr "名稱相同的步驟共用一個里程碑。"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_discuss_channel__suggested_project_ids
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_project.discuss_channel_view_form_project
+msgid "Suggested Projects"
+msgstr "建議的專案"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,help:dobtor_mail_activity_project.field_dobtor_project_template__is_default
+msgid "Suggested first for projects of this type."
+msgstr "套用到這個類型的專案時，優先帶出這一份。"
+
+#. module: dobtor_mail_activity_project
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_project.view_task_form2_related_activities
+msgid "Summary"
+msgstr "摘要"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model,name:dobtor_mail_activity_project.model_project_task
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_dobtor_project_template_apply_line__task_id
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_mail_activity_create_wizard__task_id
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_project.mail_activity_create_wizard_view_form_delegate
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_project.view_task_form2_related_activities
+msgid "Task"
+msgstr "任務"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_mail_activity__step_label
+msgid "Task Label"
+msgstr "任務名稱"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model,name:dobtor_mail_activity_project.model_project_task_type
+msgid "Task Stage"
+msgstr "任務階段"
+
+#. module: dobtor_mail_activity_project
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_project.mail_activity_view_kanban_compact_project
+msgid "Task:"
+msgstr "任務："
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_project_party_role__code
+msgid "Technical Code"
+msgstr "程式代碼"
 
 #. module: dobtor_mail_activity_project
 #: model:res.groups,comment:dobtor_mail_activity_project.group_hide_project_todo_app
@@ -245,9 +1634,93 @@ msgstr ""
 "技術用群組（無成員）。隱藏 project_todo 的「待辦事項」App，改用 dobtor_mail_activity 的同名 App。"
 
 #. module: dobtor_mail_activity_project
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_dobtor_activity_plan_apply_line__template_id
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_dobtor_project_template_line__template_id
+msgid "Template"
+msgstr "範本"
+
+#. module: dobtor_mail_activity_project
 #: model:ir.model.fields,help:dobtor_mail_activity_project.field_account_analytic_line__activity_id
 msgid "The activity that created this timesheet entry"
 msgstr "建立此工時記錄的待辦"
+
+#. module: dobtor_mail_activity_project
+#. odoo-python
+#: code:addons/dobtor_mail_activity_project/models/res_company.py:0
+msgid ""
+"The cost center plan cannot be the project plan: timesheets are recorded on "
+"the project plan."
+msgstr "成本中心計畫不能是專案計畫：工時記在專案計畫。"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.constraint,message:dobtor_mail_activity_project.constraint_dobtor_project_template_line_check_offset_days
+#: model:ir.model.constraint,message:dobtor_mail_activity_project.constraint_mail_activity_plan_check_duration_days
+msgid "The number of working days cannot be negative."
+msgstr "工作天數不可為負數。"
+
+#. module: dobtor_mail_activity_project
+#. odoo-python
+#: code:addons/dobtor_mail_activity_project/models/activity_plan.py:0
+msgid "The plan \"%(plan_name)s\" has been started"
+msgstr "已套用計畫「%(plan_name)s」"
+
+#. module: dobtor_mail_activity_project
+#. odoo-python
+#: code:addons/dobtor_mail_activity_project/wizards/mail_activity_create_task.py:0
+msgid "The selection does not match. Close this window and open it again."
+msgstr "選擇的內容不相符，請關閉視窗後重新開啟。"
+
+#. module: dobtor_mail_activity_project
+#. odoo-python
+#: code:addons/dobtor_mail_activity_project/wizards/project_template_apply.py:0
+msgid ""
+"There is nothing to apply: no new step is selected and no to-do is missing."
+msgstr "沒有要新增的步驟，也沒有要補上的待辦。"
+
+#. module: dobtor_mail_activity_project
+#. odoo-python
+#: code:addons/dobtor_mail_activity_project/models/project_party.py:0
+msgid ""
+"These roles are already in use and cannot be deleted. Archive them instead: "
+"%(roles)s"
+msgstr "下列角色已被使用，不能刪除，請改為封存：%(roles)s"
+
+#. module: dobtor_mail_activity_project
+#. odoo-python
+#: code:addons/dobtor_mail_activity_project/wizards/activity_plan_apply.py:0
+msgid "These to-dos have already been created."
+msgstr "這些待辦已經建立過了。"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields.selection,name:dobtor_mail_activity_project.selection__project_project__waiting_for__third_party
+msgid "Third Party"
+msgstr "機關"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.constraint,message:dobtor_mail_activity_project.constraint_project_party_project_partner_role_uniq
+msgid ""
+"This person already has the same role in this project. Choose another role "
+"or remove the duplicate line."
+msgstr "這個人在此專案已經是相同角色。請改選其他角色，或移除重複的一列。"
+
+#. module: dobtor_mail_activity_project
+#. odoo-python
+#: code:addons/dobtor_mail_activity_project/models/project_template.py:0
+msgid "This project has no steps yet, so it cannot be saved as a template."
+msgstr "這個專案還沒有步驟，無法存成範本。"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.constraint,message:dobtor_mail_activity_project.constraint_project_project_project_ref_company_uniq
+msgid "This project number is already used by another project."
+msgstr "這個專案編號已被其他專案使用。"
+
+#. module: dobtor_mail_activity_project
+#. odoo-python
+#: code:addons/dobtor_mail_activity_project/models/project_template.py:0
+msgid ""
+"This to-do template is used in these step templates: %(names)s. Archive it "
+"or remove it from them first."
+msgstr "這份交辦範本用在以下步驟範本：%(names)s。請先從中移除，或改為封存。"
 
 #. module: dobtor_mail_activity_project
 #: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_project.mail_activity_done_wizard_view_form_project
@@ -263,6 +1736,38 @@ msgstr "此待辦花費的時間（小時）"
 #: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_project.mail_activity_view_form_schedule_timesheet
 msgid "Timesheet"
 msgstr "工時表"
+
+#. module: dobtor_mail_activity_project
+#: model:res.groups,name:dobtor_mail_activity_project.group_timesheet_cost_viewer
+msgid "Timesheet Cost: View Amounts"
+msgstr "工時成本：可看金額"
+
+#. module: dobtor_mail_activity_project
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_project.activity_cost_coverage_wizard_view_form
+msgid "Timesheet Coverage"
+msgstr "工時覆蓋率"
+
+#. module: dobtor_mail_activity_project
+#. odoo-python
+#: code:addons/dobtor_mail_activity_project/wizards/activity_cost_coverage.py:0
+msgid "Timesheet Coverage %(from)s – %(to)s"
+msgstr "工時覆蓋率 %(from)s – %(to)s"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.actions.act_window,name:dobtor_mail_activity_project.action_activity_cost_coverage
+#: model:ir.ui.menu,name:dobtor_mail_activity_project.menu_activity_cost_coverage
+msgid "Timesheet Coverage (Simple)"
+msgstr "工時覆蓋率（簡易）"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model,name:dobtor_mail_activity_project.model_activity_cost_coverage_line
+msgid "Timesheet Coverage Line"
+msgstr "工時覆蓋率明細"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model,name:dobtor_mail_activity_project.model_activity_cost_coverage_wizard
+msgid "Timesheet Coverage Report"
+msgstr "工時覆蓋率報表"
 
 #. module: dobtor_mail_activity_project
 #: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_mail_activity__timesheet_ids
@@ -303,8 +1808,64 @@ msgid ""
 msgstr "已啟用工時記錄，但此待辦找不到專案：完成時不會登錄工時。"
 
 #. module: dobtor_mail_activity_project
+#: model:ir.model,name:dobtor_mail_activity_project.model_timesheets_analysis_report
+msgid "Timesheets Analysis Report"
+msgstr "工時分析報表"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_activity_cost_coverage_wizard__date_to
+msgid "To"
+msgstr "迄"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_dobtor_activity_plan_apply_line__summary
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_project.activity_plan_view_form_step
+msgid "To-do"
+msgstr "待辦"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_dobtor_activity_plan_apply__plan_id
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_project_task__activity_plan_id
+msgid "To-do Template"
+msgstr "交辦範本"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_project_task__todo_applied
+msgid "To-do Template Applied"
+msgstr "已套用交辦範本"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.actions.act_window,name:dobtor_mail_activity_project.action_activity_plan_step
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_dobtor_project_template_apply__todo_mode
+#: model:ir.ui.menu,name:dobtor_mail_activity_project.menu_activity_plan_step
+msgid "To-do Templates"
+msgstr "交辦範本"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_dobtor_activity_plan_apply__line_ids
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_dobtor_project_template__todo_count
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_dobtor_project_template_apply_line__todo_count
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_dobtor_project_template_line__todo_count
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_project.activity_plan_view_list_step
+msgid "To-dos"
+msgstr "待辦"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,help:dobtor_mail_activity_project.field_project_task__activity_plan_id
+msgid "To-dos created for this step."
+msgstr "這個步驟要建立的待辦。"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,help:dobtor_mail_activity_project.field_project_task__open_activity_count
+msgid "To-dos still to be done on this task and its sub-tasks."
+msgstr "這個任務與其子任務上尚未完成的待辦。"
+
+#. module: dobtor_mail_activity_project
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_project.activity_cost_coverage_line_view_list
 #: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_project.mail_activity_view_form_schedule_timesheet
 #: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_project.mail_activity_view_list_schedule_project
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_project.project_template_apply_view_form
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_project.project_template_view_form
 msgid "Total"
 msgstr "總計"
 
@@ -317,6 +1878,91 @@ msgstr "總實際工時"
 #: model:ir.model.fields,help:dobtor_mail_activity_project.field_mail_activity__actual_hours
 msgid "Total of all logged hours (from linked timesheet entries)."
 msgstr "所有登記工時的總計"
+
+#. module: dobtor_mail_activity_project
+#. odoo-python
+#: code:addons/dobtor_mail_activity_project/models/activity_plan.py:0
+msgid "Unassigned"
+msgstr "未指派"
+
+#. module: dobtor_mail_activity_project
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_project.activity_plan_view_form_step
+msgid "Unit"
+msgstr "單位"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,help:dobtor_mail_activity_project.field_mail_activity_plan_template__delay_unit
+msgid "Unit of delay"
+msgstr "延遲的單位"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_dobtor_activity_plan_apply_line__urgency
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_mail_activity_plan_template__urgency
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_project.mail_activity_create_wizard_view_form_delegate
+msgid "Urgency"
+msgstr "緊急程度"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields.selection,name:dobtor_mail_activity_project.selection__dobtor_activity_plan_apply_line__urgency__urgent
+#: model:ir.model.fields.selection,name:dobtor_mail_activity_project.selection__mail_activity_plan_template__urgency__urgent
+msgid "Urgent"
+msgstr "緊急"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields.selection,name:dobtor_mail_activity_project.selection__project_project__waiting_for__internal
+msgid "Us"
+msgstr "我方"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,help:dobtor_mail_activity_project.field_project_party__contact_name
+msgid "Use it when you do not want to create a contact yet."
+msgstr "還不想建立聯絡人時使用。"
+
+#. module: dobtor_mail_activity_project
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_project.res_config_settings_view_form_project_progress
+msgid ""
+"Used by the Needs Attention column of the project list. Paused projects are "
+"never reported as stalled."
+msgstr "用於專案清單的「需要處理」欄位。暫停的專案不列為停滯。"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,help:dobtor_mail_activity_project.field_project_party_role__code
+msgid ""
+"Used by the program to recognize the role, whatever its name. The customer "
+"role is \"client\"."
+msgstr "程式用來辨識角色，與名稱無關。委任人的代碼是「client」。"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_mail_activity_plan__project_template_ids
+msgid "Used in Step Templates"
+msgstr "用在哪些步驟範本"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_project_project__waiting_for
+msgid "Waiting For"
+msgstr "在等誰"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields.selection,name:dobtor_mail_activity_project.selection__project_task_type__step_state__wait_customer
+msgid "Waiting for Customer"
+msgstr "等客戶"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields.selection,name:dobtor_mail_activity_project.selection__project_task_type__step_state__wait_third
+msgid "Waiting for Third Party"
+msgstr "等機關"
+
+#. module: dobtor_mail_activity_project
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_project.mail_activity_create_wizard_view_form_delegate
+msgid "What needs to be done"
+msgstr "要做什麼"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,help:dobtor_mail_activity_project.field_project_task_type__step_state
+msgid ""
+"What this stage means for project follow-up. Leave empty when the project is"
+" not followed up by steps."
+msgstr "這個階段在專案進度上代表什麼。專案不用步驟追蹤時留空。"
 
 #. module: dobtor_mail_activity_project
 #: model:ir.model.fields,help:dobtor_mail_activity_project.field_res_company__default_timesheet_project_id
@@ -352,6 +1998,42 @@ msgid ""
 msgstr "啟用後，完成待辦時會將時間記錄至工時表，並在待辦表單上顯示工時表頁籤。停用僅隱藏工時功能；不影響 CRM 專案選擇。"
 
 #. module: dobtor_mail_activity_project
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_dobtor_project_template__note
+msgid "When to Use"
+msgstr "適用情形"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,help:dobtor_mail_activity_project.field_dobtor_project_template_line__step_role
+#: model:ir.model.fields,help:dobtor_mail_activity_project.field_mail_activity_plan__step_role
+msgid "Who is in charge of the step created from this template."
+msgstr "由這份範本建立的步驟由誰負責。"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_activity_cost_coverage_line__wizard_id
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_dobtor_activity_plan_apply_line__wizard_id
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_dobtor_project_template_apply_line__wizard_id
+msgid "Wizard"
+msgstr "精靈"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_dobtor_project_template_line__duration_days
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_mail_activity_plan__duration_days
+msgid "Working Days"
+msgstr "工作天數"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_dobtor_project_template_apply_line__offset_days
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_dobtor_project_template_line__offset_days
+msgid "Working Days After"
+msgstr "隔幾個工作天"
+
+#. module: dobtor_mail_activity_project
+#. odoo-python
+#: code:addons/dobtor_mail_activity_project/wizards/project_template_apply.py:0
+msgid "You are not allowed to read the selected record."
+msgstr "你沒有權限讀取選取的資料。"
+
+#. module: dobtor_mail_activity_project
 #. odoo-python
 #: code:addons/dobtor_mail_activity_project/wizards/mail_activity_done_wizard.py:0
 msgid "You do not have an employee record and cannot log time."
@@ -364,394 +2046,21 @@ msgid "Your employee record is inactive and cannot log time."
 msgstr "您的員工記錄未啟用，無法記錄工時。"
 
 #. module: dobtor_mail_activity_project
-#. odoo-python
-#: code:addons/dobtor_mail_activity_project/models/res_company.py:0
-msgid ""
-"%(count)s timesheet entries carry a cost center (counted twice with "
-"payroll)."
-msgstr "有 %(count)s 筆工時帶了成本中心（會與薪資重複計算）。"
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_project.activity_plan_view_form_step
+msgid "e.g. Collect documents"
+msgstr "例如：收齊文件"
 
 #. module: dobtor_mail_activity_project
-#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_activity_cost_coverage_line__actual_cost
-msgid "Actual Personnel Cost"
-msgstr "實際人力成本"
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_project.mail_activity_create_wizard_view_form_delegate
+msgid "e.g. Collect the signed documents"
+msgstr "例如：收回簽名文件"
 
 #. module: dobtor_mail_activity_project
-#: model:ir.model.fields,help:dobtor_mail_activity_project.field_activity_cost_coverage_line__unallocated_cost
-msgid ""
-"Actual cost minus timesheet cost: time not logged, idle time, or hourly "
-"costs set too low."
-msgstr "實際成本減工時成本：沒記工時、閒置，或時薪成本設得太低。"
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_project.project_template_view_form
+msgid "e.g. Standard process"
+msgstr "例如：標準流程"
 
 #. module: dobtor_mail_activity_project
-#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_activity_cost_coverage_line__allocated_cost
-msgid "Allocated by Timesheets"
-msgstr "工時已分攤"
-
-#. module: dobtor_mail_activity_project
-#: model:ir.model.fields,help:dobtor_mail_activity_project.field_res_company__activity_cost_center_plan_id
-#: model:ir.model.fields,help:dobtor_mail_activity_project.field_res_config_settings__activity_cost_center_plan_id
-msgid ""
-"Analytic plan of the cost centers (departments). Payroll costs are recorded "
-"on it; timesheets never carry it (they are recorded on the project plan), so"
-" the same labour cost is not counted twice."
-msgstr "成本中心（部門）的分析計畫。薪資成本記在這裡；工時一律不帶它（工時記在專案計畫），同一份人力成本才不會被算兩次。"
-
-#. module: dobtor_mail_activity_project
-#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_project.activity_cost_coverage_wizard_view_form
-msgid "Cancel"
-msgstr "取消"
-
-#. module: dobtor_mail_activity_project
-#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_project.res_config_settings_view_form_activity_timesheet
-msgid "Check Cost Setup"
-msgstr "檢查成本設定"
-
-#. module: dobtor_mail_activity_project
-#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_activity_cost_coverage_wizard__company_id
-msgid "Company"
-msgstr "公司"
-
-#. module: dobtor_mail_activity_project
-#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_project.activity_cost_coverage_wizard_view_form
-msgid ""
-"Compares each cost center's actual personnel cost (payroll) with the cost\n"
-"                    allocated by its employees' timesheets. The gap is time not logged or idle."
-msgstr "比較各成本中心的實際人力成本（薪資）與其員工工時分攤的成本。差額就是沒記工時或閒置的人力。"
-
-#. module: dobtor_mail_activity_project
-#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_activity_cost_coverage_line__cost_center_id
-msgid "Cost Center"
-msgstr "成本中心"
-
-#. module: dobtor_mail_activity_project
-#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_res_company__activity_cost_center_plan_id
-#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_res_config_settings__activity_cost_center_plan_id
-#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_project.res_config_settings_view_form_activity_timesheet
-msgid "Cost Center Analytic Plan"
-msgstr "成本中心分析計畫"
-
-#. module: dobtor_mail_activity_project
-#. odoo-python
-#: code:addons/dobtor_mail_activity_project/models/res_company.py:0
-msgid "Cost Setup Check"
-msgstr "成本設定檢查"
-
-#. module: dobtor_mail_activity_project
-#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_activity_cost_coverage_line__coverage_rate
-msgid "Coverage (%)"
-msgstr "覆蓋率（%）"
-
-#. module: dobtor_mail_activity_project
-#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_activity_cost_coverage_line__create_uid
-#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_activity_cost_coverage_wizard__create_uid
-msgid "Created by"
-msgstr "建立者"
-
-#. module: dobtor_mail_activity_project
-#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_activity_cost_coverage_line__create_date
-#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_activity_cost_coverage_wizard__create_date
-msgid "Created on"
-msgstr "建立時間"
-
-#. module: dobtor_mail_activity_project
-#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_activity_cost_coverage_line__currency_id
-msgid "Currency"
-msgstr "幣別"
-
-#. module: dobtor_mail_activity_project
-#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_activity_cost_coverage_line__display_name
-#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_activity_cost_coverage_wizard__display_name
-msgid "Display Name"
-msgstr "顯示名稱"
-
-#. module: dobtor_mail_activity_project
-#. odoo-python
-#: code:addons/dobtor_mail_activity_project/models/res_company.py:0
-msgid ""
-"Employees logging time without an hourly cost (their timesheets cost 0): "
-"%(names)s"
-msgstr "有記工時但沒設時薪成本的員工（工時成本為 0）：%(names)s"
-
-#. module: dobtor_mail_activity_project
-#: model:ir.model.fields,help:dobtor_mail_activity_project.field_activity_cost_coverage_line__cost_center_id
-msgid "Empty: timesheets of employees whose department has no cost center."
-msgstr "空白：所屬部門沒有成本中心的員工工時。"
-
-#. module: dobtor_mail_activity_project
-#: model:ir.model.fields,help:dobtor_mail_activity_project.field_res_company__activity_personnel_cost_account_ids
-#: model:ir.model.fields,help:dobtor_mail_activity_project.field_res_config_settings__activity_personnel_cost_account_ids
-msgid ""
-"Expense accounts counted as personnel cost in the timesheet coverage report."
-" Leave empty to count every expense recorded on the cost center."
-msgstr "工時覆蓋率報表中算作人力成本的費用科目。留空＝成本中心上的所有費用都算。"
-
-#. module: dobtor_mail_activity_project
-#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_activity_cost_coverage_wizard__date_from
-msgid "From"
-msgstr "起"
-
-#. module: dobtor_mail_activity_project
-#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_activity_cost_coverage_line__id
-#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_activity_cost_coverage_wizard__id
-msgid "ID"
-msgstr "ID"
-
-#. module: dobtor_mail_activity_project
-#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_activity_cost_coverage_line__write_uid
-#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_activity_cost_coverage_wizard__write_uid
-msgid "Last Updated by"
-msgstr "最後更新者"
-
-#. module: dobtor_mail_activity_project
-#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_activity_cost_coverage_line__write_date
-#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_activity_cost_coverage_wizard__write_date
-msgid "Last Updated on"
-msgstr "最後更新時間"
-
-#. module: dobtor_mail_activity_project
-#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_activity_cost_coverage_wizard__line_ids
-msgid "Lines"
-msgstr "明細"
-
-#. module: dobtor_mail_activity_project
-#. odoo-python
-#: code:addons/dobtor_mail_activity_project/models/res_company.py:0
-msgid ""
-"No cost center analytic plan is set: timesheets are not kept off the cost "
-"centers."
-msgstr "尚未設定成本中心分析計畫：工時不會排除成本中心。"
-
-#. module: dobtor_mail_activity_project
-#. odoo-python
-#: code:addons/dobtor_mail_activity_project/models/res_company.py:0
-msgid "No problem found."
-msgstr "沒有發現問題。"
-
-#. module: dobtor_mail_activity_project
-#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_activity_cost_coverage_line__unallocated_cost
-msgid "Not Covered"
-msgstr "未覆蓋"
-
-#. module: dobtor_mail_activity_project
-#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_project.res_config_settings_view_form_activity_timesheet
-msgid ""
-"Payroll is recorded on the cost centers; timesheets never carry them (they "
-"go to the project plan), so labour cost is not counted twice."
-msgstr "薪資記在成本中心；工時一律不帶成本中心（記在專案計畫），人力成本才不會被算兩次。"
-
-#. module: dobtor_mail_activity_project
-#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_res_company__activity_personnel_cost_account_ids
-#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_res_config_settings__activity_personnel_cost_account_ids
-msgid "Personnel Cost Accounts"
-msgstr "人力成本科目"
-
-#. module: dobtor_mail_activity_project
-#. odoo-python
-#: code:addons/dobtor_mail_activity_project/models/res_company.py:0
-msgid ""
-"Salary rules with a project-plan analytic account (counted twice with "
-"timesheets): %(rules)s"
-msgstr "薪資規則帶了專案計畫的分析帳戶（會與工時重複計算）：%(rules)s"
-
-#. module: dobtor_mail_activity_project
-#. odoo-python
-#: code:addons/dobtor_mail_activity_project/wizards/activity_cost_coverage.py:0
-msgid "Set the cost center analytic plan in the settings first."
-msgstr "請先在設定中指定成本中心分析計畫。"
-
-#. module: dobtor_mail_activity_project
-#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_project.activity_cost_coverage_wizard_view_form
-msgid "Show"
-msgstr "顯示"
-
-#. module: dobtor_mail_activity_project
-#. odoo-python
-#: code:addons/dobtor_mail_activity_project/models/res_company.py:0
-msgid ""
-"The cost center plan cannot be the project plan: timesheets are recorded on "
-"the project plan."
-msgstr "成本中心計畫不能是專案計畫：工時記在專案計畫。"
-
-#. module: dobtor_mail_activity_project
-#: model:ir.actions.act_window,name:dobtor_mail_activity_project.action_activity_cost_coverage
-#: model:ir.ui.menu,name:dobtor_mail_activity_project.menu_activity_cost_coverage
-#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_project.activity_cost_coverage_wizard_view_form
-msgid "Timesheet Coverage"
-msgstr "工時覆蓋率"
-
-#. module: dobtor_mail_activity_project
-#. odoo-python
-#: code:addons/dobtor_mail_activity_project/wizards/activity_cost_coverage.py:0
-msgid "Timesheet Coverage %(from)s – %(to)s"
-msgstr "工時覆蓋率 %(from)s – %(to)s"
-
-#. module: dobtor_mail_activity_project
-#: model:ir.model,name:dobtor_mail_activity_project.model_activity_cost_coverage_line
-msgid "Timesheet Coverage Line"
-msgstr "工時覆蓋率明細"
-
-#. module: dobtor_mail_activity_project
-#: model:ir.model,name:dobtor_mail_activity_project.model_activity_cost_coverage_wizard
-msgid "Timesheet Coverage Report"
-msgstr "工時覆蓋率報表"
-
-#. module: dobtor_mail_activity_project
-#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_activity_cost_coverage_wizard__date_to
-msgid "To"
-msgstr "迄"
-
-#. module: dobtor_mail_activity_project
-#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_activity_cost_coverage_line__wizard_id
-msgid "Wizard"
-msgstr "精靈"
-
-#. module: dobtor_mail_activity_project
-#: model:res.groups,comment:dobtor_mail_activity_project.group_timesheet_cost_viewer
-msgid ""
-"Sees timesheet cost amounts (timesheet views and reports, project "
-"profitability, presales cost). Timesheet costs reveal pay levels: grant to "
-"payroll staff and management only."
-msgstr "可看工時成本金額（工時畫面與報表、專案獲利、售前成本）。工時成本可反推薪資水準：只授予薪資人員與管理階層。"
-
-#. module: dobtor_mail_activity_project
-#: model:res.groups,name:dobtor_mail_activity_project.group_timesheet_cost_viewer
-msgid "Timesheet Cost: View Amounts"
-msgstr "工時成本：可看金額"
-
-#. module: dobtor_mail_activity_project
-#: model:ir.model,name:dobtor_mail_activity_project.model_timesheets_analysis_report
-msgid "Timesheets Analysis Report"
-msgstr "工時分析報表"
-
-#. module: dobtor_mail_activity_project
-#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_project.activity_cost_coverage_wizard_view_form
-msgid ""
-"Simple version: no leave, overtime or accrual breakdown. With the Timesheet Cost module, use\n"
-"                    Labour Cost › Periods for the full reconciliation."
-msgstr "簡易版：不分假別、加班與應計。裝了工時成本模組時，完整對帳請用「人力成本 › 期間」。"
-
-#. module: dobtor_mail_activity_project
-#: model:ir.actions.act_window,name:dobtor_mail_activity_project.action_activity_cost_coverage
-#: model:ir.ui.menu,name:dobtor_mail_activity_project.menu_activity_cost_coverage
-msgid "Timesheet Coverage (Simple)"
-msgstr "工時覆蓋率（簡易）"
-
-#. module: dobtor_mail_activity_project
-#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_res_company__dobtor_activity_hide_project_fields
-#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_res_config_settings__dobtor_activity_hide_project_fields
-#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_project.res_config_settings_view_form_activity_timesheet
-msgid "Hide Project / Opportunity on To-dos"
-msgstr "待辦隱藏專案／商機欄位"
-
-#. module: dobtor_mail_activity_project
-#: model:ir.model.fields,help:dobtor_mail_activity_project.field_res_company__dobtor_activity_hide_project_fields
-#: model:ir.model.fields,help:dobtor_mail_activity_project.field_res_config_settings__dobtor_activity_hide_project_fields
-msgid ""
-"Hide the Project and Opportunity fields on to-dos and the Create To-do "
-"dialog: they are derived from the linked document. Timesheets still go to "
-"the derived project, otherwise to the default timesheet project."
-msgstr "待辦與「建立待辦」不顯示專案、商機欄位，改由關聯文件推算。工時照樣記到推算出的專案，推算不出時記到預設工時專案。"
-
-#. module: dobtor_mail_activity_project
-#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_project.res_config_settings_view_form_activity_timesheet
-msgid ""
-"Project and opportunity are derived from the linked document (or the "
-"ownership mind map); timesheets go to the derived project, otherwise to the "
-"default timesheet project."
-msgstr "專案、商機由關聯文件（或歸屬心智圖）推算；工時記到推算出的專案，推算不出時記到預設工時專案。"
-
-#. module: dobtor_mail_activity_project
-#. odoo-python
-#: code:addons/dobtor_mail_activity_project/models/activity_template.py:0
-#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_project.view_task_form2_dobtor_activity_plan
-msgid "Apply Activity Plan"
-msgstr "套用活動計畫"
-
-#. module: dobtor_mail_activity_project
-#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_project_task_type__dobtor_activity_plan_id
-msgid "Default Activity Plan"
-msgstr "預設活動計畫"
-
-#. module: dobtor_mail_activity_project
-#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_mail_activity__hide_project_fields
-msgid "Hide Project Fields"
-msgstr "隱藏專案欄位"
-
-#. module: dobtor_mail_activity_project
-#. odoo-python
-#: code:addons/dobtor_mail_activity_project/models/activity_template.py:0
-msgid ""
-"No activity plan for tasks yet. Create one in Project › Configuration › Task"
-" Plans."
-msgstr "還沒有任務用的活動計畫。請到「專案 › 設定 › 任務計畫」建立。"
-
-#. module: dobtor_mail_activity_project
-#: model:ir.model.fields,help:dobtor_mail_activity_project.field_project_task_type__dobtor_activity_plan_id
-msgid ""
-"Offered by the task's \"Apply Activity Plan\" button while the task is in "
-"this stage."
-msgstr "任務在這個階段時，「套用活動計畫」按鈕預設帶入這個計畫。"
-
-#. module: dobtor_mail_activity_project
-#: model:ir.model,name:dobtor_mail_activity_project.model_project_task
-#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_project.view_task_form2_related_activities
-msgid "Task"
-msgstr "任務"
-
-#. module: dobtor_mail_activity_project
-#: model:ir.model,name:dobtor_mail_activity_project.model_project_task_type
-msgid "Task Stage"
-msgstr "任務階段"
-
-#. module: dobtor_mail_activity_project
-#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_project.view_task_form2_related_activities
-msgid "Action Type"
-msgstr "安排動作"
-
-#. module: dobtor_mail_activity_project
-#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_project.view_task_form2_related_activities
-msgid "Add Related To-do"
-msgstr "新增相關待辦"
-
-#. module: dobtor_mail_activity_project
-#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_project.view_task_form2_related_activities
-msgid "Assignee"
-msgstr "負責人"
-
-#. module: dobtor_mail_activity_project
-#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_project.view_task_form2_related_activities
-msgid "Create Related To-do"
-msgstr "建立相關待辦"
-
-#. module: dobtor_mail_activity_project
-#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_project.view_task_form2_related_activities
-msgid "Due Date"
-msgstr "期限"
-
-#. module: dobtor_mail_activity_project
-#. odoo-python
-#: code:addons/dobtor_mail_activity_project/models/project_task.py:0
-msgid "New Activity"
-msgstr "新增待辦"
-
-#. module: dobtor_mail_activity_project
-#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_project_task__related_activity_count
-msgid "Related To-do Count"
-msgstr "相關待辦數"
-
-#. module: dobtor_mail_activity_project
-#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_project_task__related_activity_ids
-#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_project.view_task_form2_related_activities
-msgid "Related To-dos"
-msgstr "相關待辦"
-
-#. module: dobtor_mail_activity_project
-#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_project.view_task_form2_related_activities
-msgid "Status"
-msgstr "狀態"
-
-#. module: dobtor_mail_activity_project
-#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_project.view_task_form2_related_activities
-msgid "Summary"
-msgstr "摘要"
+#: model:ir.model.fields.selection,name:dobtor_mail_activity_project.selection__mail_activity_plan_template__delay_unit__workdays
+msgid "working days"
+msgstr "工作天"

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- 套用步驟範本：有可用的步驟範本才出現 -->
+    <record id="edit_project_apply_template" model="ir.ui.view">
+        <field name="name">project.project.form.apply.template</field>
+        <field name="model">project.project</field>
+        <field name="inherit_id" ref="project.edit_project"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_apply_project_template" type="object" string="Apply Step Template"
+                        class="btn-secondary" groups="project.group_project_manager"
+                        invisible="not id or not step_template_available"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- 步驟的動作：任務有交辦範本或已開始的步驟才出現，一般任務的畫面不變 -->
+    <record id="view_task_form2_step" model="ir.ui.view">
+        <field name="name">project.task.form.step</field>
+        <field name="model">project.task</field>
+        <field name="inherit_id" ref="project.view_task_form2"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_step_done" type="object" string="Complete Step" class="btn-primary"
+                        invisible="not step_started or parent_id or state in ('1_done', '1_canceled') or open_activity_count"/>
+                <button name="action_step_apply_plan" type="object" string="Apply To-do Template" class="btn-secondary"
+                        invisible="not activity_plan_id or state in ('1_done', '1_canceled')"/>
+            </xpath>
+            <xpath expr="//field[@name='milestone_id']" position="after">
+                <field name="activity_plan_id" invisible="not activity_plan_id" options="{'no_create': True}"/>
+                <field name="todo_auto" invisible="not activity_plan_id or todo_applied or step_started"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

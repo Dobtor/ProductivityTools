@@ -1,6 +1,7 @@
 /** @odoo-module */
 
 import { KanbanController } from "@web/views/kanban/kanban_controller";
+import { _t } from "@web/core/l10n/translation";
 import { useService } from "@web/core/utils/hooks";
 import { setupActivityWeek, applyActivityWeekMethods } from "../activity_week_controller_mixin";
 import { ActivityScheduleFormDialog } from "./activity_kanban_schedule_dialog";
@@ -35,7 +36,10 @@ export class ActivityKanbanController extends KanbanController {
      */
     openRecord(record) {
         const formView = (this.env.config.views || []).find((v) => v[1] === "form");
+        const { summary, activity_type_id: type } = record.data;
         this.dialogService.add(ActivityScheduleFormDialog, {
+            // 沒給標題時官方對話框會顯示「Odoo」
+            title: summary || (type && type[1]) || _t("To-do"),
             resModel: this.props.resModel,
             resId: record.resId,
             viewId: formView ? formView[0] : false,

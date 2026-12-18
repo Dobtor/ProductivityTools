@@ -3,6 +3,7 @@
 import logging
 
 from odoo import api, fields, models, _
+from odoo.tools.translate import code_translations
 
 _logger = logging.getLogger(__name__)
 
@@ -52,6 +53,16 @@ class CrmLead(models.Model):
         groups='dobtor_mail_activity_project.group_timesheet_cost_viewer',
         help='Cost of the time logged on this opportunity (hours × hourly cost).',
     )
+
+    @api.depends('calendar_event_ids', 'calendar_event_ids.start')
+    def _compute_meeting_display(self):
+        """原生 CRM 把 Next Meeting 譯成「下次面試」；改用本模組自己的譯文，不動原生翻譯檔。"""
+        super()._compute_meeting_display()
+        native = code_translations.get_python_translations(
+            'crm', self.env.lang or 'en_US').get('Next Meeting', 'Next Meeting')
+        for lead in self:
+            if lead.meeting_display_label == native:
+                lead.meeting_display_label = _('Next Meeting')
 
     # ========== 共用專案 ==========
 
@@ -178,6 +189,11 @@ class CrmLead(models.Model):
 
     # ========== 工時遷移 ==========
 
+    @api.model
+    def _project_name_for_note(self, project):
+        """寫在商機備註裡的專案名稱。看得到商機的人不一定看得到專案，僅受邀者可見的專案不寫名稱。"""
+        return _('restricted project') if project.privacy_visibility == 'followers' else project.name
+
     def _get_lead_timesheets(self, lead, project):
         """取得商機在指定專案下、可搬的工時記錄
 
@@ -203,7 +219,7 @@ class CrmLead(models.Model):
         if not new_project.allow_timesheets:
             lead.message_post(
                 body=_('Timesheet migration skipped: project "%(project)s" does not have timesheets enabled.',
-                       project=new_project.name),
+                       project=self._project_name_for_note(new_project)),
                 message_type='comment',
                 subtype_xmlid='mail.mt_note',
             )
@@ -212,7 +228,7 @@ class CrmLead(models.Model):
         if not new_project.account_id or not new_project.account_id.active:
             lead.message_post(
                 body=_('Timesheet migration skipped: project "%(project)s" is missing a valid analytic account.',
-                       project=new_project.name),
+                       project=self._project_name_for_note(new_project)),
                 message_type='comment',
                 subtype_xmlid='mail.mt_note',
             )
@@ -240,8 +256,8 @@ class CrmLead(models.Model):
         lead.message_post(
             body=_('Migrated %(count)s timesheet entries from project "%(old)s" to "%(new)s".',
                    count=len(timesheets),
-                   old=old_project.name,
-                   new=new_project.name),
+                   old=self._project_name_for_note(old_project),
+                   new=self._project_name_for_note(new_project)),
             message_type='comment',
             subtype_xmlid='mail.mt_note',
         )
@@ -255,7 +271,7 @@ class CrmLead(models.Model):
         lead.message_post(
             body=_('Project removed. %(count)s timesheet entries remain in project "%(project)s".',
                    count=len(timesheets),
-                   project=old_project.name),
+                   project=self._project_name_for_note(old_project)),
             message_type='comment',
             subtype_xmlid='mail.mt_note',
         )

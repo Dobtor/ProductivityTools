@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="crm_stage_first" model="crm.stage" forcecreate="0">
+        <field name="name">初次諮詢</field>
+        <field name="sequence">1</field>
+    </record>
+    <record id="crm_stage_quoted" model="crm.stage" forcecreate="0">
+        <field name="name">已報價</field>
+        <field name="sequence">2</field>
+    </record>
+    <record id="crm_stage_revised" model="crm.stage" forcecreate="0">
+        <field name="name">報價調整</field>
+        <field name="sequence">3</field>
+    </record>
+    <record id="crm_stage_won" model="crm.stage" forcecreate="0">
+        <field name="name">已委任</field>
+        <field name="sequence">60</field>
+        <field name="is_won" eval="True"/>
+    </record>
+</odoo>

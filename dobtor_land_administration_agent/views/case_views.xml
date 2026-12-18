@@ -1,0 +1,244 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- 案件＝project.project。全部是獨立視圖，priority 200 避免成為原生專案的預設視圖 -->
+    <record id="case_view_form" model="ir.ui.view">
+        <field name="name">land.case.form</field>
+        <field name="model">project.project</field>
+        <field name="priority">200</field>
+        <field name="arch" type="xml">
+            <form string="Case">
+                <header>
+                    <button name="action_delegate_activity" type="object" string="Delegate Work" class="oe_highlight"
+                            invisible="not id"/>
+                    <!-- 還沒有步驟時是主要按鈕 -->
+                    <button name="action_apply_project_template" type="object" string="Apply Step Template"
+                            class="oe_highlight" invisible="not id or not project_type_id or step_progress"/>
+                    <button name="action_apply_project_template" type="object" string="Apply Step Template"
+                            invisible="not id or not project_type_id or not step_progress"/>
+                    <button name="action_open_case_timeline" type="object" string="Timeline"
+                            invisible="not step_progress or not case_has_timeline"/>
+                    <button name="action_open_channels" type="object" string="LINE Conversations"
+                            invisible="not channel_count or not case_has_line"/>
+                    <button name="action_view_leads" type="object" string="Consultation Records" invisible="not lead_count"/>
+                    <button name="action_save_as_template" type="object" string="Save as Template"
+                            invisible="not step_progress" groups="dobtor_land_administration_agent.group_land_manager"/>
+                    <field name="stage_id" widget="statusbar" options="{'clickable': '1'}"
+                           domain="[('id', 'in', case_stage_ids)]"/>
+                </header>
+                <sheet>
+                    <field name="active" invisible="1"/>
+                    <field name="company_id" invisible="1"/>
+                    <field name="case_stage_ids" invisible="1"/>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <div class="oe_title mw-100">
+                        <div class="d-flex flex-wrap gap-3">
+                            <!-- 立案時可空白，派承辦前必填 -->
+                            <field name="project_ref" string="Case No." placeholder="Case No." class="fw-bold w-auto"
+                                   required="user_id" help="Number from the office's own register. Required before a land agent is assigned."/>
+                            <field name="project_type_id" string="Case Type" placeholder="Case Type" class="w-auto" required="1"
+                                   options="{'no_create': True, 'no_open': True}" help="Decides which step templates are offered."/>
+                        </div>
+                        <h1><field name="name" string="Case Name" placeholder="Case Name"/></h1>
+                    </div>
+                    <div class="row g-0 border rounded mb-3" name="next_step">
+                        <div class="col-12 col-md-5 px-3 py-2 border-end">
+                            <div class="text-muted small">Next Step</div>
+                            <field name="next_summary" string="Next Step" readonly="1" class="fs-4 fw-bold"/>
+                        </div>
+                        <div class="col-5 col-md-3 px-3 py-2 border-end">
+                            <div class="text-muted small">Who</div>
+                            <field name="next_user_id" string="Who" readonly="1" widget="many2one_avatar_user"/>
+                        </div>
+                        <div class="col-4 col-md-2 px-3 py-2 border-end">
+                            <div class="text-muted small">Due</div>
+                            <field name="next_date" string="Due" readonly="1" widget="remaining_days" class="fw-bold"/>
+                        </div>
+                        <div class="col-3 col-md-2 px-3 py-2">
+                            <div class="text-muted small">Waiting For</div>
+                            <field name="waiting_for" string="Waiting For" readonly="1" widget="badge"
+                                   decoration-danger="waiting_for == 'internal'"
+                                   decoration-warning="waiting_for == 'customer'"
+                                   decoration-info="waiting_for == 'third_party'"/>
+                        </div>
+                    </div>
+                    <group class="mb-0">
+                        <group>
+                            <field name="partner_id" string="Main Client" required="1" widget="res_partner_many2one"
+                                   help="Added to the parties as the client."/>
+                            <field name="user_id" string="Land Agent in Charge" widget="many2one_avatar_user"
+                                   domain="[('share', '=', False)]" options="{'no_create': True}"/>
+                            <field name="assistant_id" string="Assistant" widget="many2one_avatar_user" options="{'no_create': True}"/>
+                        </group>
+                        <group>
+                            <field name="date_start" string="Planned Period" widget="daterange"
+                                   options="{'end_date_field': 'date', 'always_range': '1'}" required="date_start or date"/>
+                            <field name="date" string="Planned End" invisible="1" required="date_start"/>
+                            <field name="step_progress" string="Steps Completed" help="Completed steps / all steps."/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page name="parties" string="Parties">
+                            <field name="party_ids"
+                                   context="{'land_ui': True, 'list_view_ref': 'dobtor_land_administration_agent.party_rows_view_list', 'kanban_view_ref': 'dobtor_land_administration_agent.party_rows_view_kanban', 'form_view_ref': 'dobtor_land_administration_agent.party_rows_view_form'}"/>
+                        </page>
+                        <page name="steps" string="Steps">
+                            <field name="case_step_ids"
+                                   context="{'default_project_id': id, 'land_ui': True, 'list_view_ref': 'dobtor_land_administration_agent.step_view_list', 'kanban_view_ref': 'dobtor_land_administration_agent.step_view_kanban', 'form_view_ref': 'dobtor_land_administration_agent.step_view_form'}"/>
+                        </page>
+                        <page name="todos" string="To-dos">
+                            <field name="case_todo_ids" readonly="1"
+                                   context="{'land_ui': True, 'form_view_ref': 'dobtor_land_administration_agent.land_todo_view_form'}">
+                                <list>
+                                    <field name="summary" string="What to Do"/>
+                                    <field name="step_label" string="Step"/>
+                                    <field name="user_id" string="Assignee" widget="many2one_avatar_user"/>
+                                    <field name="date_deadline" string="Due" widget="remaining_days"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page name="notes" string="Notes">
+                            <field name="description" string="Description" placeholder="Anything worth remembering about this case"/>
+                            <group>
+                                <field name="privacy_visibility" string="Visible To" widget="radio"
+                                       help="Confidential case: choose invited internal users, then add them as followers."/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter reload_on_follower="True"/>
+            </form>
+        </field>
+    </record>
+
+    <record id="case_view_list" model="ir.ui.view">
+        <field name="name">land.case.list</field>
+        <field name="model">project.project</field>
+        <field name="priority">200</field>
+        <field name="arch" type="xml">
+            <list expand="1" default_order="next_date, id">
+                <field name="project_ref" string="Case No."/>
+                <field name="name" string="Case" class="fw-bold"/>
+                <field name="project_type_id" string="Case Type"/>
+                <field name="user_id" string="Handler" widget="many2one_avatar_user"/>
+                <field name="step_progress" string="Steps"/>
+                <field name="waiting_for" string="Waiting For" widget="badge"
+                       decoration-danger="waiting_for == 'internal'"
+                       decoration-warning="waiting_for == 'customer'"
+                       decoration-info="waiting_for == 'third_party'"/>
+                <field name="next_summary" string="Next Step"/>
+                <field name="next_user_id" string="Assignee" widget="many2one_avatar_user"/>
+                <field name="next_date" string="Due" widget="remaining_days"/>
+                <button name="action_delegate_activity" type="object" string="Delegate" class="btn-link"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- 手機用卡片：清單在窄螢幕只看得到前四欄。不可拖曳，分組欄位多半是計算出來的 -->
+    <record id="case_view_kanban" model="ir.ui.view">
+        <field name="name">land.case.kanban</field>
+        <field name="model">project.project</field>
+        <field name="priority">200</field>
+        <field name="arch" type="xml">
+            <kanban records_draggable="0" group_create="0" group_edit="0" group_delete="0" quick_create="0"
+                    default_order="next_date, id">
+                <templates>
+                    <t t-name="card">
+                        <div class="d-flex justify-content-between text-muted small">
+                            <span><field name="project_ref" string="Case No."/> <field name="project_type_id" string="Case Type"/></span>
+                            <field name="waiting_for" string="Waiting For" widget="badge"
+                                   decoration-danger="waiting_for == 'internal'"
+                                   decoration-warning="waiting_for == 'customer'"
+                                   decoration-info="waiting_for == 'third_party'"/>
+                        </div>
+                        <field name="name" string="Case" class="fw-bold fs-5"/>
+                        <div class="d-flex justify-content-between gap-2">
+                            <field name="next_summary" string="Next Step"/>
+                            <field name="next_date" string="Due" widget="remaining_days" class="text-nowrap"/>
+                        </div>
+                        <footer>
+                            <span class="text-muted">Steps <field name="step_progress" string="Steps"/></span>
+                            <div class="d-flex align-items-center gap-2 ms-auto">
+                                <a name="action_delegate_activity" type="object" role="button">Delegate</a>
+                                <field name="user_id" string="Handler" widget="many2one_avatar_user"/>
+                            </div>
+                        </footer>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="case_view_search" model="ir.ui.view">
+        <field name="name">land.case.search</field>
+        <field name="model">project.project</field>
+        <field name="priority">200</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" string="Case No., case or party"
+                       filter_domain="['|', '|', '|', ('project_ref', 'ilike', self), ('name', 'ilike', self), ('party_ids.partner_id', 'ilike', self), ('party_ids.contact_name', 'ilike', self)]"/>
+                <field name="party_ids" string="Party"
+                       filter_domain="['|', ('party_ids.partner_id', 'ilike', self), ('party_ids.contact_name', 'ilike', self)]"/>
+                <field name="project_type_id" string="Case Type"/>
+                <field name="user_id" string="Handler"/>
+                <filter name="mine" string="Handled by Me" domain="[('user_id', '=', uid)]"/>
+                <separator/>
+                <!-- 結案的判斷與下一步相同：看追蹤狀態，沒設定時以收合當結案 -->
+                <filter name="open" string="Not Closed"
+                        domain="['|', '|', ('stage_id', '=', False), ('stage_id.progress_state', 'in', ('running', 'paused')), '&amp;', ('stage_id.progress_state', '=', False), ('stage_id.fold', '=', False)]"/>
+                <separator/>
+                <filter name="waiting_customer" string="Waiting for Client" domain="[('waiting_for', '=', 'customer')]"/>
+                <filter name="waiting_third" string="Waiting for Authority" domain="[('waiting_for', '=', 'third_party')]"/>
+                <filter name="waiting_internal" string="Waiting for Our Office" domain="[('waiting_for', '=', 'internal')]"/>
+                <separator/>
+                <filter name="unassigned" string="Not Assigned" domain="[('user_id', '=', False)]"/>
+                <separator/>
+                <filter name="archived" string="Archived" domain="[('active', '=', False)]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_attention" string="Needs Attention" context="{'group_by': 'attention'}"/>
+                    <filter name="group_user" string="Handler" context="{'group_by': 'user_id'}"/>
+                    <filter name="group_type" string="Case Type" context="{'group_by': 'project_type_id'}"/>
+                    <filter name="group_stage" string="Stage" context="{'group_by': 'stage_id'}"/>
+                    <filter name="group_waiting" string="Waiting For" context="{'group_by': 'waiting_for'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="case_action" model="ir.actions.act_window">
+        <field name="name">Cases</field>
+        <field name="res_model">project.project</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('case_view_list')}),
+            (0, 0, {'view_mode': 'kanban', 'view_id': ref('case_view_kanban')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('case_view_form')})]"/>
+        <field name="search_view_id" ref="case_view_search"/>
+        <field name="domain">[('project_type_id', '!=', False)]</field>
+        <field name="context">{'land_ui': True, 'search_default_open': 1, 'search_default_group_stage': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No cases here</p>
+            <p>A case is opened from a consultation once the client engages you, or created here directly.</p>
+        </field>
+    </record>
+
+    <!-- 需要處理：attention 只有未結案的案件才有值 -->
+    <record id="case_action_attention" model="ir.actions.act_window">
+        <field name="name">Needs Attention</field>
+        <field name="res_model">project.project</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('case_view_list')}),
+            (0, 0, {'view_mode': 'kanban', 'view_id': ref('case_view_kanban')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('case_view_form')})]"/>
+        <field name="search_view_id" ref="case_view_search"/>
+        <field name="domain">[('project_type_id', '!=', False), ('attention', '!=', False)]</field>
+        <field name="context">{'land_ui': True, 'search_default_group_attention': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Nothing needs attention</p>
+            <p>Cases that are overdue, not assigned, stalled or due soon are listed here.</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_land_attention" name="Needs Attention" parent="menu_land_root" action="case_action_attention" sequence="5"/>
+    <menuitem id="menu_land_case" name="Cases" parent="menu_land_root" action="case_action" sequence="20"/>
+</odoo>

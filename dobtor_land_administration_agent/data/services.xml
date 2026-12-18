@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- 永然現行收費表；金額待永然確認 -->
+    <record id="service_01" model="product.product" forcecreate="0">
+        <field name="name">訂立契約手續費</field>
+        <field name="type">service</field>
+        <field name="list_price">2000</field>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="False"/>
+    </record>
+    <record id="service_02" model="product.product" forcecreate="0">
+        <field name="name">繼承／分割繼承登記</field>
+        <field name="type">service</field>
+        <field name="list_price">20000</field>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="False"/>
+    </record>
+    <record id="service_03" model="product.product" forcecreate="0">
+        <field name="name">土地移轉登記</field>
+        <field name="type">service</field>
+        <field name="list_price">6000</field>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="False"/>
+    </record>
+    <record id="service_04" model="product.product" forcecreate="0">
+        <field name="name">剩餘財產分配</field>
+        <field name="type">service</field>
+        <field name="list_price">20000</field>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="False"/>
+    </record>
+    <record id="service_05" model="product.product" forcecreate="0">
+        <field name="name">建物移轉登記</field>
+        <field name="type">service</field>
+        <field name="list_price">6000</field>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="False"/>
+    </record>
+    <record id="service_06" model="product.product" forcecreate="0">
+        <field name="name">申報遺產稅</field>
+        <field name="type">service</field>
+        <field name="list_price">10000</field>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="False"/>
+    </record>
+    <record id="service_07" model="product.product" forcecreate="0">
+        <field name="name">建物保存登記（一棟）</field>
+        <field name="type">service</field>
+        <field name="list_price">5000</field>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="False"/>
+    </record>
+    <record id="service_08" model="product.product" forcecreate="0">
+        <field name="name">申報贈與稅</field>
+        <field name="type">service</field>
+        <field name="list_price">5000</field>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="False"/>
+    </record>
+    <record id="service_09" model="product.product" forcecreate="0">
+        <field name="name">他項權利設定登記</field>
+        <field name="type">service</field>
+        <field name="list_price">4000</field>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="False"/>
+    </record>
+    <record id="service_10" model="product.product" forcecreate="0">
+        <field name="name">買賣／贈與／信託登記</field>
+        <field name="type">service</field>
+        <field name="list_price">16000</field>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="False"/>
+    </record>
+    <record id="service_11" model="product.product" forcecreate="0">
+        <field name="name">他項權利變更登記</field>
+        <field name="type">service</field>
+        <field name="list_price">5000</field>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="False"/>
+    </record>
+    <record id="service_12" model="product.product" forcecreate="0">
+        <field name="name">共有物分割</field>
+        <field name="type">service</field>
+        <field name="list_price">10000</field>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="False"/>
+    </record>
+    <record id="service_13" model="product.product" forcecreate="0">
+        <field name="name">他項權利移轉登記</field>
+        <field name="type">service</field>
+        <field name="list_price">5000</field>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="False"/>
+    </record>
+    <record id="service_14" model="product.product" forcecreate="0">
+        <field name="name">土地建物合併分割</field>
+        <field name="type">service</field>
+        <field name="list_price">5000</field>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="False"/>
+    </record>
+    <record id="service_15" model="product.product" forcecreate="0">
+        <field name="name">他項權利塗銷登記</field>
+        <field name="type">service</field>
+        <field name="list_price">2000</field>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="False"/>
+    </record>
+    <record id="service_16" model="product.product" forcecreate="0">
+        <field name="name">交換登記</field>
+        <field name="type">service</field>
+        <field name="list_price">10000</field>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="False"/>
+    </record>
+    <record id="service_17" model="product.product" forcecreate="0">
+        <field name="name">書狀補發、換發</field>
+        <field name="type">service</field>
+        <field name="list_price">5000</field>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="False"/>
+    </record>
+    <record id="service_18" model="product.product" forcecreate="0">
+        <field name="name">姓名住所變更登記</field>
+        <field name="type">service</field>
+        <field name="list_price">2000</field>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="False"/>
+    </record>
+    <record id="service_19" model="product.product" forcecreate="0">
+        <field name="name">預告登記及塗銷</field>
+        <field name="type">service</field>
+        <field name="list_price">5000</field>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="False"/>
+    </record>
+    <record id="service_20" model="product.product" forcecreate="0">
+        <field name="name">土地／建物鑑界</field>
+        <field name="type">service</field>
+        <field name="list_price">5000</field>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="False"/>
+    </record>
+</odoo>

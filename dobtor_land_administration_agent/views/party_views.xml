@@ -1,0 +1,184 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- 諮詢與案件表單裡的關係人：電腦在清單直接填；手機用卡片，點開填寫（清單的欄位在手機上擠不下） -->
+    <record id="party_rows_view_list" model="ir.ui.view">
+        <field name="name">land.party.rows.list</field>
+        <field name="model">project.party</field>
+        <field name="priority">210</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="partner_id" string="Name / Company" required="not contact_name"/>
+                <field name="contact_name" string="Name Only" required="not partner_id" optional="show"/>
+                <field name="role_id" string="Role" options="{'no_create': True, 'no_open': True}"/>
+                <field name="note" string="Remarks" optional="show"/>
+                <field name="phone" string="Phone" optional="show"/>
+                <field name="is_main" string="Main Contact" widget="boolean_toggle" options="{'autosave': False}"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="party_rows_view_kanban" model="ir.ui.view">
+        <field name="name">land.party.rows.kanban</field>
+        <field name="model">project.party</field>
+        <field name="priority">210</field>
+        <field name="arch" type="xml">
+            <kanban>
+                <field name="partner_id"/>
+                <field name="contact_name"/>
+                <field name="sequence"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="d-flex justify-content-between gap-2">
+                            <span class="fw-bold"><t t-esc="record.partner_id.value or record.contact_name.value"/></span>
+                            <field name="role_id" string="Role" class="badge text-bg-light"/>
+                        </div>
+                        <div class="d-flex justify-content-between gap-2 text-muted">
+                            <field name="note" string="Remarks"/>
+                            <field name="phone" string="Phone" class="text-nowrap"/>
+                        </div>
+                        <span t-if="record.is_main.raw_value" class="small text-primary">Main Contact</span>
+                        <field name="is_main" string="Main Contact" invisible="1"/>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="party_rows_view_form" model="ir.ui.view">
+        <field name="name">land.party.rows.form</field>
+        <field name="model">project.party</field>
+        <field name="priority">210</field>
+        <field name="arch" type="xml">
+            <form string="Party">
+                <group>
+                    <field name="partner_id" string="Name / Company" required="not contact_name"/>
+                    <field name="contact_name" string="Name Only" required="not partner_id"/>
+                    <field name="role_id" string="Role" options="{'no_create': True, 'no_open': True}"/>
+                    <field name="note" string="Remarks"/>
+                    <field name="phone" string="Phone" invisible="not partner_id"/>
+                    <field name="is_main" string="Main Contact" widget="boolean_toggle" options="{'autosave': False}"/>
+                </group>
+            </form>
+        </field>
+    </record>
+
+    <!-- 關係人總表：不可新增。案名、卷號、階段用會過濾權限的計算欄位 -->
+    <record id="party_view_list" model="ir.ui.view">
+        <field name="name">land.party.list</field>
+        <field name="model">project.party</field>
+        <field name="priority">200</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0" duplicate="0" action="action_open_source" type="object">
+                <field name="source_ref" string="Case No."/>
+                <field name="display_source" string="Case"/>
+                <field name="project_type_id" string="Case Type" optional="show"/>
+                <field name="display_name" string="Name" class="fw-bold"/>
+                <field name="role_id" string="Role"/>
+                <field name="note" string="Remarks" optional="show"/>
+                <field name="phone" string="Phone" optional="show"/>
+                <field name="is_main" string="Main Contact" optional="hide"/>
+                <field name="user_id" string="Handler" widget="many2one_avatar_user" optional="show"/>
+                <field name="stage_label" string="Stage" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- 手機用卡片：清單的案件名稱在窄螢幕會被截掉 -->
+    <record id="party_view_kanban" model="ir.ui.view">
+        <field name="name">land.party.kanban</field>
+        <field name="model">project.party</field>
+        <field name="priority">200</field>
+        <field name="arch" type="xml">
+            <kanban create="0" edit="0" delete="0" action="action_open_source" type="object">
+                <templates>
+                    <t t-name="card">
+                        <div class="d-flex justify-content-between gap-2">
+                            <field name="display_name" string="Name" class="fw-bold fs-5"/>
+                            <field name="role_id" string="Role" class="badge text-bg-light align-self-center"/>
+                        </div>
+                        <field name="display_source" string="Case"/>
+                        <div class="d-flex justify-content-between gap-2 text-muted">
+                            <span><field name="project_type_id" string="Case Type"/> <field name="stage_label" string="Stage"/></span>
+                            <field name="phone" string="Phone"/>
+                        </div>
+                        <field name="note" string="Remarks" class="text-muted"/>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="party_view_search" model="ir.ui.view">
+        <field name="name">land.party.search</field>
+        <field name="model">project.party</field>
+        <field name="priority">200</field>
+        <field name="arch" type="xml">
+            <search string="Parties">
+                <field name="contact_name" string="Name"
+                       filter_domain="['|', ('partner_id', 'ilike', self), ('contact_name', 'ilike', self)]"/>
+                <field name="project_id" string="Case"/>
+                <field name="lead_id" string="Consultation"/>
+                <field name="role_id" string="Role"/>
+                <field name="project_type_id" string="Case Type"/>
+                <field name="user_id" string="Handler"/>
+                <filter name="my_cases" string="Handled by Me" domain="[('user_id', '=', uid)]"/>
+                <separator/>
+                <filter name="cases" string="Cases" domain="[('project_id', '!=', False)]"/>
+                <filter name="consultations" string="Consultations" domain="[('project_id', '=', False)]"/>
+                <separator/>
+                <filter name="main_contact" string="Main Contact" domain="[('is_main', '=', True)]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_by_role" string="Role" context="{'group_by': 'role_id'}"/>
+                    <filter name="group_by_type" string="Case Type" context="{'group_by': 'project_type_id'}"/>
+                    <filter name="group_by_user" string="Handler" context="{'group_by': 'user_id'}"/>
+                    <filter name="group_by_stage" string="Stage" context="{'group_by': 'project_stage_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="party_action" model="ir.actions.act_window">
+        <field name="name">Parties</field>
+        <field name="res_model">project.party</field>
+        <field name="view_mode">list,kanban</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('party_view_list')}),
+            (0, 0, {'view_mode': 'kanban', 'view_id': ref('party_view_kanban')})]"/>
+        <field name="view_id" eval="False"/>
+        <field name="search_view_id" ref="party_view_search"/>
+        <field name="context">{'land_ui': True}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_empty_folder">No parties yet</p>
+            <p>Parties are added on a consultation or a case and are all listed here.</p>
+        </field>
+    </record>
+
+    <!-- 聯絡人表單是共用畫面：只有地政同仁看到「相關案件」，其他人仍是「相關專案」 -->
+    <record id="res_partner_view_form_land" model="ir.ui.view">
+        <field name="name">land.res.partner.form</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="dobtor_mail_activity_project.res_partner_view_form_party"/>
+        <field name="arch" type="xml">
+            <xpath expr="//button[@name='action_view_related_projects']/field" position="attributes">
+                <attribute name="groups">!dobtor_land_administration_agent.group_land_user</attribute>
+            </xpath>
+            <xpath expr="//button[@name='action_view_related_projects']" position="inside">
+                <field name="party_count" widget="statinfo" string="Related Cases"
+                       groups="dobtor_land_administration_agent.group_land_user"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="party_role_action" model="ir.actions.act_window">
+        <field name="name">Party Roles</field>
+        <field name="res_model">project.party.role</field>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="dobtor_mail_activity_project.project_party_role_view_list"/>
+        <field name="context">{'land_ui': True}</field>
+    </record>
+
+    <menuitem id="menu_land_party" name="Parties" parent="menu_land_root" action="party_action" sequence="40"/>
+    <menuitem id="menu_land_party_role" name="Party Roles" parent="menu_land_config" action="party_role_action"
+              groups="group_land_manager" sequence="40"/>
+</odoo>

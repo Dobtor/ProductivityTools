@@ -1,0 +1,3 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_project_land_user,project.project.land.user,project.model_project_project,group_land_user,1,1,1,0
+access_milestone_land_user,project.milestone.land.user,project.model_project_milestone,group_land_user,1,1,1,0

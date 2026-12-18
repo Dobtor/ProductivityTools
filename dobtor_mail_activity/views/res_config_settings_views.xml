@@ -18,6 +18,13 @@
                             <field name="dobtor_activity_template"/>
                         </setting>
                     </block>
+                    <block title="To-do Board" name="activity_board_settings">
+                        <setting id="activity_card_mode_setting"
+                                 string="To-do Cards" company_dependent="1"
+                                 help="Compact cards show only the summary, what the to-do belongs to, its due date and the actions, so that a whole week fits on one screen.">
+                            <field name="dobtor_activity_card_mode" widget="radio"/>
+                        </setting>
+                    </block>
                     <block title="Weekly Report" name="activity_weekly_report_settings">
                         <setting id="activity_weekly_report_enabled_setting"
                                  string="Weekly Report Management"

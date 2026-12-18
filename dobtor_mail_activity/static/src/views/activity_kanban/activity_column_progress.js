@@ -1,6 +1,7 @@
 /** @odoo-module */
 
 import { Component } from "@odoo/owl";
+import { _t } from "@web/core/l10n/translation";
 import { AnimatedNumber } from "@web/views/view_components/animated_number";
 
 /**
@@ -60,12 +61,13 @@ export class ActivityColumnProgress extends Component {
         const totalHours = this.props.aggregate.value || 0;
         const { target, max } = this._thresholds;
 
+        const values = { total: totalHours.toFixed(1), target: target.toFixed(1), max: max.toFixed(1) };
         if (totalHours < target) {
-            return `${totalHours.toFixed(1)} hours (under ${target.toFixed(1)} hours)`;
+            return _t("%(total)s hours (under %(target)s hours)", values);
         } else if (totalHours <= max) {
-            return `${totalHours.toFixed(1)} hours (${target.toFixed(1)}-${max.toFixed(1)} hours target achieved)`;
+            return _t("%(total)s hours (%(target)s-%(max)s hours target achieved)", values);
         } else {
-            return `${totalHours.toFixed(1)} hours (over ${max.toFixed(1)} hours)`;
+            return _t("%(total)s hours (over %(max)s hours)", values);
         }
     }
 

@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- 步驟範本：內部使用者可讀（套用時需要），專案管理員維護 -->
+    <record id="access_dobtor_project_template_user" model="ir.model.access">
+        <field name="name">dobtor.project.template.user</field>
+        <field name="model_id" ref="model_dobtor_project_template"/>
+        <field name="group_id" ref="base.group_user"/>
+        <field name="perm_read" eval="1"/>
+        <field name="perm_write" eval="0"/>
+        <field name="perm_create" eval="0"/>
+        <field name="perm_unlink" eval="0"/>
+    </record>
+    <record id="access_dobtor_project_template_manager" model="ir.model.access">
+        <field name="name">dobtor.project.template.manager</field>
+        <field name="model_id" ref="model_dobtor_project_template"/>
+        <field name="group_id" ref="project.group_project_manager"/>
+        <field name="perm_read" eval="1"/>
+        <field name="perm_write" eval="1"/>
+        <field name="perm_create" eval="1"/>
+        <field name="perm_unlink" eval="1"/>
+    </record>
+    <record id="access_dobtor_project_template_line_user" model="ir.model.access">
+        <field name="name">dobtor.project.template.line.user</field>
+        <field name="model_id" ref="model_dobtor_project_template_line"/>
+        <field name="group_id" ref="base.group_user"/>
+        <field name="perm_read" eval="1"/>
+        <field name="perm_write" eval="0"/>
+        <field name="perm_create" eval="0"/>
+        <field name="perm_unlink" eval="0"/>
+    </record>
+    <record id="access_dobtor_project_template_line_manager" model="ir.model.access">
+        <field name="name">dobtor.project.template.line.manager</field>
+        <field name="model_id" ref="model_dobtor_project_template_line"/>
+        <field name="group_id" ref="project.group_project_manager"/>
+        <field name="perm_read" eval="1"/>
+        <field name="perm_write" eval="1"/>
+        <field name="perm_create" eval="1"/>
+        <field name="perm_unlink" eval="1"/>
+    </record>
+    <!-- 套用視窗；能不能改專案由套用時檢查 -->
+    <record id="access_dobtor_project_template_apply" model="ir.model.access">
+        <field name="name">dobtor.project.template.apply</field>
+        <field name="model_id" ref="model_dobtor_project_template_apply"/>
+        <field name="group_id" ref="project.group_project_user"/>
+        <field name="perm_read" eval="1"/>
+        <field name="perm_write" eval="1"/>
+        <field name="perm_create" eval="1"/>
+        <field name="perm_unlink" eval="1"/>
+    </record>
+    <record id="access_dobtor_project_template_apply_line" model="ir.model.access">
+        <field name="name">dobtor.project.template.apply.line</field>
+        <field name="model_id" ref="model_dobtor_project_template_apply_line"/>
+        <field name="group_id" ref="project.group_project_user"/>
+        <field name="perm_read" eval="1"/>
+        <field name="perm_write" eval="1"/>
+        <field name="perm_create" eval="1"/>
+        <field name="perm_unlink" eval="1"/>
+    </record>
+    <record id="access_dobtor_activity_plan_apply" model="ir.model.access">
+        <field name="name">dobtor.activity.plan.apply</field>
+        <field name="model_id" ref="model_dobtor_activity_plan_apply"/>
+        <field name="group_id" ref="project.group_project_user"/>
+        <field name="perm_read" eval="1"/>
+        <field name="perm_write" eval="1"/>
+        <field name="perm_create" eval="1"/>
+        <field name="perm_unlink" eval="1"/>
+    </record>
+    <record id="access_dobtor_activity_plan_apply_line" model="ir.model.access">
+        <field name="name">dobtor.activity.plan.apply.line</field>
+        <field name="model_id" ref="model_dobtor_activity_plan_apply_line"/>
+        <field name="group_id" ref="project.group_project_user"/>
+        <field name="perm_read" eval="1"/>
+        <field name="perm_write" eval="1"/>
+        <field name="perm_create" eval="1"/>
+        <field name="perm_unlink" eval="1"/>
+    </record>
+    <!-- 視窗內容含專案與步驟名稱，只有開啟的人看得到 -->
+    <record id="rule_dobtor_project_template_apply_own" model="ir.rule">
+        <field name="name">dobtor.project.template.apply: own windows only</field>
+        <field name="model_id" ref="model_dobtor_project_template_apply"/>
+        <field name="domain_force">[('create_uid', '=', user.id)]</field>
+    </record>
+    <record id="rule_dobtor_project_template_apply_line_own" model="ir.rule">
+        <field name="name">dobtor.project.template.apply.line: own windows only</field>
+        <field name="model_id" ref="model_dobtor_project_template_apply_line"/>
+        <field name="domain_force">[('create_uid', '=', user.id)]</field>
+    </record>
+    <record id="rule_dobtor_activity_plan_apply_own" model="ir.rule">
+        <field name="name">dobtor.activity.plan.apply: own windows only</field>
+        <field name="model_id" ref="model_dobtor_activity_plan_apply"/>
+        <field name="domain_force">[('create_uid', '=', user.id)]</field>
+    </record>
+    <record id="rule_dobtor_activity_plan_apply_line_own" model="ir.rule">
+        <field name="name">dobtor.activity.plan.apply.line: own windows only</field>
+        <field name="model_id" ref="model_dobtor_activity_plan_apply_line"/>
+        <field name="domain_force">[('create_uid', '=', user.id)]</field>
+    </record>
+</odoo>

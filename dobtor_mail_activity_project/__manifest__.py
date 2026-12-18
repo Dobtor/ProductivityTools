@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'Advanced Activity Management - Project & Timesheet',
-    'version': '18.0.1.4.0',
+    'version': '18.0.1.5.0',
     'category': 'Productivity',
     'summary': 'Project link and timesheet logging for Advanced Activity Management',
     'description': """
@@ -29,6 +29,9 @@ Installed automatically when Project and Timesheets are installed.
     'data': [
         'security/security.xml',
         'security/ir.model.access.csv',
+        'security/party_security.xml',
+        'security/template_security.xml',
+        'data/project_progress_cron.xml',
         'data/transfer_config_data.xml',
         'views/mail_activity_views.xml',
         'views/mail_activity_timesheet_views.xml',
@@ -38,6 +41,16 @@ Installed automatically when Project and Timesheets are installed.
         'views/activity_cost_coverage_views.xml',
         'views/activity_plan_views.xml',
         'views/project_task_views.xml',
+        'views/project_party_views.xml',
+        'views/res_partner_views.xml',
+        'views/project_progress_views.xml',
+        'views/project_task_todo_views.xml',
+        'views/project_template_views.xml',
+        'views/project_template_apply_views.xml',
+        'views/activity_plan_apply_views.xml',
+        'views/project_step_views.xml',
+        'views/discuss_channel_views.xml',
+        'views/mail_activity_create_task_views.xml',
     ],
     'installable': True,
     'auto_install': True,

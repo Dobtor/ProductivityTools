@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="source_01" model="utm.source" forcecreate="0">
+        <field name="name">LINE 官方帳號</field>
+    </record>
+    <record id="source_02" model="utm.source" forcecreate="0">
+        <field name="name">官方網站</field>
+    </record>
+    <!-- Facebook 用原生的 utm.utm_source_facebook：來源名稱不可重複，再建一筆會變成「Facebook [2]」 -->
+    <record id="source_04" model="utm.source" forcecreate="0">
+        <field name="name">Google 搜尋</field>
+    </record>
+    <record id="source_05" model="utm.source" forcecreate="0">
+        <field name="name">Google 商家</field>
+    </record>
+    <record id="source_06" model="utm.source" forcecreate="0">
+        <field name="name">電話</field>
+    </record>
+    <record id="source_07" model="utm.source" forcecreate="0">
+        <field name="name">直接到訪</field>
+    </record>
+    <record id="source_08" model="utm.source" forcecreate="0">
+        <field name="name">既有客戶</field>
+    </record>
+    <record id="source_09" model="utm.source" forcecreate="0">
+        <field name="name">客戶介紹</field>
+    </record>
+    <record id="source_10" model="utm.source" forcecreate="0">
+        <field name="name">朋友介紹</field>
+    </record>
+    <record id="source_11" model="utm.source" forcecreate="0">
+        <field name="name">永然體系轉介</field>
+    </record>
+</odoo>

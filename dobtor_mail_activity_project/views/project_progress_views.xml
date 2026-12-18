@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- 專案清單：可選欄位，預設隱藏 -->
+    <record id="view_project_progress" model="ir.ui.view">
+        <field name="name">project.project.list.progress</field>
+        <field name="model">project.project</field>
+        <field name="inherit_id" ref="project.view_project"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='stage_id']" position="after">
+                <field name="step_progress" optional="hide"/>
+                <field name="waiting_for" optional="hide" widget="badge"
+                       decoration-danger="waiting_for == 'internal'"
+                       decoration-warning="waiting_for == 'customer'"
+                       decoration-info="waiting_for == 'third_party'"/>
+                <field name="next_summary" optional="hide"/>
+                <field name="next_user_id" optional="hide" widget="many2one_avatar_user"/>
+                <field name="next_date" optional="hide" widget="remaining_days"/>
+                <field name="attention" optional="hide" widget="badge"
+                       decoration-danger="attention in ('overdue', 'unassigned')"
+                       decoration-warning="attention in ('stalled', 'due_soon')"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- 任務階段、專案階段的狀態：清單為可選欄位，表單只在開發者模式顯示 -->
+    <record id="task_type_tree_step_state" model="ir.ui.view">
+        <field name="name">project.task.type.list.step.state</field>
+        <field name="model">project.task.type</field>
+        <field name="inherit_id" ref="project.task_type_tree"/>
+        <field name="arch" type="xml">
+            <field name="fold" position="after">
+                <field name="step_state" optional="hide"/>
+            </field>
+        </field>
+    </record>
+    <record id="task_type_edit_step_state" model="ir.ui.view">
+        <field name="name">project.task.type.form.step.state</field>
+        <field name="model">project.task.type</field>
+        <field name="inherit_id" ref="project.task_type_edit"/>
+        <field name="arch" type="xml">
+            <field name="fold" position="after">
+                <field name="step_state" groups="base.group_no_one" invisible="user_id"/>
+            </field>
+        </field>
+    </record>
+    <record id="project_project_stage_view_tree_progress_state" model="ir.ui.view">
+        <field name="name">project.project.stage.view.list.progress.state</field>
+        <field name="model">project.project.stage</field>
+        <field name="inherit_id" ref="project.project_project_stage_view_tree"/>
+        <field name="arch" type="xml">
+            <field name="fold" position="after">
+                <field name="progress_state" optional="hide"/>
+            </field>
+        </field>
+    </record>
+    <record id="project_project_stage_view_form_progress_state" model="ir.ui.view">
+        <field name="name">project.project.stage.view.form.progress.state</field>
+        <field name="model">project.project.stage</field>
+        <field name="inherit_id" ref="project.project_project_stage_view_form"/>
+        <field name="arch" type="xml">
+            <field name="fold" position="after">
+                <field name="progress_state" groups="base.group_no_one"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="res_config_settings_view_form_project_progress" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.project.progress</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="dobtor_mail_activity_project.res_config_settings_view_form_activity_timesheet"/>
+        <field name="arch" type="xml">
+            <xpath expr="//block[@name='activity_timesheet_settings']" position="after">
+                <block title="Project Follow-up" name="project_progress_settings">
+                    <setting id="project_progress_days_setting" string="Projects Needing Attention"
+                             help="Used by the Needs Attention column of the project list. Paused projects are never reported as stalled.">
+                        <div class="content-group">
+                            <div class="row mt-2">
+                                <label for="dobtor_stall_days" class="col-lg-5 o_light_label"/>
+                                <field name="dobtor_stall_days" class="col-lg-2"/>
+                            </div>
+                            <div class="row mt-2">
+                                <label for="dobtor_due_soon_days" class="col-lg-5 o_light_label"/>
+                                <field name="dobtor_due_soon_days" class="col-lg-2"/>
+                            </div>
+                        </div>
+                    </setting>
+                </block>
+            </xpath>
+        </field>
+    </record>
+</odoo>

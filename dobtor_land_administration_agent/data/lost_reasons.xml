@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="lost_reason_01" model="crm.lost.reason" forcecreate="0">
+        <field name="name">費用</field>
+    </record>
+    <record id="lost_reason_02" model="crm.lost.reason" forcecreate="0">
+        <field name="name">時程</field>
+    </record>
+    <record id="lost_reason_03" model="crm.lost.reason" forcecreate="0">
+        <field name="name">客戶自行辦理</field>
+    </record>
+    <record id="lost_reason_04" model="crm.lost.reason" forcecreate="0">
+        <field name="name">委託其他事務所</field>
+    </record>
+    <record id="lost_reason_05" model="crm.lost.reason" forcecreate="0">
+        <field name="name">案件不成立</field>
+    </record>
+    <record id="lost_reason_06" model="crm.lost.reason" forcecreate="0">
+        <field name="name">聯絡不上</field>
+    </record>
+</odoo>

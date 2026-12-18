@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'Advanced Activity Management',
-    'version': '18.0.3.0.15',
+    'version': '18.0.3.1.0',
     'category': 'Productivity',
     'summary': 'Advanced activity management: activities, weekly reports and efficiency analytics',
     'description': """
@@ -72,6 +72,7 @@ Main Features:
         'views/mail_activity_create_wizard_views.xml',
         # Views
         'views/mail_activity_views.xml',
+        'views/mail_activity_compact_views.xml',
         'views/mail_message_templates.xml',
         'views/mail_activity_type_views.xml',
         'views/mail_activity_schedule_views.xml',

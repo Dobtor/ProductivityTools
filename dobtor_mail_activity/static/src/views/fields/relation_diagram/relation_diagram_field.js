@@ -319,12 +319,15 @@ export class ActivityRelationDiagramField extends Component {
         }
     }
 
-    _openActivity(activityId) {
+    async _openActivity(activityId) {
         if (!activityId) {
             return;
         }
+        // 彈窗標題用待辦名稱，否則顯示「Odoo」
+        const [activity] = await this.orm.read("mail.activity", [activityId], ["display_name"]);
         this.actionService.doAction({
             type: "ir.actions.act_window",
+            name: activity?.display_name || _t("To-do"),
             res_model: "mail.activity",
             res_id: activityId,
             views: [[false, "form"]],
