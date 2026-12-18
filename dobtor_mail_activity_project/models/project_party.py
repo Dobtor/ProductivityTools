@@ -236,7 +236,6 @@ class ProjectParty(models.Model):
 
 class ProjectProject(models.Model):
     _inherit = 'project.project'
-    _rec_names_search = ['name', 'project_ref']
 
     project_ref = fields.Char(string='Project Number', copy=False, index=True, tracking=True)
     project_type_id = fields.Many2one(
@@ -267,7 +266,13 @@ class ProjectProject(models.Model):
 
     @api.model
     def _search_display_name(self, operator, value):
+        """編號也能搜尋。不用 _rec_names_search：那會連空值一起比對編號，
+        讓「名稱是空的」找出所有沒有編號的專案。"""
         domain = super()._search_display_name(operator, value)
+        refs = [ref for ref in value if isinstance(ref, str) and ref] if isinstance(value, (list, tuple, set)) else value
+        if refs and isinstance(refs, (str, list)):
+            combine = expression.AND if operator in expression.NEGATIVE_TERM_OPERATORS else expression.OR
+            domain = combine([domain, [('project_ref', operator, refs)]])
         # 顯示名稱是「編號 名稱」，整串貼上或匯入時也要找得到
         if (isinstance(value, str) and ' ' in value.strip()
                 and operator not in expression.NEGATIVE_TERM_OPERATORS):

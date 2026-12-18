@@ -39,10 +39,12 @@ class ProjectProject(models.Model):
 
     def unlink(self):
         """刪除專案時，由商機帶來的關係人回到商機；只在專案登錄的一起刪除。"""
-        self.check_access('unlink')
         leads = self.env['crm.lead'].sudo().with_context(active_test=False).search([('project_id', 'in', self.ids)])
         parties = self.env['project.party'].sudo().search(
             [('project_id', 'in', self.ids), ('lead_id', 'in', leads.ids)])
+        if parties:
+            # 沒有刪除權的人不可先動到關係人；沒有關係人時完全照原本的檢查
+            self.check_access('unlink')
         for party in parties:
             same = party.lead_id.party_ids.filtered(
                 lambda row: party.partner_id and row.partner_id == party.partner_id and row.role_id == party.role_id)

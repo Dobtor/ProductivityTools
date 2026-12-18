@@ -465,3 +465,58 @@ class TestLeadParty(TransactionCase):
             body = ' '.join(lead.message_ids.mapped('body'))
             self.assertIn('Timesheet migration skipped', body)
             self.assertEqual('LP Target' in body, shown, privacy)
+
+    # ------------------------------------------------------------ 沒有使用專案類型的客戶：與原本相同
+    def _stop_using_types(self):
+        self.env['dobtor.project.type'].with_context(active_test=False).search([]).active = False
+        self.assertFalse(self.env['dobtor.project.type'].with_user(self.sales)._is_in_use())
+
+    def _plain_lead(self, **vals):
+        return self._lead(project_type_id=False, **vals)
+
+    def test_without_types_copy_keeps_project(self):
+        self._stop_using_types()
+        lead = self._plain_lead()
+        lead.action_create_project_from_lead()
+        copied = lead.copy({'partner_id': self.bob.id})
+        self.assertEqual(copied.project_id, lead.project_id, '原本就會沿用')
+        self.assertFalse(lead.project_id.party_ids)
+
+    def test_without_types_unassigned_todos_stay(self):
+        self._stop_using_types()
+        lead = self._plain_lead()
+        target = {'res_model_id': self.env['ir.model']._get_id('crm.lead'), 'res_id': lead.id, 'user_id': self.user.id}
+        free, presales = self.env['mail.activity'].with_user(self.user).create([
+            {**target, 'summary': 'No project'}, {**target, 'summary': 'Presales', 'project_id': self.presales.id}])
+        lead.action_create_project_from_lead()
+        self.assertFalse(free.project_id, '原本就不搬')
+        self.assertEqual(presales.project_id, lead.project_id, '掛在舊專案上的照舊搬')
+
+    def test_archived_types_still_protect_existing_cases(self):
+        """類型全部停用後，用過關係人的舊案仍不可被複製出來的商機動到。"""
+        lead, project = self._engaged()
+        self._stop_using_types()
+        before = self._rows(project)
+        copied = lead.copy({'partner_id': self.bob.id})
+        self.assertNotEqual(copied.project_id, project)
+        self.assertEqual(self._rows(project), before)
+
+    def test_in_use_without_access_to_types(self):
+        """讀不到專案類型的業務，也要得到正確的判斷。"""
+        lead = self._lead(user=self.sales)
+        project = self.env['project.project'].create({'name': 'LP Own', 'privacy_visibility': 'employees'})
+        todo = self.env['mail.activity'].with_user(self.sales).create({
+            'res_model_id': self.env['ir.model']._get_id('crm.lead'), 'res_id': lead.id,
+            'summary': 'Call', 'user_id': self.sales.id})
+        self.env['ir.model.access'].search([('model_id.model', '=', 'dobtor.project.type')]).active = False
+        self.env.registry.clear_cache()
+        self.env.flush_all()
+        self.env.invalidate_all()
+        self.assertFalse(self.env['dobtor.project.type'].with_user(self.sales).has_access('read'))
+        lead.project_id = project
+        self.assertEqual(todo.project_id, project)
+        self.assertEqual(lead.copy().project_id, self.presales)
+
+    def test_delete_nothing(self):
+        """沒有紀錄可刪時，不可因為沒有刪除權而出錯。"""
+        self.assertTrue(self.env['project.project'].with_user(self.sales).browse().unlink())
