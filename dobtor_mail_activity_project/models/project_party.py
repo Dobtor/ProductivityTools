@@ -53,7 +53,7 @@ class ProjectParty(models.Model):
     """專案的關係人。
 
     來源（專案）不設 required：CRM 橋接模組會加 lead_id，諮詢階段還沒有專案。
-    擴充時覆寫 _has_source()、_get_source()、_compute_source_labels()，並加上自己的記錄規則
+    擴充時覆寫 _has_source()、_get_source()、_compute_source_labels()、_absorb()，並加上自己的記錄規則
     （見 security/party_security.xml）。
     """
     _name = 'project.party'
@@ -75,7 +75,10 @@ class ProjectParty(models.Model):
     user_id = fields.Many2one(
         'res.users', string='Responsible', compute='_compute_source_values', store=True)
     display_source = fields.Char(string='Project Name', compute='_compute_source_labels')
+    source_ref = fields.Char(string='Project Number', compute='_compute_source_labels')
     stage_label = fields.Char(string='Stage', compute='_compute_source_labels')
+    # 只供分組；畫面顯示一律用 stage_label（會過濾看不到的專案）
+    project_stage_id = fields.Many2one(related='project_id.stage_id', string='Project Stage', store=True)
 
     _sql_constraints = [
         ('project_partner_role_uniq', 'unique(project_id, partner_id, role_id)',
@@ -100,7 +103,7 @@ class ProjectParty(models.Model):
             party.project_type_id = source.project_type_id if source else False
             party.user_id = source.user_id if source else False
 
-    @api.depends('project_id.display_name', 'project_id.stage_id.name')
+    @api.depends('project_id.display_name', 'project_id.project_ref', 'project_id.stage_id.name')
     @api.depends_context('uid', 'lang', 'allowed_company_ids')
     def _compute_source_labels(self):
         # 不可用 sudo，否則會露出看不到的專案。CRM 加入 lead_id 後，看得到列不代表看得到專案，
@@ -110,6 +113,7 @@ class ProjectParty(models.Model):
         for party in self:
             project = party.project_id if party.project_id in visible else visible.browse()
             party.display_source = project.display_name or False
+            party.source_ref = project.project_ref or False
             party.stage_label = project.stage_id.name if project and show_stage else False
 
     @api.depends('partner_id.display_name', 'contact_name')
@@ -129,21 +133,31 @@ class ProjectParty(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
+        self._check_source_access('project_id', vals_list)
         parties = super().create(vals_list)
         parties.filtered('is_main')._clear_other_main()
         return parties
 
     def write(self, vals):
+        self._check_source_access('project_id', [vals])
         res = super().write(vals)
-        if vals.get('project_id'):
-            # 原生 write 只在寫入前檢查規則，會讓人把列搬進自己看不到的專案
-            self.check_access('write')
         if vals.get('is_main'):
             self._clear_other_main()
         elif vals.get('project_id'):
             # 只是搬到另一個專案：對方已有主要聯絡人時，以對方為準
             self.filtered('is_main')._yield_to_existing_main()
         return res
+
+    @api.model
+    def _check_source_access(self, field_name, vals_list):
+        """不可把列放進自己看不到的來源。
+
+        原生 write 只在寫入前檢查規則，而且列也可能因為來源諮詢而看得到，所以直接查來源的權限；
+        在寫入前查，重複的訊息才不會透露看不到的專案裡有誰。
+        """
+        ids = {vals[field_name] for vals in vals_list if vals.get(field_name)}
+        if ids:
+            self.env[self._fields[field_name].comodel_name].browse(ids).check_access('read')
 
     def _other_main(self):
         """同一來源的其他主要聯絡人。sudo：一案一位不因權限而異。"""
@@ -161,6 +175,46 @@ class ProjectParty(models.Model):
         for party in self:
             if party._other_main():
                 party.is_main = False
+
+    # ------------------------------------------------------------------ 併入與自動加入
+    def _absorb(self, duplicates):
+        """把重複的列（同一個人、同一角色）併入這一列，保留說明與主要聯絡人。"""
+        self.ensure_one()
+        if not duplicates:
+            return
+        notes = list(dict.fromkeys(filter(None, (self | duplicates).mapped('note'))))
+        was_main = any(duplicates.mapped('is_main'))
+        duplicates.unlink()
+        vals = {}
+        if '; '.join(notes) != (self.note or ''):
+            vals['note'] = '; '.join(notes)
+        if was_main and not self.is_main and not self._other_main():
+            vals['is_main'] = True
+        if vals:
+            self.write(vals)
+
+    @api.model
+    def _ensure_client(self, rows, partner, vals):
+        """確保 rows（同一來源的關係人）有 partner，沒有就以委任人角色加入並設為主要聯絡人。
+
+        沒有建立委任人角色（code = client）時不做。
+        """
+        if not partner or partner in rows.partner_id:
+            return
+        role = self.env['project.party.role'].sudo().search([('code', '=', 'client')], limit=1)
+        if not role:
+            return
+        # 使用者指定的主要聯絡人若不是委任人（例如仲介），不要搶走
+        main = rows.filtered('is_main')
+        # sudo：這是系統自動補的列，能改客戶的人不一定有關係人的新增權限
+        self.sudo().create({
+            **vals, 'partner_id': partner.id, 'role_id': role.id,
+            'is_main': not main or main.role_id == role})
+
+    def action_open_source(self):
+        """從關係人清單開啟所屬專案。"""
+        self.ensure_one()
+        return self.project_id._get_open_project_action()
 
 
 class ProjectProject(models.Model):
@@ -238,42 +292,20 @@ class ProjectProject(models.Model):
 
         只處理已使用關係人功能的專案，一般專案的資料不變；沒有建立委任人角色時也不做。
         """
-        projects = self.filtered(lambda p: p.partner_id and (p.project_type_id or p.party_ids))
-        if not projects:
-            return
-        role = self.env['project.party.role'].sudo().search([('code', '=', 'client')], limit=1)
-        if not role:
-            return
-        # sudo：這是系統自動補的列，能改專案客戶的人不一定有關係人的新增權限
-        for project in projects.sudo():
-            if project.partner_id in project.party_ids.partner_id:
-                continue
-            # 使用者指定的主要聯絡人若不是委任人（例如仲介），不要搶走
-            main = project.party_ids.filtered('is_main')
-            self.env['project.party'].sudo().create({
-                'project_id': project.id,
-                'partner_id': project.partner_id.id,
-                'role_id': role.id,
-                'is_main': not main or main.role_id == role,
-            })
+        for project in self.sudo():
+            if project.partner_id and (project.project_type_id or project.party_ids):
+                self.env['project.party']._ensure_client(
+                    project.party_ids, project.partner_id, {'project_id': project.id})
 
-
-class ResPartner(models.Model):
-    _inherit = 'res.partner'
-
-    @api.ondelete(at_uninstall=False)
-    def _unlink_except_project_party(self):
-        # sudo 只用來找出有沒有被使用；名稱以使用者的權限取，看不到的只說有、不說是哪個
-        all_parties = self.env['project.party'].sudo().search([('partner_id', 'in', self.ids)])
-        if not all_parties:
-            return
-        visible = all_parties.sudo(False)._filtered_access('read')
-        names = list(dict.fromkeys(filter(None, visible.mapped('display_source'))))
-        lines = ['- %s' % name for name in names[:10]]
-        if len(names) > 10 or len(visible.filtered('display_source')) < len(all_parties):
-            lines.append('- ' + _("Other projects not listed here"))
-        raise UserError(_(
-            "%(contacts)s cannot be deleted because it is a related party of:\n%(projects)s\n"
-            "Remove it from these projects first, or archive the contact instead.",
-            contacts=', '.join(all_parties.partner_id.mapped('display_name')),
-            projects='\n'.join(lines)))
+    def _get_open_project_action(self):
+        """開啟專案表單。要改用其他表單的模組覆寫這裡。"""
+        self.ensure_one()
+        return {
+            'type': 'ir.actions.act_window',
+            'name': _('Project'),
+            'res_model': 'project.project',
+            'res_id': self.id,
+            'view_mode': 'form',
+            'views': [(False, 'form')],
+            'target': 'current',
+        }
