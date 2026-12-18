@@ -5,9 +5,10 @@ import pytz
 from freezegun import freeze_time
 from lxml import etree
 
-from odoo import Command, fields
+from odoo import Command, api, fields
 from odoo.exceptions import ValidationError
-from odoo.tests.common import TransactionCase, new_test_user, tagged
+from odoo.modules.registry import Registry
+from odoo.tests.common import BaseCase, TransactionCase, get_db_name, new_test_user, tagged
 
 # 台灣 2030-05-15（三）10:00；UTC 還是同一天
 NOW = '2030-05-15 02:00:00'
@@ -583,12 +584,17 @@ class TestProjectFollowsDocument(ProgressCase):
         done = self._todo('Done', 1, record=step, project_id=self.project.id)
         untagged = self._todo('Untagged', 3, record=step)
         kept_empty = not untagged.project_id
+        cancelled = self._todo('Cancelled', 1, record=step, project_id=self.project.id)
         self._finish(done)
+        cancelled._action_cancel(feedback='x')
         self._check(todo, self.project)
         step.project_id = self.second
         self.assertEqual(grandchild.project_id, self.second, '前提：子任務跟著走')
         self._check(todo, self.second)
-        self.assertEqual(done.project_id, self.second, '已完成的也跟著走')
+        self.assertEqual(done.project_id, self.project, '已完成的是歷史，不動')
+        self.assertEqual(cancelled.project_id, self.project, '已取消的也不動')
+        done.action_restore()
+        self.assertEqual(done.project_id, self.second, '還原後又是未完成的，跟任務一致')
         if kept_empty:
             self.assertFalse(untagged.project_id, '原本沒填專案的不主動補')
 
@@ -630,3 +636,110 @@ class TestProjectFollowsDocument(ProgressCase):
         self._check(todo, self.project)
         todo.project_id = self.second
         self._check(todo, self.project)
+
+    def test_cron_skips_only_the_broken_project(self):
+        """一個專案算不出來（任何錯誤），同一批與後面的專案照常更新。"""
+        self._todo('T', 0)
+        self._todo('S', 0, record=self.second)
+        self.env.flush_all()
+        Project = type(self.env['project.project'])
+        origin = Project._progress_values
+
+        def values(records):
+            if self.project in records:
+                raise ValueError('broken data')
+            return origin(records)
+        self.patch(Project, '_progress_values', values)
+        with freeze_time('2030-05-15 21:30:00'), self.assertLogs(
+                'odoo.addons.dobtor_mail_activity_project.models.project_progress', 'ERROR') as logs:
+            self.env['project.project']._cron_refresh_progress()
+        self.env.invalidate_all()
+        self.assertEqual(self.second.attention, 'overdue')
+        self.assertEqual(len(logs.output), 1)
+        self.assertIn(str(self.project.id), logs.output[0])
+
+
+@tagged('post_install', '-at_install')
+class TestProgressConcurrency(BaseCase):
+    """兩個真實連線同時操作同一個專案。資料要真的提交才看得到彼此，所以不用 TransactionCase，結束後自己清掉。"""
+
+    def setUp(self):
+        super().setUp()
+        self.registry = Registry(get_db_name())
+        # 測試時預設直接寫入；這裡要測的是正式環境的做法
+        self.patch(self.registry['project.project'], '_progress_write_now',
+                   lambda records: bool(records.env.context.get('progress_write_now')))
+
+        def create(env):
+            project = env['project.project'].create({'name': 'Concurrent', 'user_id': env.uid})
+            self.addCleanup(self._run, lambda env: env['project.project'].browse(project.id).exists().unlink())
+            today = fields.Date.today()
+            todos = env['mail.activity'].create([{
+                'summary': name, 'user_id': env.uid, 'date_deadline': today + timedelta(days=days),
+                'res_model_id': env['ir.model']._get_id('project.project'), 'res_id': project.id,
+            } for days, name in enumerate('ABC', start=5)])
+            return project.id, todos.ids
+        self.project_id, self.todo_ids = self._run(create)
+        # 昨天的動靜，今天完成待辦才會需要寫入
+        self._run(lambda env: env.cr.execute(
+            'UPDATE project_project SET last_movement_date = last_movement_date - 1 WHERE id = %s', [self.project_id]))
+
+    def _env(self, cr):
+        cr.execute("SET lock_timeout = '2s'")  # 有問題時要失敗，不要卡住
+        return api.Environment(cr, 2, {'tracking_disable': True})
+
+    def _run(self, function):
+        with self.registry.cursor() as cr:
+            return function(self._env(cr))
+
+    def _done(self, env, index):
+        env['mail.activity'].browse(self.todo_ids[index]).write({
+            'active': False, 'done_date': fields.Datetime.now()})
+        env.flush_all()
+
+    def _stored(self):
+        def read(env):
+            project = env['project.project'].browse(self.project_id)
+            return project.next_summary, project.last_movement_date == project._progress_local_date()
+        return self._run(read)
+
+    def test_two_people_finish_todos(self):
+        with self.registry.cursor() as cr1, self.registry.cursor() as cr2:
+            env1, env2 = self._env(cr1), self._env(cr2)
+            for env in (env1, env2):  # 兩人都在對方提交之前就開始
+                env['mail.activity'].browse(self.todo_ids).mapped('summary')
+            self._done(env1, 0)
+            self._done(env2, 1)  # 不等第一人、不出錯
+            self.assertEqual(env1['project.project'].browse(self.project_id).next_summary, 'B', '同一請求讀到新值')
+            self.assertEqual(env2['project.project'].browse(self.project_id).next_summary, 'A')
+        self.assertEqual(self._stored(), ('C', True), '不可停在已完成的 A 或 B')
+
+    def test_finish_todo_while_project_is_edited(self):
+        with self.registry.cursor() as cr1, self.registry.cursor() as cr2:
+            env1, env2 = self._env(cr1), self._env(cr2)
+            self._done(env1, 0)
+            env2['project.project'].browse(self.project_id).name = 'Renamed'
+            env2.flush_all()  # 完成待辦的人還沒提交，改專案的人不用等
+            cr2.commit()
+        self.assertEqual(self._stored(), ('B', True))
+
+    def test_locked_project_is_left_to_the_cron(self):
+        """有人長時間佔用專案：完成待辦照樣成功，稍後由排程補算。"""
+        def triggers(env):
+            cron = env.ref('dobtor_mail_activity_project.ir_cron_refresh_project_progress')
+            return env['ir.cron.trigger'].search([('cron_id', '=', cron.id)])
+        before = self._run(lambda env: triggers(env).ids)
+        self.addCleanup(self._run, lambda env: triggers(env).filtered(lambda t: t.id not in before).unlink())
+        with self.registry.cursor() as cr1:
+            self._env(cr1)['project.project'].browse(self.project_id).name = 'Long edit'
+            cr1.flush()
+            self._run(lambda env: self._done(env, 0))
+        self.assertFalse(self._run(lambda env: env['mail.activity'].browse(self.todo_ids[0]).active))
+        self.assertEqual(len(self._run(lambda env: triggers(env).ids)), len(before) + 1)
+
+    def test_rollback_leaves_nothing_behind(self):
+        with self.registry.cursor() as cr:
+            self._done(self._env(cr), 0)
+            cr.rollback()
+            self.assertFalse(cr.postcommit.data)
+        self.assertEqual(self._stored(), ('A', False))
