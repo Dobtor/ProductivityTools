@@ -140,6 +140,24 @@ class ProjectTask(models.Model):
             if task.stage_id.step_state in (False, 'todo'):
                 task._step_set_stage('doing')
 
+    def action_step_done(self):
+        """完成步驟並開始下一步；還有未完成待辦時擋下。"""
+        self.ensure_one()
+        self.check_access('write')
+        if self._is_step_done():
+            return True
+        self.invalidate_recordset(['open_activity_count'])
+        if self.open_activity_count:
+            raise UserError(_(
+                '"%(step)s" still has %(count)s open to-dos. Complete them first.',
+                step=self.name, count=self.open_activity_count))
+        self._step_set_stage('done')
+        self.state = '1_done'
+        # 只有步驟（第一層任務）完成才輪到下一步；完成子任務不影響
+        if self.project_id and not self.parent_id:
+            self.project_id._current_step()._step_start()
+        return True
+
 
 class ProjectProject(models.Model):
     _inherit = 'project.project'
