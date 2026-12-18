@@ -838,6 +838,7 @@ msgstr "公司"
 #. module: dobtor_meeting_minutes
 #: model:ir.model.fields,field_description:dobtor_meeting_minutes.field_note_note__company_id
 #: model:ir.model.fields,field_description:dobtor_meeting_minutes.field_note_transcribe_job__company_id
+#: model:ir.model.fields,field_description:dobtor_meeting_minutes.field_note_transcribe_usage__company_id
 msgid "Company"
 msgstr "公司"
 
@@ -1212,6 +1213,7 @@ msgstr "錄音上傳失敗："
 
 #. module: dobtor_meeting_minutes
 #: model_terms:ir.ui.view,arch_db:dobtor_meeting_minutes.view_note_transcribe_log_search
+#: model_terms:ir.ui.view,arch_db:dobtor_meeting_minutes.view_note_transcribe_usage_search
 msgid "Failures"
 msgstr "失敗"
 
@@ -1288,6 +1290,7 @@ msgstr "取得您的 API 金鑰於"
 #: model_terms:ir.ui.view,arch_db:dobtor_meeting_minutes.view_note_tag_search
 #: model_terms:ir.ui.view,arch_db:dobtor_meeting_minutes.view_note_transcribe_job_search
 #: model_terms:ir.ui.view,arch_db:dobtor_meeting_minutes.view_note_transcribe_log_search
+#: model_terms:ir.ui.view,arch_db:dobtor_meeting_minutes.view_note_transcribe_usage_search
 msgid "Group By"
 msgstr "分組依據"
 
@@ -1629,6 +1632,7 @@ msgstr "會議"
 #: code:addons/dobtor_meeting_minutes/models/note_meeting_item.py:0
 #: model:ir.model.fields,field_description:dobtor_meeting_minutes.field_note_meeting_item__note_id
 #: model:ir.model.fields,field_description:dobtor_meeting_minutes.field_note_meeting_item_update_wizard__note_id
+#: model:ir.model.fields,field_description:dobtor_meeting_minutes.field_note_transcribe_usage__note_id
 msgid "Meeting Minutes"
 msgstr "會議記錄"
 
@@ -2241,6 +2245,8 @@ msgstr "處理已中斷。"
 #. module: dobtor_meeting_minutes
 #: model:ir.model.fields,field_description:dobtor_meeting_minutes.field_note_transcribe_log__provider
 #: model_terms:ir.ui.view,arch_db:dobtor_meeting_minutes.view_note_transcribe_log_search
+#: model:ir.model.fields,field_description:dobtor_meeting_minutes.field_note_transcribe_usage__provider
+#: model_terms:ir.ui.view,arch_db:dobtor_meeting_minutes.view_note_transcribe_usage_search
 msgid "Provider"
 msgstr "供應商"
 
@@ -2313,6 +2319,7 @@ msgstr "記錄會議討論、決議與待辦事項。"
 #: model:ir.model.fields,field_description:dobtor_meeting_minutes.field_note_transcript_segment__recording_id
 #: model_terms:ir.ui.view,arch_db:dobtor_meeting_minutes.view_note_recording_form
 #: model_terms:ir.ui.view,arch_db:dobtor_meeting_minutes.view_note_transcribe_log_list
+#: model:ir.model.fields,field_description:dobtor_meeting_minutes.field_note_transcribe_usage__recording_id
 msgid "Recording"
 msgstr "錄音"
 
@@ -2856,6 +2863,7 @@ msgstr "成功"
 
 #. module: dobtor_meeting_minutes
 #: model_terms:ir.ui.view,arch_db:dobtor_meeting_minutes.view_note_transcribe_log_search
+#: model_terms:ir.ui.view,arch_db:dobtor_meeting_minutes.view_note_transcribe_usage_search
 msgid "Successes"
 msgstr "成功"
 
@@ -2985,6 +2993,7 @@ msgstr "逾時"
 #: model_terms:ir.ui.view,arch_db:dobtor_meeting_minutes.mail_activity_view_form_schedule_note
 #: model_terms:ir.ui.view,arch_db:dobtor_meeting_minutes.view_note_note_form_meeting_items
 #: model:ir.model.fields,field_description:dobtor_meeting_minutes.field_note_interactive_page__name
+#: model:ir.model.fields,field_description:dobtor_meeting_minutes.field_note_transcribe_usage__title
 msgid "Title"
 msgstr "標題"
 
@@ -3306,6 +3315,8 @@ msgstr "用於排序階段。"
 #. module: dobtor_meeting_minutes
 #: model:ir.model,name:dobtor_meeting_minutes.model_res_users
 #: model_terms:ir.ui.view,arch_db:dobtor_meeting_minutes.view_note_transcribe_job_search
+#: model:ir.model.fields,field_description:dobtor_meeting_minutes.field_note_transcribe_usage__user_id
+#: model_terms:ir.ui.view,arch_db:dobtor_meeting_minutes.view_note_transcribe_usage_search
 msgid "User"
 msgstr "使用者"
 
@@ -5470,3 +5481,78 @@ msgstr ""
 "- 邀請對象可見：關聯行事曆活動的與會者與必要簽署人。\n"
 "- 全面公開：所有內部使用者。\n"
 "不論此設定為何，擁有者、建立者和關聯行事曆的參與者都可以編輯內容。"
+
+#. module: dobtor_meeting_minutes
+#: model:ir.model,name:dobtor_meeting_minutes.model_note_transcribe_usage
+#: model:ir.actions.act_window,name:dobtor_meeting_minutes.action_note_transcribe_usage
+#: model:ir.ui.menu,name:dobtor_meeting_minutes.menu_meeting_minutes_usage
+msgid "Transcription Usage"
+msgstr "使用量明細"
+
+#. module: dobtor_meeting_minutes
+#: model:ir.model.fields,field_description:dobtor_meeting_minutes.field_note_transcribe_usage__user_email
+msgid "Email"
+msgstr "Email"
+
+#. module: dobtor_meeting_minutes
+#: model:ir.model.fields,field_description:dobtor_meeting_minutes.field_note_transcribe_usage__model_code
+#: model_terms:ir.ui.view,arch_db:dobtor_meeting_minutes.view_note_transcribe_usage_search
+msgid "Model Code"
+msgstr "模型代號"
+
+#. module: dobtor_meeting_minutes
+#: model:ir.model.fields,field_description:dobtor_meeting_minutes.field_note_transcribe_usage__result
+#: model_terms:ir.ui.view,arch_db:dobtor_meeting_minutes.view_note_transcribe_usage_search
+msgid "Usage Status"
+msgstr "狀態"
+
+#. module: dobtor_meeting_minutes
+#: model:ir.model.fields,field_description:dobtor_meeting_minutes.field_note_transcribe_usage__audio_duration
+msgid "Audio Length (seconds)"
+msgstr "音檔長度(秒)"
+
+#. module: dobtor_meeting_minutes
+#: model:ir.model.fields,field_description:dobtor_meeting_minutes.field_note_transcribe_usage__used_date
+#: model_terms:ir.ui.view,arch_db:dobtor_meeting_minutes.view_note_transcribe_usage_search
+msgid "Usage Date"
+msgstr "建立日期"
+
+#. module: dobtor_meeting_minutes
+#: model:ir.model.fields,field_description:dobtor_meeting_minutes.field_note_transcribe_usage__used_at
+msgid "Usage Time"
+msgstr "建立時間"
+
+#. module: dobtor_meeting_minutes
+#: model:ir.model.fields.selection,name:dobtor_meeting_minutes.selection__note_transcribe_usage__result__success
+msgid "3 (Succeeded)"
+msgstr "3(成功)"
+
+#. module: dobtor_meeting_minutes
+#: model:ir.model.fields.selection,name:dobtor_meeting_minutes.selection__note_transcribe_usage__result__failed
+msgid "4 (Failed)"
+msgstr "4(失敗)"
+
+#. module: dobtor_meeting_minutes
+#: model:ir.model.fields,field_description:dobtor_meeting_minutes.field_note_transcribe_usage__failure_reason
+msgid "Failure Reason"
+msgstr "失敗原因"
+
+#. module: dobtor_meeting_minutes
+#: model_terms:ir.ui.view,arch_db:dobtor_meeting_minutes.view_note_transcribe_usage_search
+msgid "Month"
+msgstr "月份"
+
+#. module: dobtor_meeting_minutes
+#: model_terms:ir.ui.view,arch_db:dobtor_meeting_minutes.view_note_transcribe_usage_list
+msgid "Total"
+msgstr "總計"
+
+#. module: dobtor_meeting_minutes
+#: model_terms:ir.actions.act_window,help:dobtor_meeting_minutes.action_note_transcribe_usage
+msgid "No transcription usage yet"
+msgstr "還沒有使用量明細"
+
+#. module: dobtor_meeting_minutes
+#: model_terms:ir.actions.act_window,help:dobtor_meeting_minutes.action_note_transcribe_usage
+msgid "Every transcription attempt is kept here permanently, even after the recording is deleted."
+msgstr "每次語音轉文字都會永久保留在這裡，錄音刪除後也查得到。"

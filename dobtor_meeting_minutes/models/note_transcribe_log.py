@@ -101,6 +101,13 @@ class NoteTranscribeLog(models.Model):
                 state=state_dict.get(log.state, log.state),
             )
 
+    @api.model_create_multi
+    def create(self, vals_list):
+        # 每種結果（成功、失敗、逾時、取消）都經過這裡，用量明細就不會漏記
+        logs = super().create(vals_list)
+        self.env['note.transcribe.usage']._create_from_logs(logs)
+        return logs
+
     def action_retry(self):
         """從 log 觸發該錄音的重試（僅 retriable 可用）"""
         self.ensure_one()

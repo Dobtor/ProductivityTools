@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'Meeting Minutes',
-    'version': '18.0.4.11.0',
+    'version': '18.0.4.12.0',
     'category': 'Productivity',
     'summary': 'Notes and meeting minutes: personal notes, recording, transcription, AI summary and signatures',
     'description': """
@@ -88,6 +88,7 @@ to-do lists inside notes, weekly schedule notes.
         'views/note_recording_views.xml',
         'views/note_transcribe_log_views.xml',
         'views/note_transcribe_job_views.xml',
+        'views/note_transcribe_usage_views.xml',
         'views/note_summary_template_views.xml',
         'views/note_summary_log_views.xml',
         'views/note_summary_form_views.xml',
