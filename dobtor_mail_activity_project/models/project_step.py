@@ -1,6 +1,16 @@
 # -*- coding: utf-8 -*-
-"""步驟（專案第一層任務）與交辦範本的關聯；套用、完成步驟的動作由 4.4、4.5 補上。"""
-from odoo import fields, models
+"""步驟（專案第一層任務）：套用交辦範本、開始、完成。
+
+是否完成、目前步驟、未完成待辦的判斷都在 project_progress.py、project_task_todo.py，這裡只用不重寫。
+"""
+from datetime import datetime, time
+
+import pytz
+
+from odoo import _, api, fields, models
+from odoo.exceptions import UserError
+
+STARTED_STATES = ('doing', 'wait_customer', 'wait_third')
 
 
 class ProjectTask(models.Model):
@@ -14,3 +24,192 @@ class ProjectTask(models.Model):
     todo_auto = fields.Boolean(
         string='Apply Automatically', default=True,
         help='Create the to-dos of the template when the previous step is completed.')
+
+    def write(self, vals):
+        result = super().write(vals)
+        # 使用者直接改階段也算開始，否則「完成步驟」按鈕不會出現；待辦不在這裡建立
+        if vals.get('stage_id') and 'step_started' not in vals:
+            if self.env['project.task.type'].browse(vals['stage_id']).sudo().step_state in STARTED_STATES:
+                self.filtered(lambda task: not task.step_started).step_started = True
+        return result
+
+    # ===== 交辦範本 =====
+
+    def _step_planned_start(self):
+        """步驟的預定開始日。沒有甘特圖時沒有開始日，由預定完成日往回推範本的工作天數；都沒有用今天。"""
+        self.ensure_one()
+        if 'date_start' in self._fields and self['date_start']:
+            return fields.Date.context_today(self, self['date_start'])
+        due = self._step_due()
+        if due and self.activity_plan_id:
+            return self.project_id._workday_add(
+                fields.Date.context_today(self, due), -max(self.activity_plan_id.duration_days - 1, 0))
+        return fields.Date.context_today(self)
+
+    def _step_todo_names(self):
+        """這個步驟已有的待辦名稱（含已完成；取消、併入的不算）。"""
+        self.ensure_one()
+        return set(self.env['mail.activity'].with_context(active_test=False).search([
+            ('res_model', '=', 'project.task'), ('res_id', '=', self.id),
+            ('activity_status', 'not in', ('cancelled', 'merged'))]).mapped('summary'))
+
+    def _step_todo_user(self, template):
+        """交辦範本明細對應的人；「套用時詢問」在步驟上就是步驟的負責人。"""
+        self.ensure_one()
+        on_demand = self.user_ids[:1] or self.project_id.user_id
+        return template._determine_responsible(on_demand, self)['responsible'] or self.env['res.users']
+
+    def _step_todo_deadline(self, template, start):
+        """到期＝步驟開始加上範本的天數；已經過去的用今天。"""
+        self.ensure_one()
+        company = self.project_id.company_id or self.env.company
+        return max(template.with_company(company)._get_date_deadline(start), fields.Date.context_today(self))
+
+    def _step_create_todos(self, rows):
+        """rows：[{template, summary, user, deadline, urgency}]，一次建立。"""
+        self.ensure_one()
+        today = fields.Date.today()
+        vals_list = []
+        for row in rows:
+            vals = row['template']._prepare_plan_activity_values(self, row['user'], row['deadline'])
+            vals.update(
+                summary=row['summary'], urgency=row['urgency'], project_id=self.project_id.id,
+                # 排進到期當週的看板；排程不接受早於今天（UTC）的日期
+                planned_date=max(row['deadline'], today))
+            vals_list.append(vals)
+        return self.env['mail.activity'].create(vals_list)
+
+    def _step_apply_todos(self, start=None):
+        """依交辦範本建立待辦，每個步驟只自動套用一次；已有同名待辦的不重複建立。不改變步驟狀態。"""
+        for task in self:
+            if task.todo_applied or not task.activity_plan_id or task._is_step_done():
+                continue
+            names = task._step_todo_names()
+            base = start or task._step_planned_start()
+            rows = []
+            for template in task.activity_plan_id.template_ids:
+                summary = template.summary or template.activity_type_id.name
+                if summary not in names:
+                    rows.append({
+                        'template': template, 'summary': summary, 'urgency': template.urgency or 'standard',
+                        'user': task._step_todo_user(template), 'deadline': task._step_todo_deadline(template, base)})
+            task._step_create_todos(rows)
+            task.todo_applied = True
+
+    def action_step_apply_plan(self):
+        """在單一步驟套用交辦範本：先預覽，可取消或修改個別待辦。"""
+        self.ensure_one()
+        self.check_access('write')
+        if self._is_step_done():
+            raise UserError(_('"%(step)s" is already completed.', step=self.name))
+        wizard = self.env['dobtor.activity.plan.apply'].create({
+            'task_id': self.id,
+            'plan_id': (self.activity_plan_id or self.stage_id.dobtor_activity_plan_id).id,
+            'date_start': max(self._step_planned_start(), fields.Date.context_today(self)),
+        })
+        return {
+            'type': 'ir.actions.act_window',
+            'name': _('Apply To-do Template'),
+            'res_model': wizard._name,
+            'res_id': wizard.id,
+            'view_mode': 'form',
+            'views': [(False, 'form')],
+            'target': 'new',
+        }
+
+    # ===== 開始與完成 =====
+
+    def _step_set_stage(self, *step_states):
+        """改成專案中第一個符合步驟狀態的階段；專案沒有設定步驟狀態時不動，以 state 為準。"""
+        self.ensure_one()
+        stage = self.project_id.sudo().type_ids.filtered(lambda s: s.step_state in step_states).sorted()[:1]
+        if stage and stage != self.stage_id:
+            self.stage_id = stage.id
+
+    def _step_start(self, apply_todos=True):
+        """輪到這個步驟：改為進行中，並在設定為自動時建立待辦。可重複呼叫，不會重複建立。"""
+        for task in self:
+            if task._is_step_done():
+                continue
+            if apply_todos and task.todo_auto:
+                # 比預定晚開始時，從今天起算
+                task._step_apply_todos(max(task._step_planned_start(), fields.Date.context_today(task)))
+            if not task.step_started:
+                task.step_started = True
+            # 已經在等客戶、等機關的不要改回進行中
+            if task.stage_id.step_state in (False, 'todo'):
+                task._step_set_stage('doing')
+
+
+class ProjectProject(models.Model):
+    _inherit = 'project.project'
+
+    def _step_datetime(self, day, hour):
+        """使用者時區的日期與整點 → 存檔用的 UTC。"""
+        tz = pytz.timezone(self.env.context.get('tz') or self.env.user.tz or 'UTC')
+        return tz.localize(datetime.combine(day, time(hour))).astimezone(pytz.utc).replace(tzinfo=None)
+
+    @api.model
+    def _get_standard_step_stages(self):
+        """專案沒有任何階段時使用的五個標準階段（行業模組可覆寫成自己的階段）。
+
+        先用現有的共用階段，每種狀態取最多專案在用的一個；五種沒有齊全才建立一組。
+        """
+        Stage = self.env['project.task.type'].sudo()
+        # 名稱直接取欄位選項，中文譯文也就只有一份
+        labels = dict(Stage._fields['step_state']._description_selection(self.with_context(lang='en_US').env))
+        existing = Stage.search([('step_state', '!=', False), ('user_id', '=', False)])
+        found = {}
+        for stage in existing.sorted(lambda s: (-len(s.project_ids), s.sequence, s.id)):
+            found.setdefault(stage.step_state, stage)
+        if all(state in found for state in labels):
+            return Stage.browse([found[state].id for state in labels]).sudo(self.env.su)
+        stages = Stage.with_context(lang='en_US', default_project_id=False).create([{
+            'name': label, 'step_state': state, 'sequence': (index + 1) * 10,
+            'fold': state == 'done', 'user_id': False,
+        } for index, (state, label) in enumerate(labels.items())])
+        for code, _name in self.env['res.lang'].get_installed():
+            if code != 'en_US':
+                translated = dict(
+                    Stage._fields['step_state']._description_selection(self.with_context(lang=code).env))
+                for stage in stages:
+                    stage.update_field_translations('name', {code: translated[stage.step_state]})
+        return stages.with_env(self.env)
+
+    def _ensure_step_stages(self):
+        """專案沒有階段才補上標準階段；已有階段的專案不改。"""
+        self.ensure_one()
+        if self.type_ids:
+            return
+        stages = self._get_standard_step_stages()
+        self.type_ids = [fields.Command.set(stages.ids)]
+        for task in self._step_tasks().filtered(lambda t: not t.stage_id):
+            task._step_set_stage('done' if task.is_closed else 'todo')
+
+    def action_apply_project_template(self):
+        """開啟套用步驟範本的視窗。"""
+        self.ensure_one()
+        self.check_access('write')
+        wizard = self.env['dobtor.project.template.apply'].create({'project_id': self.id})
+        return {
+            'type': 'ir.actions.act_window',
+            'name': _('Apply Step Template'),
+            'res_model': wizard._name,
+            'res_id': wizard.id,
+            'view_mode': 'form',
+            'views': [(False, 'form')],
+            'target': 'new',
+            'context': {'dialog_size': 'extra-large'},
+        }
+
+    def _match_steps(self, plans):
+        """plans（依步驟順序的清單）各自對應到專案已有的步驟，沒有的為空。一個步驟只對應一次。"""
+        self.ensure_one()
+        remaining = self._step_tasks()
+        matches = [self.env['project.task']] * len(plans)
+        for same in (lambda task, plan: task.activity_plan_id == plan, lambda task, plan: task.name == plan.name):
+            for index, plan in enumerate(plans):
+                if not matches[index]:
+                    matches[index] = remaining.filtered(lambda task: same(task, plan))[:1]
+                    remaining -= matches[index]
+        return matches
