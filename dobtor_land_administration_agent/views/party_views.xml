@@ -1,3 +1,77 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
+    <!-- 關係人總表：不可新增。案名、卷號、階段用會過濾權限的計算欄位 -->
+    <record id="party_view_list" model="ir.ui.view">
+        <field name="name">land.party.list</field>
+        <field name="model">project.party</field>
+        <field name="priority">200</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0" duplicate="0" action="action_open_source" type="object">
+                <field name="source_ref" string="Case No."/>
+                <field name="display_source" string="Case"/>
+                <field name="project_type_id" string="Case Type" optional="show"/>
+                <field name="display_name" string="Name" class="fw-bold"/>
+                <field name="role_id" string="Role"/>
+                <field name="note" string="Remarks" optional="show"/>
+                <field name="phone" string="Phone" optional="show"/>
+                <field name="is_main" string="Main Contact" optional="hide"/>
+                <field name="user_id" string="Handler" widget="many2one_avatar_user" optional="show"/>
+                <field name="stage_label" string="Stage" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="party_view_search" model="ir.ui.view">
+        <field name="name">land.party.search</field>
+        <field name="model">project.party</field>
+        <field name="priority">200</field>
+        <field name="arch" type="xml">
+            <search string="Parties">
+                <field name="contact_name" string="Name"
+                       filter_domain="['|', ('partner_id', 'ilike', self), ('contact_name', 'ilike', self)]"/>
+                <field name="project_id" string="Case"/>
+                <field name="lead_id" string="Consultation"/>
+                <field name="role_id" string="Role"/>
+                <field name="project_type_id" string="Case Type"/>
+                <field name="user_id" string="Handler"/>
+                <filter name="my_cases" string="Handled by Me" domain="[('user_id', '=', uid)]"/>
+                <separator/>
+                <filter name="cases" string="Cases" domain="[('project_id', '!=', False)]"/>
+                <filter name="consultations" string="Consultations" domain="[('project_id', '=', False)]"/>
+                <separator/>
+                <filter name="main_contact" string="Main Contact" domain="[('is_main', '=', True)]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_by_role" string="Role" context="{'group_by': 'role_id'}"/>
+                    <filter name="group_by_type" string="Case Type" context="{'group_by': 'project_type_id'}"/>
+                    <filter name="group_by_user" string="Handler" context="{'group_by': 'user_id'}"/>
+                    <filter name="group_by_stage" string="Stage" context="{'group_by': 'project_stage_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="party_action" model="ir.actions.act_window">
+        <field name="name">Parties</field>
+        <field name="res_model">project.party</field>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="party_view_list"/>
+        <field name="search_view_id" ref="party_view_search"/>
+        <field name="context">{'land_ui': True}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_empty_folder">No parties yet</p>
+            <p>Parties are added on a consultation or a case and are all listed here.</p>
+        </field>
+    </record>
+
+    <record id="party_role_action" model="ir.actions.act_window">
+        <field name="name">Party Roles</field>
+        <field name="res_model">project.party.role</field>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="dobtor_mail_activity_project.project_party_role_view_list"/>
+        <field name="context">{'land_ui': True}</field>
+    </record>
+
+    <menuitem id="menu_land_party" name="Parties" parent="menu_land_root" action="party_action" sequence="40"/>
+    <menuitem id="menu_land_party_role" name="Party Roles" parent="menu_land_config" action="party_role_action"
+              groups="group_land_manager" sequence="40"/>
 </odoo>
