@@ -1,3 +1,137 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
+    <!-- 步驟＝project.task。案件表單的步驟分頁用這兩個視圖 -->
+    <record id="step_view_list" model="ir.ui.view">
+        <field name="name">land.step.list</field>
+        <field name="model">project.task</field>
+        <field name="priority">200</field>
+        <field name="arch" type="xml">
+            <!-- default_order 由 _get_view 依有沒有甘特圖決定 -->
+            <list delete="0" decoration-muted="state in ('1_done', '1_canceled')">
+                <field name="sequence" column_invisible="1"/>
+                <field name="date_end" column_invisible="1"/>
+                <field name="date_deadline" column_invisible="1"/>
+                <field name="state" column_invisible="1"/>
+                <field name="step_started" column_invisible="1"/>
+                <field name="name" string="Step"/>
+                <field name="user_ids" string="Person in Charge" widget="many2many_avatar_user"/>
+                <field name="step_due_date" string="Planned Completion"/>
+                <field name="milestone_id" string="Installment / Milestone" optional="show"/>
+                <field name="stage_id" string="Status" widget="badge"/>
+                <field name="open_activity_count" string="Open To-dos"/>
+                <button name="action_delegate_activity" type="object" string="Delegate" class="btn-link"
+                        invisible="state in ('1_done', '1_canceled')"/>
+                <button name="action_step_apply_plan" type="object" string="Apply To-do Template" class="btn-link"
+                        invisible="state in ('1_done', '1_canceled')"/>
+                <button name="action_step_done" type="object" string="Complete Step" class="btn-link"
+                        invisible="not step_started or open_activity_count or state in ('1_done', '1_canceled')"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="step_view_kanban" model="ir.ui.view">
+        <field name="name">land.step.kanban</field>
+        <field name="model">project.task</field>
+        <field name="priority">200</field>
+        <field name="arch" type="xml">
+            <kanban records_draggable="0">
+                <field name="state"/>
+                <field name="step_started"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="d-flex justify-content-between gap-2">
+                            <field name="name" string="Step" class="fw-bold"/>
+                            <field name="stage_id" string="Status" widget="badge"/>
+                        </div>
+                        <div class="d-flex justify-content-between text-muted">
+                            <field name="step_due_date" string="Planned Completion"/>
+                            <span>Open To-dos <field name="open_activity_count" string="Open To-dos"/></span>
+                        </div>
+                        <footer t-if="!['1_done', '1_canceled'].includes(record.state.raw_value)">
+                            <div class="d-flex gap-3">
+                                <a name="action_delegate_activity" type="object" role="button">Delegate</a>
+                                <a name="action_step_apply_plan" type="object" role="button">Apply To-do Template</a>
+                                <a t-if="record.step_started.raw_value and !record.open_activity_count.raw_value"
+                                   name="action_step_done" type="object" role="button">Complete Step</a>
+                            </div>
+                            <field name="user_ids" string="Person in Charge" widget="many2many_avatar_user" class="ms-auto"/>
+                        </footer>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="step_view_form" model="ir.ui.view">
+        <field name="name">land.step.form</field>
+        <field name="model">project.task</field>
+        <field name="priority">200</field>
+        <field name="arch" type="xml">
+            <form string="Step">
+                <header>
+                    <!-- 「完成」不放在狀態列：完成步驟要檢查待辦並開始下一步 -->
+                    <button name="action_step_done" type="object" string="Complete Step" class="oe_highlight"
+                            invisible="not step_started or open_activity_count or state in ('1_done', '1_canceled')"/>
+                    <field name="stage_id" widget="statusbar" options="{'clickable': '1'}"
+                           readonly="state in ('1_done', '1_canceled')"
+                           domain="[('project_ids', '=', project_id), ('step_state', '!=', 'done')]"/>
+                </header>
+                <sheet>
+                    <field name="project_id" invisible="1"/>
+                    <field name="state" invisible="1"/>
+                    <field name="step_started" invisible="1"/>
+                    <field name="todo_applied" invisible="1"/>
+                    <div class="oe_title">
+                        <label for="name" string="Step"/>
+                        <h1><field name="name" string="Step" placeholder="e.g. Collect documents"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="user_ids" string="Person in Charge" widget="many2many_avatar_user" options="{'no_create': True}"/>
+                            <field name="step_due_date" string="Planned Completion"/>
+                            <field name="milestone_id" string="Installment / Milestone"
+                                   context="{'default_project_id': project_id}" help="Cases and steps share the same installments."/>
+                        </group>
+                        <group>
+                            <field name="activity_plan_id" string="To-do Template" options="{'no_create': True, 'no_open': True}"
+                                   help="To-dos created for this step."/>
+                            <field name="todo_auto" string="Apply Automatically"
+                                   invisible="not activity_plan_id or todo_applied or step_started"
+                                   help="Create the to-dos of the template when the previous step is completed."/>
+                            <field name="open_activity_count" string="Open To-dos" help="To-dos still to be done on this step."/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page name="instructions" string="Instructions">
+                            <field name="description" string="Instructions" placeholder="How to handle this step"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- 套用步驟範本視窗：同一個視窗，只換地政說法 -->
+    <record id="case_template_apply_view_form" model="ir.ui.view">
+        <field name="name">land.case.template.apply.form</field>
+        <field name="model">dobtor.project.template.apply</field>
+        <field name="inherit_id" ref="dobtor_mail_activity_project.project_template_apply_view_form"/>
+        <field name="mode">primary</field>
+        <field name="priority">200</field>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='user_id']" position="attributes">
+                <attribute name="string">Land Agent in Charge</attribute>
+            </xpath>
+            <xpath expr="//field[@name='assistant_id']" position="attributes">
+                <attribute name="string">Assistant</attribute>
+            </xpath>
+            <xpath expr="//field[@name='line_ids']//field[@name='milestone_name']" position="attributes">
+                <attribute name="string">Installment / Milestone</attribute>
+            </xpath>
+            <xpath expr="//field[@name='line_ids']//field[@name='exists']" position="attributes">
+                <attribute name="string">Already in Case</attribute>
+            </xpath>
+        </field>
+    </record>
 </odoo>
