@@ -264,6 +264,25 @@
             <field name="perm_unlink" eval="False"/>
         </record>
 
+        <!-- 會議記錄內容：建立者、行事曆主辦人與參與者也可以編輯（使用者 12/18）。
+             擁有者專屬欄位（擁有者、可見範圍、簽名者…）在 note.note.write 擋下；刪除仍限擁有者。 -->
+        <record id="note_note_rule_meeting_editors" model="ir.rule">
+            <field name="name">note.note: meeting minutes editable by creator and attendees</field>
+            <field name="model_id" ref="model_note_note"/>
+            <field name="domain_force">[
+                '&amp;',
+                ('note_type', '=', 'meeting'),
+                '|', ('create_uid', '=', user.id),
+                '|', ('calendar_event_ids.user_id', '=', user.id),
+                     ('calendar_event_ids.partner_ids', 'in', [user.partner_id.id]),
+            ]</field>
+            <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+
         <record id="note_recording_rule_meeting_visibility" model="ir.rule">
             <field name="name">note.recording: follow meeting visibility</field>
             <field name="model_id" ref="model_note_recording"/>
