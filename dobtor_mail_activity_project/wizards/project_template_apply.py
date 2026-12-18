@@ -1,28 +1,110 @@
 # -*- coding: utf-8 -*-
 """套用步驟範本：預覽步驟、人員、日期，可勾選與修改，一次建立任務、里程碑、先後關係與待辦。"""
 from odoo import _, api, fields, models
-from odoo.exceptions import UserError
+from odoo.exceptions import AccessError, UserError
 from odoo.tools.misc import clean_context
 
+# 視窗可能指到的單據；值由網頁端送來，使用前都要以使用者本人的權限檢查
+SOURCE_MODELS = (
+    'project.project', 'project.task', 'dobtor.project.template.apply', 'dobtor.activity.plan.apply')
 
-class ProjectTemplateApply(models.TransientModel):
+
+def lock_row(record):
+    """鎖住一筆記錄到交易結束。用 UPDATE 而不是 SELECT FOR UPDATE：同時執行的另一個交易會因資料列已變更而
+    整個重試，重試時才看得到這邊剛建立的資料。"""
+    record.env.flush_all()
+    record.env.cr.execute('UPDATE "%s" SET id = id WHERE id = %%s' % record._table, [record.id])
+    record.env.invalidate_all()
+
+
+class SourceAccessMixin:
+    """套用視窗的來源檢查（一般 Python 類別，不是 Odoo 模型）。
+
+    多對一的名稱、儲存的計算欄位，Odoo 都以 sudo 取得，沒有檢查的話填一個編號就能讀出看不到的專案。
+    onchange 不經過 create，也不檢查模型的存取權限，所以要另外擋。
+    """
+
+    def _source_ids(self, values, found=None):
+        """收集 values（含明細與上層）指到的單據：{模型: {編號}}。"""
+        found = {} if found is None else found
+        for name, value in values.items():
+            field = self._fields.get(name)
+            if not field or not value:
+                continue
+            if field.type == 'many2one' and field.comodel_name in SOURCE_MODELS:
+                if isinstance(value, dict):
+                    self.env[field.comodel_name]._source_ids_of(value, found)
+                    value = value.get('id')
+                elif isinstance(value, (list, tuple)):
+                    value = value[0]
+                elif isinstance(value, models.BaseModel):
+                    value = value.id
+                if value:
+                    found.setdefault(field.comodel_name, set()).add(int(value))
+            elif field.type == 'one2many' and isinstance(value, (list, tuple)):
+                for command in value:
+                    if isinstance(command, (list, tuple)) and len(command) == 3 and isinstance(command[2], dict):
+                        self.env[field.comodel_name]._source_ids_of(command[2], found)
+        return found
+
+    def _source_ids_of(self, values, found):
+        return self._source_ids(values, found)
+
+    def _check_sources(self, *values_list):
+        for values in values_list:
+            for model, ids in self._source_ids(values).items():
+                records = self.env[model].browse(ids).exists()
+                # 不用 check_access：開發者模式的錯誤訊息會列出記錄名稱
+                if not records.has_access('read'):
+                    raise AccessError(_('You are not allowed to read the selected record.'))
+
+    def _check_context_sources(self):
+        self._check_sources({
+            key[len('default_'):]: value for key, value in self.env.context.items() if key.startswith('default_')})
+
+    def _check_stored_sources(self):
+        names = [name for name, field in self._fields.items()
+                 if field.type == 'many2one' and field.comodel_name in SOURCE_MODELS]
+        for record in self.sudo():
+            self._check_sources({name: record[name].id for name in names})
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        self._check_context_sources()
+        self._check_sources(*vals_list)
+        records = super().create(vals_list)
+        records._check_stored_sources()
+        return records
+
+    def write(self, vals):
+        self._check_sources(vals)
+        return super().write(vals)
+
+    def onchange(self, values, field_names, fields_spec):
+        self.check_access('read' if self else 'create')
+        self._check_context_sources()
+        self._check_sources(values)
+        return super().onchange(values, field_names, fields_spec)
+
+
+class ProjectTemplateApply(SourceAccessMixin, models.TransientModel):
     _name = 'dobtor.project.template.apply'
     _description = 'Apply Step Template'
 
     project_id = fields.Many2one('project.project', required=True, readonly=True, ondelete='cascade')
-    project_type_id = fields.Many2one(related='project_id.project_type_id')
+    project_type_id = fields.Many2one(related='project_id.project_type_id', related_sudo=False)
     template_id = fields.Many2one(
-        'dobtor.project.template', string='Step Template', compute='_compute_template_id', store=True, readonly=False,
+        'dobtor.project.template', string='Step Template', compute='_compute_template_id', compute_sudo=False, store=True, readonly=False,
         domain="['|', ('project_type_id', '=', False), ('project_type_id', '=', project_type_id)]")
     date_start = fields.Date(
-        string='Start Date', required=True, compute='_compute_project_values', store=True, readonly=False,
+        string='Start Date', required=True, compute='_compute_project_values', compute_sudo=False, store=True, readonly=False,
         precompute=True)
     user_id = fields.Many2one(
         'res.users', string='Project Manager', domain=[('share', '=', False)],
-        compute='_compute_project_values', store=True, readonly=False, precompute=True)
+        compute='_compute_project_values', compute_sudo=False, store=True, readonly=False, precompute=True)
     assistant_id = fields.Many2one(
         'res.users', string='Project Assistant', domain=[('share', '=', False)],
-        compute='_compute_project_values', store=True, readonly=False, precompute=True)
+        compute='_compute_project_values', compute_sudo=False, store=True, readonly=False, precompute=True)
     todo_mode = fields.Selection([
         ('all', 'Create the to-dos of every step now'),
         ('turn', "Create each step's to-dos when its turn comes"),
@@ -30,7 +112,7 @@ class ProjectTemplateApply(models.TransientModel):
     ], string='To-do Templates', default='turn', required=True)
     line_ids = fields.One2many(
         'dobtor.project.template.apply.line', 'wizard_id', string='Steps',
-        compute='_compute_line_ids', store=True, readonly=False)
+        compute='_compute_line_ids', compute_sudo=False, store=True, readonly=False)
 
     @api.depends('project_id')
     def _compute_project_values(self):
@@ -53,7 +135,7 @@ class ProjectTemplateApply(models.TransientModel):
     def _compute_line_ids(self):
         for wizard in self:
             lines = wizard.template_id.line_ids
-            matches = wizard.project_id._match_steps([line.plan_id for line in lines]) if lines else []
+            matches = wizard.project_id._match_steps([line.plan_id for line in lines]) if lines and wizard.project_id else []
             wizard.line_ids = [fields.Command.clear()] + [fields.Command.create({
                 'sequence': index,
                 'plan_id': line.plan_id.id,
@@ -70,6 +152,7 @@ class ProjectTemplateApply(models.TransientModel):
         self = self.with_context(clean_context(self.env.context))
         project = self.project_id
         project.check_access('write')
+        lock_row(project)
         lines = self.line_ids.sorted('sequence')
         # 重新比對一次：視窗開著時步驟可能已被別人或另一次點擊建立
         tasks = dict(zip(lines.ids, project._match_steps([line.plan_id for line in lines])))
@@ -184,7 +267,7 @@ class ProjectTemplateApply(models.TransientModel):
         current._step_start(apply_todos=self.todo_mode != 'none')
 
 
-class ProjectTemplateApplyLine(models.TransientModel):
+class ProjectTemplateApplyLine(SourceAccessMixin, models.TransientModel):
     _name = 'dobtor.project.template.apply.line'
     _description = 'Apply Step Template Line'
     _order = 'sequence, id'
@@ -200,12 +283,12 @@ class ProjectTemplateApplyLine(models.TransientModel):
     offset_days = fields.Integer(string='Working Days After')
     user_id = fields.Many2one(
         'res.users', string='Assignee', domain=[('share', '=', False)],
-        compute='_compute_user_id', store=True, readonly=False)
-    date_start = fields.Date(string='Start', compute='_compute_dates', store=True, readonly=False)
-    date_end = fields.Date(string='Planned Completion', compute='_compute_dates', store=True, readonly=False)
+        compute='_compute_user_id', compute_sudo=False, store=True, readonly=False)
+    date_start = fields.Date(string='Start', compute='_compute_dates', compute_sudo=False, store=True, readonly=False)
+    date_end = fields.Date(string='Planned Completion', compute='_compute_dates', compute_sudo=False, store=True, readonly=False)
     can_apply_todo = fields.Boolean(compute='_compute_can_apply_todo')
     apply_todo = fields.Boolean(
-        string='Create To-dos', compute='_compute_apply_todo', store=True, readonly=False)
+        string='Create To-dos', compute='_compute_apply_todo', compute_sudo=False, store=True, readonly=False)
     todo_count = fields.Integer(string='To-dos', related='plan_id.steps_count')
 
     @api.depends('wizard_id.user_id', 'wizard_id.assistant_id', 'plan_id', 'task_id')

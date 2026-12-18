@@ -1,8 +1,12 @@
 # -*- coding: utf-8 -*-
+import json
+
 from odoo import Command
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests import Form
 from odoo.tests.common import TransactionCase, new_test_user, tagged
+
+SECRET = 'SECRET-001'
 
 
 @tagged('post_install', '-at_install')
@@ -153,3 +157,178 @@ class TestProjectTemplate(TransactionCase):
         self._template(name='General', project_type_id=False)
         project.project_type_id = False
         self.assertTrue(project.step_template_available)
+
+
+@tagged('post_install', '-at_install')
+class TestWizardAccess(TransactionCase):
+    """套用視窗不可讀出看不到的專案；同一個視窗執行兩次不重複建立。"""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        groups = 'base.group_user,project.group_project_user'
+        cls.member = new_test_user(cls.env, login='wa_member', email='wa_member@example.com', groups=groups)
+        cls.outsider = new_test_user(cls.env, login='wa_outsider', email='wa_outsider@example.com', groups=groups)
+        cls.employee = new_test_user(cls.env, login='wa_employee', email='wa_employee@example.com', groups='base.group_user')
+        cls.plan = cls.env['mail.activity.plan'].create({
+            'name': 'Visible plan', 'res_model': 'project.task', 'company_id': False, 'step_role': 'manager',
+            'template_ids': [Command.create({'summary': summary, 'responsible_type': 'project_manager'})
+                             for summary in ('One', 'Two')]})
+        cls.template = cls.env['dobtor.project.template'].create({
+            'name': 'T', 'is_default': True, 'line_ids': [Command.create({'plan_id': cls.plan.id})]})
+        cls.secret_type = cls.env['dobtor.project.type'].create({'name': 'SECRET-TYPE'})
+        cls.secret = cls.env['project.project'].create({
+            'name': 'SECRET-NAME', 'project_ref': SECRET, 'privacy_visibility': 'followers',
+            'project_type_id': cls.secret_type.id, 'user_id': cls.member.id, 'date_start': '2031-03-04', 'date': '2031-12-31'})
+        cls.secret.message_subscribe(cls.member.partner_id.ids)
+        cls.step = cls.env['project.task'].create({
+            'name': 'SECRET-STEP', 'project_id': cls.secret.id, 'activity_plan_id': cls.plan.id,
+            'user_ids': [Command.set(cls.member.ids)], 'date_deadline': '2031-04-05 09:00:00'})
+        cls.open_project = cls.env['project.project'].create({
+            'name': 'Open', 'privacy_visibility': 'employees', 'user_id': cls.member.id})
+        cls.open_step = cls.env['project.task'].create({
+            'name': 'Open step', 'project_id': cls.open_project.id, 'activity_plan_id': cls.plan.id})
+
+    TEMPLATE_SPEC = {
+        'project_id': {'fields': {'display_name': {}}}, 'project_type_id': {'fields': {'display_name': {}}},
+        'template_id': {'fields': {'display_name': {}}}, 'date_start': {}, 'user_id': {'fields': {'display_name': {}}},
+        'line_ids': {'fields': {'task_id': {'fields': {'display_name': {}}}, 'exists': {}, 'date_end': {},
+                                'user_id': {'fields': {'display_name': {}}}}}}
+    PLAN_SPEC = {
+        'task_id': {'fields': {'display_name': {}}}, 'plan_id': {'fields': {'display_name': {}}},
+        'line_ids': {'fields': {'summary': {}, 'exists': {}, 'user_id': {'fields': {'display_name': {}}}}}}
+    LINE_SPEC = {
+        'task_id': {'fields': {'display_name': {}}}, 'user_id': {'fields': {'display_name': {}}},
+        'date_start': {}, 'date_end': {}}
+
+    def _assert_blocked(self, user, call):
+        """被擋下，而且錯誤訊息（含開發者模式）也不含機密內容。"""
+        Model = self.env(user=user, context={'lang': 'en_US'})
+        try:
+            with self.env.cr.savepoint():
+                result = call(Model)
+        except AccessError as error:
+            self.assertNotIn('SECRET', str(error))
+            return
+        self.fail('not blocked: %s' % json.dumps(result, default=str))
+
+    def test_outsider_cannot_read_them_directly(self):
+        for record in (self.secret, self.step):
+            self.assertFalse(record.with_user(self.outsider).has_access('read'))
+
+    def test_web_save(self):
+        for user in (self.outsider, self.employee):
+            self._assert_blocked(user, lambda env: env['dobtor.project.template.apply'].web_save(
+                {'project_id': self.secret.id}, self.TEMPLATE_SPEC))
+            self._assert_blocked(user, lambda env: env['dobtor.activity.plan.apply'].web_save(
+                {'task_id': self.step.id, 'plan_id': self.plan.id}, self.PLAN_SPEC))
+
+    def test_create_with_context_default(self):
+        self._assert_blocked(self.outsider, lambda env: env['dobtor.project.template.apply'].with_context(
+            default_project_id=self.secret.id).create({}).project_id.sudo().display_name)
+        self._assert_blocked(self.outsider, lambda env: env['dobtor.activity.plan.apply'].with_context(
+            default_task_id=self.step.id).create({}).task_id.sudo().display_name)
+
+    def test_write(self):
+        wizard = self.env['dobtor.project.template.apply'].with_user(self.outsider).create(
+            {'project_id': self.open_project.id})
+        self.assertEqual(wizard.template_id, self.template)
+        self._assert_blocked(self.outsider, lambda env: wizard.with_env(env).web_save(
+            {'project_id': self.secret.id}, self.TEMPLATE_SPEC))
+        self._assert_blocked(self.outsider, lambda env: wizard.line_ids.with_env(env).web_save(
+            {'task_id': self.step.id}, self.LINE_SPEC))
+        self._assert_blocked(self.outsider, lambda env: wizard.with_env(env).web_save(
+            {'line_ids': [Command.update(wizard.line_ids.id, {'task_id': self.step.id})]}, self.TEMPLATE_SPEC))
+        single = self.env['dobtor.activity.plan.apply'].with_user(self.outsider).create({'task_id': self.open_step.id})
+        self._assert_blocked(self.outsider, lambda env: single.with_env(env).web_save(
+            {'task_id': self.step.id}, self.PLAN_SPEC))
+
+    def test_onchange(self):
+        """onchange 不經過 create，也不經過存取權限檢查。"""
+        for user in (self.outsider, self.employee):
+            self._assert_blocked(user, lambda env: env['dobtor.project.template.apply'].onchange(
+                {'project_id': self.secret.id}, ['project_id'], self.TEMPLATE_SPEC))
+            self._assert_blocked(user, lambda env: env['dobtor.project.template.apply'].with_context(
+                default_project_id=self.secret.id).onchange({}, [], self.TEMPLATE_SPEC))
+            self._assert_blocked(user, lambda env: env['dobtor.project.template.apply'].onchange(
+                {'line_ids': [[0, 'virtual_1', {'task_id': self.step.id}]]}, ['line_ids'], self.TEMPLATE_SPEC))
+            self._assert_blocked(user, lambda env: env['dobtor.project.template.apply.line'].onchange(
+                {'task_id': self.step.id}, ['task_id'], self.LINE_SPEC))
+            self._assert_blocked(user, lambda env: env['dobtor.project.template.apply.line'].onchange(
+                {'wizard_id': {'project_id': self.secret.id}}, ['wizard_id'], self.LINE_SPEC))
+            self._assert_blocked(user, lambda env: env['dobtor.activity.plan.apply'].onchange(
+                {'task_id': self.step.id, 'plan_id': self.plan.id}, ['task_id'], self.PLAN_SPEC))
+
+    def test_other_users_wizard(self):
+        """成員開的視窗裡有機密內容，別人不可讀。"""
+        wizard = self.env['dobtor.project.template.apply'].with_user(self.member).create({'project_id': self.secret.id})
+        single = self.env['dobtor.activity.plan.apply'].with_user(self.member).create(
+            {'task_id': self.step.id, 'plan_id': self.plan.id})
+        self.assertTrue(wizard.line_ids and single.line_ids)
+        for record in (wizard, wizard.line_ids[0], single, single.line_ids[0]):
+            self.assertTrue(record.with_user(self.member).has_access('read'))
+            self.assertFalse(record.with_user(self.outsider).has_access('read'), record._name)
+
+    def test_member_can_still_use_them(self):
+        Wizard = self.env['dobtor.project.template.apply'].with_user(self.member)
+        result = Wizard.onchange({'project_id': self.secret.id}, ['project_id'], self.TEMPLATE_SPEC)['value']
+        self.assertEqual(str(result['date_start']), '2031-03-04')
+        saved = Wizard.web_save({'project_id': self.secret.id}, self.TEMPLATE_SPEC)[0]
+        self.assertIn(SECRET, saved['project_id']['display_name'])
+        self.assertEqual(saved['line_ids'][0]['task_id']['id'], self.step.id)
+
+    # ===== 同一個視窗執行兩次 =====
+
+    def _names(self):
+        return sorted(self.env['mail.activity'].search(
+            [('res_model', '=', 'project.task'), ('res_id', '=', self.open_step.id)]).mapped('summary'))
+
+    def _single(self):
+        return self.env['dobtor.activity.plan.apply'].with_user(self.member).browse(
+            self.open_step.with_user(self.member).action_step_apply_plan()['res_id'])
+
+    def test_apply_same_window_twice(self):
+        wizard = self._single()
+        wizard.action_apply()
+        wizard.action_apply()
+        self.assertEqual(self._names(), ['One', 'Two'])
+
+    def test_apply_two_windows(self):
+        """兩個視窗都在待辦建立前開啟：第二個只補還沒有的。"""
+        first, second = self._single(), self._single()
+        first.line_ids.filtered(lambda line: line.summary == 'Two').selected = False
+        first.action_apply()
+        second.action_apply()
+        self.assertEqual(self._names(), ['One', 'Two'])
+        third = self._single()
+        third.line_ids.write({'selected': True, 'exists': False})
+        with self.assertRaises(UserError):
+            third.action_apply()
+        self.assertEqual(self._names(), ['One', 'Two'])
+
+    def test_rebuild_on_purpose(self):
+        """開窗時已標示「已經有」、使用者仍勾選的，可以再建一件；再按一次不會又多一件。"""
+        self._single().action_apply()
+        wizard = self._single()
+        self.assertTrue(all(wizard.line_ids.mapped('exists')))
+        wizard.line_ids[0].selected = True
+        wizard.action_apply()
+        wizard.action_apply()
+        self.assertEqual(self._names(), ['One', 'One', 'Two'])
+
+    # ===== 存成範本 =====
+
+    def test_saved_template_name_of_confidential_project(self):
+        manager = new_test_user(self.env, login='wa_manager', email='wa_manager@example.com',
+                                groups='base.group_user,project.group_project_manager')
+
+        def saved(project):
+            action = project.with_user(manager).with_context(lang='en_US').action_save_as_template()
+            return self.env['dobtor.project.template'].with_user(self.outsider).browse(action['res_id']).name
+        name = saved(self.secret)
+        self.assertNotIn(SECRET, name)
+        self.assertNotIn('SECRET-NAME', name)
+        self.assertEqual(name, 'SECRET-TYPE', '只用專案類型')
+        self.secret.project_type_id = False
+        self.assertEqual(saved(self.secret), 'Step Template')
+        self.assertIn('Open', saved(self.open_project), '一般專案照舊')
