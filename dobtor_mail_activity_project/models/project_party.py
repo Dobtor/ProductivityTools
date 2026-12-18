@@ -68,7 +68,7 @@ class ProjectParty(models.Model):
     role_id = fields.Many2one(
         'project.party.role', string='Role', required=True, ondelete='restrict', index=True)
     note = fields.Char(string='Remarks')
-    is_main = fields.Boolean(string='Main Contact', help="Only one per project: ticking a new one clears the previous one.")
+    is_main = fields.Boolean(string='Main Contact', help="Only one person: ticking a new one clears the previous one.")
     phone = fields.Char(related='partner_id.phone', string='Phone')
     project_type_id = fields.Many2one(
         'dobtor.project.type', string='Project Type', compute='_compute_source_values', store=True)

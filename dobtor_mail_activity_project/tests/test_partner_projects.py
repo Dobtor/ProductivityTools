@@ -2,6 +2,8 @@
 from odoo.exceptions import AccessError
 from odoo.tests import TransactionCase, new_test_user, tagged
 
+from odoo.addons.mail.tools.discuss import Store
+
 
 @tagged('post_install', '-at_install')
 class TestPartnerProjects(TransactionCase):
@@ -94,3 +96,23 @@ class TestPartnerProjects(TransactionCase):
         self.assertEqual(keep.note, '1/2; Agent')
         self.assertEqual((keep | second_role | elsewhere).exists().partner_id, self.other)
         self.assertEqual(len((keep | second_role | elsewhere).exists()), 3, '其他角色與專案不可遺失')
+
+
+@tagged('post_install', '-at_install')
+class TestChatterWithoutTimesheet(TransactionCase):
+    """沒有工時權限的人也要能打開有待辦的單據（聊天區會讀取待辦的全部欄位）。"""
+
+    def test_chatter_activity(self):
+        user = new_test_user(self.env, 'no_timesheet', 'base.group_user')
+        partner = self.env['res.partner'].create({'name': 'Chatter'})
+        activity = partner.activity_schedule('mail.mail_activity_data_todo', summary='Call', user_id=user.id)
+        self.env.invalidate_all()
+        activity = activity.with_user(user)
+        self.assertFalse(self.env['account.analytic.line'].with_user(user).has_access('read'))
+        with self.assertRaises(AccessError):
+            activity.read(['timesheet_ids'])
+        data = Store(activity).get_result()['mail.activity'][0]
+        self.assertEqual(data['summary'], 'Call')
+        self.assertNotIn('timesheet_ids', data)
+        # 有權限的人讀到的內容不變
+        self.assertIn('timesheet_ids', activity.sudo().read()[0])
