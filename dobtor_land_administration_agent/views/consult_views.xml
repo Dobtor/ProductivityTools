@@ -1,3 +1,266 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
+    <!-- 聊天區的訊息類型：原生的說明文字是「商機已建立」「商機流失」等 -->
+    <record id="mt_consult_create" model="mail.message.subtype">
+        <field name="name">Consultation recorded</field>
+        <field name="description">Consultation recorded</field>
+        <field name="res_model">crm.lead</field>
+        <field name="default" eval="False"/>
+        <field name="hidden" eval="True"/>
+    </record>
+    <record id="mt_consult_engaged" model="mail.message.subtype">
+        <field name="name">Client engaged</field>
+        <field name="description">Client engaged</field>
+        <field name="res_model">crm.lead</field>
+        <field name="default" eval="False"/>
+        <field name="hidden" eval="True"/>
+    </record>
+    <record id="mt_consult_not_engaged" model="mail.message.subtype">
+        <field name="name">Client did not engage</field>
+        <field name="description">Client did not engage</field>
+        <field name="res_model">crm.lead</field>
+        <field name="default" eval="False"/>
+        <field name="hidden" eval="True"/>
+    </record>
+    <record id="mt_consult_reopened" model="mail.message.subtype">
+        <field name="name">Consultation reopened</field>
+        <field name="description">Consultation reopened</field>
+        <field name="res_model">crm.lead</field>
+        <field name="default" eval="False"/>
+        <field name="hidden" eval="True"/>
+    </record>
+
+    <!-- 諮詢＝crm.lead。全部是獨立視圖，priority 200 避免成為原生商機的預設視圖。
+         欄位的 help 一併覆寫：原生提示文字會出現商機、專案等字樣 -->
+    <record id="consult_view_form" model="ir.ui.view">
+        <field name="name">land.consult.form</field>
+        <field name="model">crm.lead</field>
+        <field name="priority">200</field>
+        <field name="arch" type="xml">
+            <form string="Consultation">
+                <header>
+                    <button name="action_engage" type="object" string="Engaged, Open Case" class="oe_highlight"
+                            invisible="not id or has_project"/>
+                    <button name="%(crm.crm_lead_lost_action)d" type="action" string="Not Engaged"
+                            invisible="not id or has_project or not active"/>
+                    <field name="stage_id" widget="statusbar" options="{'clickable': '1', 'fold_field': 'fold'}"
+                           domain="['|', ('team_id', '=', team_id), ('team_id', '=', False)]" invisible="not active"/>
+                </header>
+                <sheet>
+                    <field name="active" invisible="1"/>
+                    <field name="type" invisible="1"/>
+                    <field name="company_id" invisible="1"/>
+                    <field name="company_currency" invisible="1"/>
+                    <field name="team_id" invisible="1"/>
+                    <field name="has_project" invisible="1"/>
+                    <field name="quotation_count" invisible="1"/>
+                    <field name="sale_order_count" invisible="1"/>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_engage" type="object" class="oe_stat_button" icon="fa-folder-open"
+                                invisible="not has_project">
+                            <div class="o_stat_info">
+                                <span class="o_stat_text">Engaged</span>
+                                <span class="o_stat_value">Open Case</span>
+                            </div>
+                        </button>
+                        <!-- 用自己的文字：原生標籤的中文是「下次面試」 -->
+                        <button name="action_schedule_meeting" type="object" class="oe_stat_button" icon="fa-calendar"
+                                context="{'partner_id': partner_id}" invisible="not id">
+                            <div class="o_stat_info">
+                                <span class="o_stat_text" invisible="meeting_display_date">Schedule Meeting</span>
+                                <span class="o_stat_text" invisible="not meeting_display_date">Meeting</span>
+                                <field name="meeting_display_date" class="o_stat_value" invisible="not meeting_display_date"/>
+                            </div>
+                        </button>
+                        <button name="action_sale_quotations_new" type="object" class="oe_stat_button"
+                                icon="fa-pencil-square-o" invisible="not id or quotation_count">
+                            <div class="o_stat_info"><span class="o_stat_text">New Quotation</span></div>
+                        </button>
+                        <button name="action_view_sale_quotation" type="object" class="oe_stat_button"
+                                icon="fa-pencil-square-o" invisible="not quotation_count">
+                            <field name="quotation_count" widget="statinfo" string="Quotations"/>
+                        </button>
+                        <button name="action_view_sale_order" type="object" class="oe_stat_button"
+                                icon="fa-file-text-o" invisible="not sale_order_count">
+                            <div class="o_stat_info">
+                                <span class="o_stat_value"><field name="sale_amount_total" widget="monetary" options="{'currency_field': 'company_currency'}"/></span>
+                                <span class="o_stat_text">Confirmed Quotations</span>
+                            </div>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Not Engaged" bg_color="text-bg-danger" invisible="active"/>
+                    <div class="oe_title">
+                        <label for="name" string="What does the client need?"/>
+                        <h1><field name="name" options="{'line_breaks': False}" widget="text" class="text-break"
+                                   placeholder="e.g. Inheritance registration"/></h1>
+                    </div>
+                    <group>
+                        <group name="client" string="Client">
+                            <field name="partner_id" string="Name / Company" widget="res_partner_many2one"
+                                   context="{'res_partner_search_mode': 'customer', 'default_phone': phone, 'default_email': email_from}"
+                                   help="Added to the parties as the client."/>
+                            <field name="phone" string="Phone" widget="phone"/>
+                            <field name="email_from" string="Email" widget="email"/>
+                            <field name="source_id" string="How did you hear about us?" options="{'no_create_edit': True}"
+                                   help="For example a referral, LINE or the website."/>
+                        </group>
+                        <group name="reception" string="Reception">
+                            <field name="user_id" string="Received By" widget="many2one_avatar_user" required="1"
+                                   domain="[('share', '=', False)]" options="{'no_create': True}"/>
+                            <field name="project_type_id" string="Case Type" options="{'no_create': True, 'no_open': True}"/>
+                            <field name="tag_ids" string="Expected Services" widget="many2many_tags"
+                                   options="{'color_field': 'color', 'no_create_edit': True}"
+                                   help="Services the client may need."/>
+                            <field name="expected_revenue" string="Estimated Service Fee" widget="monetary"
+                                   options="{'currency_field': 'company_currency'}"/>
+                            <field name="create_date" string="Form Date" widget="datetime" options="{'show_time': false}" readonly="1" invisible="not id"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page name="parties" string="Parties">
+                            <!-- 未立案用前者；立案後直接讀寫案件的同一份 -->
+                            <div invisible="has_project">
+                                <field name="party_ids">
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="partner_id" string="Name / Company" required="not contact_name"/>
+                                    <field name="contact_name" string="Name Only" required="not partner_id" optional="show"/>
+                                    <field name="role_id" string="Role" options="{'no_create': True, 'no_open': True}"/>
+                                    <field name="note" string="Remarks" optional="show"/>
+                                    <field name="phone" string="Phone" optional="show"/>
+                                    <field name="is_main" string="Main Contact"/>
+                                </list>
+                                </field>
+                            </div>
+                            <div invisible="not has_project">
+                                <field name="project_party_ids">
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="partner_id" string="Name / Company" required="not contact_name"/>
+                                    <field name="contact_name" string="Name Only" required="not partner_id" optional="show"/>
+                                    <field name="role_id" string="Role" options="{'no_create': True, 'no_open': True}"/>
+                                    <field name="note" string="Remarks" optional="show"/>
+                                    <field name="phone" string="Phone" optional="show"/>
+                                    <field name="is_main" string="Main Contact"/>
+                                </list>
+                                </field>
+                            </div>
+                        </page>
+                        <page name="visit" string="Visit Record">
+                            <field name="lead_properties" nolabel="1" columns="2"/>
+                        </page>
+                        <page name="notes" string="Consultation Notes">
+                            <field name="description" placeholder="Facts of the case, first assessment, documents the client already has"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- 不使用原生的 js_class（crm_kanban），「產生潛在客戶」等業務按鈕就不會出現 -->
+    <record id="consult_view_kanban" model="ir.ui.view">
+        <field name="name">land.consult.kanban</field>
+        <field name="model">crm.lead</field>
+        <field name="priority">200</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="stage_id" group_create="0" group_edit="0" group_delete="0" quick_create="0"
+                    archivable="false" class="o_kanban_small_column">
+                <field name="activity_state"/>
+                <progressbar field="activity_state" colors='{"planned": "success", "today": "warning", "overdue": "danger"}'/>
+                <templates>
+                    <t t-name="card">
+                        <field name="name" class="fw-bold fs-5"/>
+                        <field name="partner_id" class="text-muted text-truncate"/>
+                        <div t-if="record.source_id.raw_value" class="mt-1">
+                            <i class="fa fa-map-signs me-1 text-muted" title="Source"/><field name="source_id"/>
+                        </div>
+                        <field name="tag_ids" widget="many2many_tags" options="{'color_field': 'color'}"/>
+                        <footer class="pt-1">
+                            <div class="d-flex align-items-center text-truncate">
+                                <field name="activity_ids" widget="kanban_activity"/>
+                                <field name="activity_summary" class="small ms-1 text-truncate"/>
+                            </div>
+                            <field name="user_id" widget="many2one_avatar_user" class="ms-auto"/>
+                        </footer>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="consult_view_list" model="ir.ui.view">
+        <field name="name">land.consult.list</field>
+        <field name="model">crm.lead</field>
+        <field name="priority">200</field>
+        <field name="arch" type="xml">
+            <list default_order="create_date desc">
+                <field name="company_currency" column_invisible="1"/>
+                <field name="create_date" string="Form Date" widget="datetime" options="{'show_time': false}"/>
+                <field name="name" string="Consultation" class="fw-bold"/>
+                <field name="partner_id" string="Client"/>
+                <field name="phone" string="Phone" optional="show"/>
+                <field name="project_type_id" string="Case Type" optional="show"/>
+                <field name="source_id" string="Source" optional="show"/>
+                <field name="tag_ids" string="Expected Services" widget="many2many_tags" optional="hide"
+                       options="{'color_field': 'color'}"/>
+                <field name="expected_revenue" string="Estimated Service Fee" widget="monetary" optional="hide"
+                       options="{'currency_field': 'company_currency'}"/>
+                <field name="user_id" string="Received By" widget="many2one_avatar_user" optional="show"/>
+                <field name="stage_id" string="Stage" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="consult_view_search" model="ir.ui.view">
+        <field name="name">land.consult.search</field>
+        <field name="model">crm.lead</field>
+        <field name="priority">200</field>
+        <field name="arch" type="xml">
+            <search string="Consultations">
+                <field name="name" string="Consultation, client or party"
+                       filter_domain="['|', '|', '|', '|', '|', ('name', 'ilike', self), ('partner_id', 'ilike', self),
+                           ('party_ids.partner_id', 'ilike', self), ('party_ids.contact_name', 'ilike', self),
+                           ('project_id.party_ids.partner_id', 'ilike', self), ('project_id.party_ids.contact_name', 'ilike', self)]"/>
+                <field name="partner_id" string="Client" operator="child_of"/>
+                <field name="phone" string="Phone" filter_domain="[('phone_mobile_search', 'ilike', self)]"/>
+                <field name="project_type_id" string="Case Type"/>
+                <field name="user_id" string="Received By"/>
+                <field name="source_id" string="Source"/>
+                <filter name="my_consultations" string="Received by Me" domain="[('user_id', '=', uid)]"/>
+                <separator/>
+                <filter name="ongoing" string="In Progress" domain="[('stage_id.is_won', '=', False)]"/>
+                <filter name="engaged" string="Engaged" domain="[('stage_id.is_won', '=', True)]"/>
+                <filter name="not_engaged" string="Not Engaged" domain="[('active', '=', False)]"/>
+                <separator/>
+                <filter name="form_date" string="Form Date" date="create_date"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_by_stage" string="Stage" context="{'group_by': 'stage_id'}"/>
+                    <filter name="group_by_user" string="Received By" context="{'group_by': 'user_id'}"/>
+                    <filter name="group_by_type" string="Case Type" context="{'group_by': 'project_type_id'}"/>
+                    <filter name="group_by_source" string="Source" context="{'group_by': 'source_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="consult_action" model="ir.actions.act_window">
+        <field name="name">Consultations</field>
+        <field name="res_model">crm.lead</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('type', '=', 'opportunity')]</field>
+        <field name="context">{'default_type': 'opportunity', 'land_ui': True}</field>
+        <field name="search_view_id" ref="consult_view_search"/>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'kanban', 'view_id': ref('consult_view_kanban')}),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('consult_view_list')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('consult_view_form')})]"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Record the first consultation</p>
+            <p>What the client needs, how to reach them and who is involved. Open the case when they engage you.</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_land_consult" name="Consultations" parent="menu_land_root" action="consult_action" sequence="10"/>
 </odoo>
