@@ -47,7 +47,8 @@ class ResCompany(models.Model):
 
     def _get_twm_account(self):
         self.ensure_one()
-        account = self.twm_account_id
+        # sudo：帳號只有系統管理員讀得到，但轉錄是以同仁自己的身分執行
+        account = self.sudo().twm_account_id
         if not account or not account.active:
             raise UserError(_('Please choose a Taiwan Mobile account in Settings > To-Do.'))
         return account

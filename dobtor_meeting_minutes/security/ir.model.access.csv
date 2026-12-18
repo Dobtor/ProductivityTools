@@ -25,3 +25,4 @@ access_note_glossary_term_user,note.glossary.term.user,model_note_glossary_term,
 access_note_meeting_item_user,note.meeting.item.user,model_note_meeting_item,base.group_user,1,1,1,1
 access_note_meeting_item_update_wizard_user,note.meeting.item.update.wizard.user,model_note_meeting_item_update_wizard,base.group_user,1,1,1,1
 access_note_interactive_page_system,note.interactive.page.system,model_note_interactive_page,base.group_system,1,1,1,1
+access_note_transcribe_usage_manager,note.transcribe.usage.manager,model_note_transcribe_usage,dobtor_mail_activity.group_activity_manager,1,0,0,0

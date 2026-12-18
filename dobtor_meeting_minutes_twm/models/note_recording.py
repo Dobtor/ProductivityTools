@@ -41,6 +41,11 @@ _ERROR_CODES = {
 class NoteRecording(models.Model):
     _inherit = 'note.recording'
 
+    def _get_transcription_model_code(self, provider):
+        if provider == 'twm':
+            return self._get_transcription_company().twm_asr_model_name
+        return super()._get_transcription_model_code(provider)
+
     def _transcribe_twm(self):
         """台灣大 ASR — 上傳音檔建立任務 → 輪詢 → 取回含時間的段落。"""
         self.ensure_one()

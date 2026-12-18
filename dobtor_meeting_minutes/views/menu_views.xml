@@ -67,6 +67,13 @@
               groups="dobtor_mail_activity.group_activity_manager"
               sequence="90"/>
 
+    <menuitem id="menu_meeting_minutes_usage"
+              name="Transcription Usage"
+              parent="menu_notebook_root"
+              action="action_note_transcribe_usage"
+              groups="dobtor_mail_activity.group_activity_manager"
+              sequence="89"/>
+
     <menuitem id="menu_meeting_minutes_jobs"
               name="Transcription Jobs"
               parent="menu_notebook_root"

@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- 預設顯示的七欄＝台灣大「使用量明細」的格式與順序；「匯出全部」只輸出顯示中的欄位 -->
+    <record id="view_note_transcribe_usage_list" model="ir.ui.view">
+        <field name="name">note.transcribe.usage.list</field>
+        <field name="model">note.transcribe.usage</field>
+        <field name="arch" type="xml">
+            <list create="false" edit="false" delete="false">
+                <field name="user_email"/>
+                <field name="title"/>
+                <field name="model_code"/>
+                <field name="result" widget="badge"
+                       decoration-success="result == 'success'"
+                       decoration-danger="result == 'failed'"/>
+                <field name="audio_duration" sum="Total"/>
+                <field name="used_date"/>
+                <field name="used_at"/>
+                <field name="provider" optional="hide"/>
+                <field name="user_id" optional="hide"/>
+                <field name="note_id" optional="hide"/>
+                <field name="failure_reason" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_note_transcribe_usage_search" model="ir.ui.view">
+        <field name="name">note.transcribe.usage.search</field>
+        <field name="model">note.transcribe.usage</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="title"/>
+                <field name="user_email"/>
+                <field name="user_id"/>
+                <field name="note_id"/>
+                <field name="model_code"/>
+                <filter name="filter_success" string="Successes" domain="[('result', '=', 'success')]"/>
+                <filter name="filter_failed" string="Failures" domain="[('result', '=', 'failed')]"/>
+                <separator/>
+                <filter name="filter_used_date" string="Usage Date" date="used_date"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_user" string="User" context="{'group_by': 'user_id'}"/>
+                    <filter name="group_provider" string="Provider" context="{'group_by': 'provider'}"/>
+                    <filter name="group_model" string="Model Code" context="{'group_by': 'model_code'}"/>
+                    <filter name="group_result" string="Usage Status" context="{'group_by': 'result'}"/>
+                    <filter name="group_month" string="Month" context="{'group_by': 'used_date:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_note_transcribe_usage_pivot" model="ir.ui.view">
+        <field name="name">note.transcribe.usage.pivot</field>
+        <field name="model">note.transcribe.usage</field>
+        <field name="arch" type="xml">
+            <pivot>
+                <field name="user_id" type="row"/>
+                <field name="used_date" interval="month" type="col"/>
+                <field name="audio_duration" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="action_note_transcribe_usage" model="ir.actions.act_window">
+        <field name="name">Transcription Usage</field>
+        <field name="res_model">note.transcribe.usage</field>
+        <field name="view_mode">list,pivot</field>
+        <field name="search_view_id" ref="view_note_transcribe_usage_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No transcription usage yet</p>
+            <p>Every transcription attempt is kept here permanently, even after the recording is deleted.</p>
+        </field>
+    </record>
+
+</odoo>

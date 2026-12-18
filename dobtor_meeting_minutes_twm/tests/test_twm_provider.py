@@ -4,7 +4,7 @@
 import base64
 from unittest.mock import patch
 
-from odoo.tests.common import TransactionCase, tagged
+from odoo.tests.common import TransactionCase, new_test_user, tagged
 
 from odoo.addons.dobtor_meeting_minutes.models.note_recording import TranscribeError
 from odoo.addons.dobtor_twm_speech.services.asr_client import TwmAsrClient, TwmError
@@ -170,3 +170,20 @@ class TestTwmProvider(TransactionCase):
 
     def test_client_class_used(self):
         self.assertIsInstance(self.account._asr_client(), TwmAsrClient)
+
+    def test_plain_user_can_transcribe(self):
+        """帳號只有系統管理員讀得到；一般同仁轉錄時不可因此被擋"""
+        user = new_test_user(self.env, login='twm_plain', groups='base.group_user')
+        self.note.user_id = user
+        self.env.invalidate_all()
+        with patch(f'{CLIENT}.create_task', return_value=1), \
+                patch(f'{CLIENT}.get_task', return_value={'status': 3}), \
+                patch(f'{CLIENT}.get_segments', return_value=[]), \
+                patch(f'{CLIENT}.delete_task'):
+            self.assertEqual(self.recording.with_user(user)._transcribe_twm(), [])
+
+    def test_usage_records_model(self):
+        self.env['note.transcribe.log'].create({
+            'recording_id': self.recording.id, 'provider': 'twm', 'state': 'success', 'audio_duration': 5})
+        usage = self.env['note.transcribe.usage'].search([('recording_id', '=', self.recording.id)])
+        self.assertEqual(usage.model_code, 'bronci-e-model-taigi-20260301')

@@ -151,6 +151,13 @@ class NoteRecording(models.Model):
         self.ensure_one()
         return self.transcription_provider or self._get_transcription_company().transcription_provider or False
 
+    def _get_transcription_model_code(self, provider):
+        """服務商使用的模型代號（記在用量明細）。服務商模組覆寫自己的那一個。"""
+        self.ensure_one()
+        if provider == 'whisperx':
+            return self._get_transcription_company().transcription_model_size or 'large-v3'
+        return {'assemblyai': 'universal-3-pro', 'whisper': 'whisper-1'}.get(provider, False)
+
     @api.depends('record_start')
     def _compute_name(self):
         for rec in self:
@@ -204,7 +211,7 @@ class NoteRecording(models.Model):
 
     def _format_error_summary(self, log):
         parts = []
-        provider_label = dict(log._fields['provider'].selection).get(log.provider) if log.provider else None
+        provider_label = dict(self._selection_transcription_provider()).get(log.provider)
         if provider_label:
             parts.append(f'[{provider_label}]')
         state_label = dict(log._fields['state'].selection).get(log.state, log.state)
