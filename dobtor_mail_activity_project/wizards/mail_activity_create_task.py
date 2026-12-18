@@ -67,7 +67,8 @@ class MailActivityCreateWizard(models.TransientModel):
         if ids:
             project = candidates.filtered(lambda p: p.id == res.get('project_id')) or candidates[:1]
         else:
-            project = self.env['project.project'].browse(res.get('project_id')).exists()._filtered_access('read')
+            project = self.env['project.project'].browse(
+                res.get('project_id') or self._active_document_project().id).exists()._filtered_access('read')
         task = self.env['project.task'].browse(res.get('task_id')).exists()
         if task.project_id != project:
             task = project._current_step() if project else task.browse()
@@ -82,6 +83,14 @@ class MailActivityCreateWizard(models.TransientModel):
         }
         res.update({name: value for name, value in values.items() if name in fields_list})
         return res
+
+    @api.model
+    def _active_document_project(self):
+        """開啟視窗的單據（任務或專案）所屬的專案。視窗要先帶出來，使用者清空才有意義。"""
+        model, res_id = self.env.context.get('active_model'), self.env.context.get('active_id')
+        if model not in ('project.task', 'project.project') or not res_id:
+            return self.env['project.project']
+        return self.env['mail.activity'].sudo()._project_from_res(model, res_id)
 
     @api.model
     def _delegation_user(self, project, task):
@@ -124,9 +133,26 @@ class MailActivityCreateWizard(models.TransientModel):
             return self.task_id
         project = self.project_id
         if not project and self.delegation_mode == 'open':
-            return super()._get_applied_on_records()
+            records = super()._get_applied_on_records()
+            opened_with = self._active_document_project().with_env(self.env)
+            if records._name in ('project.task', 'project.project') and opened_with._filtered_access('read'):
+                # 視窗原本帶著專案，是使用者清空的：建立不掛單據的待辦。看不到專案的人沒得清，照原本的
+                return self.env['mail.activity'].browse()
+            return records
         # 一般專案使用者不能在專案上排活動；改成不掛單據、只記專案，下一步一樣算得到
         return project if project.has_access('write') else self.env['mail.activity'].browse()
+
+    def _delegation_drop_origin(self):
+        """改選或清空專案後，拿掉開窗單據帶來的歸屬。
+
+        裝了服務支援時，歸屬會優先決定待辦掛在哪裡、屬於哪個專案，而交辦視窗看不到那些欄位。
+        """
+        origin = (self.env.context.get('active_model'), self.env.context.get('active_id'))
+        target = self.task_id or self.project_id
+        cleared = not target and origin[0] in ('project.task', 'project.project')
+        if cleared or (target and (target._name, target.id) != origin):
+            self.write({name: False for name in (
+                'helpdesk_scope', 'helpdesk_scope_filter', 'helpdesk_extra') if name in self._fields})
 
     def action_create_todo(self):
         self.ensure_one()
@@ -137,7 +163,11 @@ class MailActivityCreateWizard(models.TransientModel):
         if not listed or (self.task_id and self.task_id.project_id != self.project_id):
             # 畫面的選單已經限制過，這裡是最後一道檢查
             raise UserError(_("The selection does not match. Close this window and open it again."))
-        return super(MailActivityCreateWizard, self.with_env(self._delegation_env())).action_create_todo()
+        self._delegation_drop_origin()
+        context = {  # 開窗時的預設專案不可再套用到新待辦，否則清空或改選後又被填回來
+            key: value for key, value in self._delegation_env().context.items()
+            if key not in ('default_project_id', 'default_task_id')}
+        return super(MailActivityCreateWizard, self.with_context(context)).action_create_todo()
 
 
 class ProjectProject(models.Model):

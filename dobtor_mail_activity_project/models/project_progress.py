@@ -8,6 +8,7 @@
 - 跨日由每日排程更新。
 """
 import logging
+from collections import defaultdict
 from datetime import datetime
 
 import psycopg2
@@ -86,7 +87,17 @@ class ProjectTask(models.Model):
         names = [name for name in ('stage_id', 'state', 'progress', 'progress_date')
                  if name in vals and name in self._fields]
         before = [(task, [task[name] for name in names]) for task in self.sudo()] if names else []
+        # 換專案時子任務會跟著走（由 ORM 計算，不會進到它們的 write），所以連同子任務一起比對
+        branch = self.env['project.task']
+        if {'project_id', 'parent_id'} & vals.keys():
+            branch = branch.sudo().with_context(active_test=False).search([('id', 'child_of', self.ids)])
+        projects = {task.id: task.project_id.id for task in branch}
         result = super().write(vals)
+        branch = branch.filtered(lambda task: task.project_id.id != projects[task.id])
+        if branch:
+            activities = self.env['mail.activity'].sudo().with_context(active_test=False).search(
+                [('res_model', '=', 'project.task'), ('res_id', 'in', branch.ids)])
+            activities._project_follow_document({a.id: projects[a.res_id] for a in activities})
         moved = self.env['project.task'].sudo().union(
             *(task for task, values in before if [task[name] for name in names] != values))
         moved.project_id._progress_touch()
@@ -482,9 +493,65 @@ class MailActivity(models.Model):
                 # 提報（有裝服務支援時）：is_helpdesk 由歸屬計算出來
                 'is_helpdesk', 'helpdesk_scope'}
 
+    # ===== 專案欄位以文件為準 =====
+    # 下一步看文件，依專案分組與權限看 project_id；兩者不一致時，待辦會同時出現在兩個專案。
+    # - 掛在任務（任務有專案）或專案上：project_id 一律等於文件的專案，直接改成別的會被改回來。
+    # - 換文件：原本的專案是由舊文件帶來的，就換成新文件的，新文件沒有專案就清空；自己填的保留。
+    # - 任務換專案：任務與子任務上的待辦（含已完成）跟著走。
+    # 原本沒有填專案的不主動補（_project_fill_empty），既有客戶的清單與分組不變。提報有自己的歸屬，不處理。
+
+    @api.model
+    def _project_fill_empty(self):
+        """專案欄位空白時，要不要也填上文件的專案。"""
+        return False
+
+    def _document_projects(self):
+        """{待辦 id: 文件的專案 id 或 False}"""
+        activities = self.sudo()
+        tasks = self.env['project.task'].sudo().browse(
+            [a.res_id for a in activities if a.res_model == 'project.task' and a.res_id]).exists()
+        projects = {('project.task', task.id): task.project_id.id for task in tasks}
+        for activity in activities:
+            key = (activity.res_model, activity.res_id)
+            if key not in projects:
+                project = activity._project_from_res(*key) if all(key) else False
+                projects[key] = project.id if project else False
+        return {activity.id: projects[activity.res_model, activity.res_id] for activity in activities}
+
+    def _project_set(self, values):
+        """values：{待辦 id: 專案 id 或 False}，只寫有變的。"""
+        groups = defaultdict(list)
+        for activity in self.sudo():
+            if activity.id in values and activity.project_id.id != values[activity.id]:
+                groups[values[activity.id]].append(activity.id)
+        for project_id, ids in groups.items():
+            self.browse(ids).sudo().with_context(project_following=True).write({'project_id': project_id})
+
+    def _project_align(self):
+        """掛在任務或專案上，專案欄位卻不是文件的專案：改成文件的。"""
+        on_project = self.sudo().filtered(lambda a: a.res_model in ('project.task', 'project.project')
+                                          and not a._progress_is_report()
+                                          and (a.project_id or self._project_fill_empty()))
+        on_project._project_set({key: value for key, value in on_project._document_projects().items() if value})
+
+    def _project_follow_document(self, old_projects):
+        """文件或文件的專案剛改變。old_projects：{待辦 id: 文件原本的專案 id}。"""
+        values = {}
+        documents = self._document_projects()
+        for activity in self.sudo():
+            if activity._progress_is_report():
+                continue
+            current, new = activity.project_id.id, documents[activity.id]
+            if new and (current or self._project_fill_empty()):
+                values[activity.id] = new
+            elif not new and current and current == old_projects[activity.id]:
+                values[activity.id] = False
+        self._project_set(values)
+
     @api.model_create_multi
     def create(self, vals_list):
         activities = super().create(vals_list)
+        activities._project_align()
         activities._progress_update(activities._progress_projects())
         return activities
 
@@ -493,7 +560,15 @@ class MailActivity(models.Model):
             return super().write(vals)
         # 換專案時新舊都要更新，所以寫入前先記下來
         before = self._progress_projects()
-        result = super().write(vals)
+        following = self.env.context.get('project_following')
+        moving = not following and {'res_model_id', 'res_model', 'res_id', 'target_ref'} & vals.keys()
+        old_projects = self._document_projects() if moving else {}
+        # target_ref 會分兩次寫入模型與編號，中間的組合沒有意義，所以裡層不處理，最外層寫完再比對
+        result = super(MailActivity, self.with_context(project_following=True) if moving else self).write(vals)
+        if moving and 'project_id' not in vals:
+            self._project_follow_document(old_projects)
+        elif not following and (moving or 'project_id' in vals):
+            self._project_align()
         projects = self._progress_projects()
         self._progress_update(before | projects)
         if vals.get('done_date'):
