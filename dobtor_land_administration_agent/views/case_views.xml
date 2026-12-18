@@ -97,7 +97,7 @@
                         </page>
                         <page name="todos" string="To-dos">
                             <field name="case_todo_ids" readonly="1"
-                                   context="{'land_ui': True, 'form_view_ref': 'dobtor_land_administration_agent.todo_view_form'}">
+                                   context="{'land_ui': True, 'form_view_ref': 'dobtor_land_administration_agent.land_todo_view_form'}">
                                 <list>
                                     <field name="summary" string="What to Do"/>
                                     <field name="step_label" string="Step"/>
