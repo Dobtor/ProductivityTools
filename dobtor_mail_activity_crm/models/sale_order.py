@@ -73,8 +73,8 @@ class SaleOrder(models.Model):
                         'Sales order %(order)s is associated with project "%(so_project)s", '
                         'which differs from current project "%(lead_project)s".',
                         order=order.name,
-                        so_project=so_project.display_name,
-                        lead_project=lead.project_id.display_name,
+                        so_project=lead._project_name_for_note(so_project),
+                        lead_project=lead._project_name_for_note(lead.project_id),
                     ),
                     message_type='comment',
                     subtype_xmlid='mail.mt_note',
