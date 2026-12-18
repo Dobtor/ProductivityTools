@@ -273,8 +273,10 @@ class ResPartner(models.Model):
             return super().action_view_related_projects()
         self.ensure_one()
         action = self.env['ir.actions.act_window']._for_xml_id(MODULE + '.party_action')
+        title = _("%(name)s's Related Cases", name=self.display_name)
         action.update({
-            'name': _("%(name)s's Related Cases", name=self.display_name),
+            'name': title,
+            'display_name': title,  # 麵包屑優先用 display_name
             'domain': self._party_domain(),
             'context': {'land_ui': True},
         })

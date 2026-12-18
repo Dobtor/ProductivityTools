@@ -36,7 +36,7 @@
                             <field name="milestone_name" string="Installment / Milestone"
                                    help="Steps with the same name share one installment."/>
                             <field name="basis" string="Counted From"/>
-                            <field name="offset_days" string="Working Days After"/>
+                            <field name="offset_days" string="Working Days After" width="110px"/>
                             <field name="step_role" string="In Charge" help="Who is in charge of the step."/>
                             <field name="duration_days" string="Working Days"/>
                             <field name="todo_count" string="To-dos" sum="Total"/>

@@ -26,8 +26,10 @@ class ResPartner(models.Model):
         self.ensure_one()
         action = self.env['ir.actions.act_window']._for_xml_id(
             'dobtor_mail_activity_project.project_party_action')
+        title = _("%(name)s's Related Projects", name=self.display_name)
         action.update({
-            'name': _("%(name)s's Related Projects", name=self.display_name),
+            'name': title,
+            'display_name': title,  # 麵包屑優先用 display_name
             'domain': self._party_domain(),
             'context': {'search_default_group_by_stage': 1},
         })
