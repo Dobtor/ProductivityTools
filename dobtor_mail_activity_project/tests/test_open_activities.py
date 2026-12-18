@@ -96,6 +96,16 @@ class TestOpenActivities(TransactionCase):
         self.assertEqual(len(arch.xpath('/list/header')), 1, '多個 header 時只有最後一個會顯示')
         self.assertFalse(arch.xpath("/list/header/button[@display='always']"), '沒勾選任務時不出現按鈕')
 
+    def test_add_button_is_for_project_users(self):
+        employee = new_test_user(self.env, 'open_todo_employee', groups='base.group_user', email='ote@example.com')
+        view_id = self.env.ref('project.view_task_tree2').id
+
+        def button(user):
+            arch = self.env['project.task'].with_user(user).get_view(view_id, 'list')['arch']
+            return bool(etree.fromstring(arch).xpath("//button[@name='action_create_activity_on_selection']"))
+        self.assertTrue(button(self.user))
+        self.assertFalse(button(employee), '一般員工的任務清單不變')
+
 
 @tagged('post_install', '-at_install')
 class TestAddTodoAcrossProjects(TransactionCase):

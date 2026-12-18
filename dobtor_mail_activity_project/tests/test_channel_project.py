@@ -2,7 +2,9 @@
 
 from odoo.exceptions import AccessError
 from odoo.fields import Command
+from odoo.tests import Form
 from odoo.tests.common import TransactionCase, new_test_user, tagged
+from odoo.tools.safe_eval import safe_eval
 
 
 @tagged('post_install', '-at_install')
@@ -163,6 +165,31 @@ class TestChannelProject(TransactionCase):
         private = self._channel(self.colleague)
         with self.assertRaises(AccessError):
             self.p1.with_user(self.manager).write({'channel_ids': [Command.link(private.id)]})
+
+    # ---------------- 沒有使用時畫面不變 ----------------
+    def _form_visible(self, channel):
+        """(連結專案, 建議專案) 在頻道設定表單上看不看得到。"""
+        form = Form(channel.with_user(self.staff), view='mail.discuss_channel_view_form')
+        values = dict(form._get_eval_context())
+        arch = form._view['tree']
+        nodes = (arch.xpath("//field[@name='project_ids']")[0], arch.xpath("//group[@name='suggested_projects']")[0])
+        return tuple(not safe_eval(node.get('invisible') or 'False', values) for node in nodes)
+
+    def test_hidden_until_used(self):
+        self.env['dobtor.project.type'].search([]).active = False
+        channel = self._channel(self.colleague, self.customer)
+        self.assertTrue(channel.suggested_project_ids)
+        self.assertEqual(self._form_visible(channel), (False, False), '沒有專案類型、也沒有連結')
+        channel.project_ids = self.p1
+        self.assertEqual(self._form_visible(channel), (True, True), '這個頻道已有連結')
+        other = self._channel(self.customer)
+        self.assertEqual(self._form_visible(other), (False, False), '別的頻道不受影響')
+        project_type = self.env['dobtor.project.type'].create({'name': 'T'})
+        self.env.invalidate_all()
+        self.assertEqual(self._form_visible(other), (True, True), '公司有使用專案類型')
+        project_type.active = False
+        self.env.invalidate_all()
+        self.assertEqual(self._form_visible(other), (False, False), '停用的類型不算')
 
     # ---------------- 建議 ----------------
     def test_suggestions_need_a_single_customer(self):

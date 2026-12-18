@@ -25,6 +25,15 @@ class DiscussChannel(models.Model):
         help='Ongoing projects of the only customer in this conversation.',
     )
 
+    show_project_links = fields.Boolean(compute='_compute_show_project_links')
+
+    @api.depends('project_ids')
+    def _compute_show_project_links(self):
+        """沒有使用專案類型、這個頻道也沒有連結時，頻道設定維持原樣。"""
+        in_use = self.env['dobtor.project.type']._is_in_use()
+        for channel in self:
+            channel.show_project_links = in_use or bool(channel.project_ids)
+
     @api.depends('channel_member_ids.partner_id', 'project_ids')
     def _compute_suggested_project_ids(self):
         Project = self.env['project.project']
