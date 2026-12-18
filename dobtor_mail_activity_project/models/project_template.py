@@ -155,9 +155,12 @@ class ProjectProject(models.Model):
                 'offset_days': offset,
             }))
             prev_end = end
+        name = self.project_type_id.name or _('Step Template')
+        if self.privacy_visibility != 'followers':
+            # 範本所有同仁都看得到：僅受邀者可見的專案不可把編號或名稱寫進去
+            name = _('%(type)s (saved from %(project)s)', type=name, project=self.project_ref or self.name)
         template = self.env['dobtor.project.template'].create({
-            'name': _('%(type)s (saved from %(project)s)',
-                      type=self.project_type_id.name or _('Step Template'), project=self.project_ref or self.name),
+            'name': name,
             'project_type_id': self.project_type_id.id,
             'line_ids': commands,
         })
