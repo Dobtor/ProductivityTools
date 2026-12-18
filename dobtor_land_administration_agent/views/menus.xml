@@ -1,3 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
+    <!-- 只放根選單與「設定」；各畫面的選單寫在自己的視圖檔。
+         首頁＝順序最前面的「需要處理」（5）。諮詢 10、案件 20、每週待辦 30、關係人 40、設定 90 -->
+    <menuitem id="menu_land_root" name="Land Cases" sequence="23" groups="group_land_user"/>
+    <menuitem id="menu_land_config" name="Configuration" parent="menu_land_root" sequence="90" groups="group_land_manager"/>
 </odoo>

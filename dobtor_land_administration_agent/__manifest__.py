@@ -33,13 +33,13 @@ Advanced Activity Management modules; this module only adds the land office laye
         'data/sources.xml',
         'data/lost_reasons.xml',
         'data/services.xml',
+        'views/menus.xml',
         'views/consult_views.xml',
         'views/case_views.xml',
         'views/step_views.xml',
         'views/todo_views.xml',
         'views/party_views.xml',
         'views/template_views.xml',
-        'views/menus.xml',
     ],
     'assets': {
         'web.assets_backend': [
