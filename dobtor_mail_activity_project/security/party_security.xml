@@ -1,3 +1,88 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
+    <record id="access_dobtor_project_type_user" model="ir.model.access">
+        <field name="name">dobtor.project.type.user</field>
+        <field name="model_id" ref="model_dobtor_project_type"/>
+        <field name="group_id" ref="base.group_user"/>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="access_dobtor_project_type_manager" model="ir.model.access">
+        <field name="name">dobtor.project.type.manager</field>
+        <field name="model_id" ref="model_dobtor_project_type"/>
+        <field name="group_id" ref="project.group_project_manager"/>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="True"/>
+    </record>
+    <record id="access_project_party_role_user" model="ir.model.access">
+        <field name="name">project.party.role.user</field>
+        <field name="model_id" ref="model_project_party_role"/>
+        <field name="group_id" ref="base.group_user"/>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="access_project_party_role_manager" model="ir.model.access">
+        <field name="name">project.party.role.manager</field>
+        <field name="model_id" ref="model_project_party_role"/>
+        <field name="group_id" ref="project.group_project_manager"/>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="True"/>
+    </record>
+    <record id="access_project_party_user" model="ir.model.access">
+        <field name="name">project.party.user</field>
+        <field name="model_id" ref="model_project_party"/>
+        <field name="group_id" ref="base.group_user"/>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="access_project_party_project_user" model="ir.model.access">
+        <field name="name">project.party.project.user</field>
+        <field name="model_id" ref="model_project_party"/>
+        <field name="group_id" ref="project.group_project_user"/>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="True"/>
+    </record>
+
+    <!-- 關係人的可見範圍跟著專案：看不到機密專案（受邀成員）的人，也看不到該專案的關係人。
+         條件與 project.project 原生規則相同；記錄規則的 domain 以 sudo 計算，不會自動套用專案規則，所以要寫明。
+
+         給 CRM 橋接模組擴充 lead_id 時：
+         * 「看得到專案，或看得到來源諮詢」用群組規則表達。同一使用者的群組規則彼此是 OR，
+           所以 CRM 只要新增自己的群組規則（例如業務：lead_id.user_id 是自己），不必改這裡的規則。
+         * 這裡的群組規則一律要求 project_id 有值，尚未立案的諮詢關係人不會因此被所有員工看到。
+         * 多公司規則是全域規則，彼此是 AND，所以沒有專案的列要放行，由 CRM 另加諮詢的公司條件。 -->
+    <record id="project_party_comp_rule" model="ir.rule">
+        <field name="name">Related Party: multi-company</field>
+        <field name="model_id" ref="model_project_party"/>
+        <field name="domain_force">['|', ('project_id', '=', False), ('project_id.company_id', 'in', company_ids + [False])]</field>
+    </record>
+    <record id="project_party_visibility_rule" model="ir.rule">
+        <field name="name">Related Party: employees: follow required for follower-only projects</field>
+        <field name="model_id" ref="model_project_party"/>
+        <field name="domain_force">[
+            ('project_id', '!=', False),
+            '|',
+                ('project_id.privacy_visibility', '!=', 'followers'),
+                ('project_id.message_partner_ids', 'in', [user.partner_id.id]),
+        ]</field>
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+    <record id="project_party_manager_rule" model="ir.rule">
+        <field name="name">Related Party: project manager: see all project parties</field>
+        <field name="model_id" ref="model_project_party"/>
+        <field name="domain_force">[('project_id', '!=', False)]</field>
+        <field name="groups" eval="[(4, ref('project.group_project_manager'))]"/>
+    </record>
 </odoo>

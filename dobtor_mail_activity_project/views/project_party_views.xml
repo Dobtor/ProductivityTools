@@ -1,3 +1,148 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
+    <!-- ==================== 專案類型 ==================== -->
+    <record id="dobtor_project_type_view_list" model="ir.ui.view">
+        <field name="name">dobtor.project.type.list</field>
+        <field name="model">dobtor.project.type</field>
+        <field name="arch" type="xml">
+            <list default_group_by="group_name">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="group_name" optional="show"/>
+                <field name="role_ids" widget="many2many_tags" optional="show"/>
+                <field name="project_count"/>
+            </list>
+        </field>
+    </record>
+    <record id="dobtor_project_type_view_form" model="ir.ui.view">
+        <field name="name">dobtor.project.type.form</field>
+        <field name="model">dobtor.project.type</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <field name="active" invisible="1"/>
+                    <group name="main">
+                        <group>
+                            <field name="name"/>
+                            <field name="group_name"/>
+                        </group>
+                        <group>
+                            <field name="role_ids" widget="many2many_tags"/>
+                            <field name="project_count"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="dobtor_project_type_view_search" model="ir.ui.view">
+        <field name="name">dobtor.project.type.search</field>
+        <field name="model">dobtor.project.type</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="group_name"/>
+                <filter name="inactive" string="Archived" domain="[('active', '=', False)]"/>
+                <filter name="group_by_category" string="Category" context="{'group_by': 'group_name'}"/>
+            </search>
+        </field>
+    </record>
+    <record id="dobtor_project_type_action" model="ir.actions.act_window">
+        <field name="name">Project Types</field>
+        <field name="res_model">dobtor.project.type</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- ==================== 關係人角色 ==================== -->
+    <record id="project_party_role_view_list" model="ir.ui.view">
+        <field name="name">project.party.role.list</field>
+        <field name="model">project.party.role</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="code" optional="hide"/>
+                <field name="active" widget="boolean_toggle"/>
+            </list>
+        </field>
+    </record>
+    <record id="project_party_role_view_search" model="ir.ui.view">
+        <field name="name">project.party.role.search</field>
+        <field name="model">project.party.role</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <filter name="inactive" string="Archived" domain="[('active', '=', False)]"/>
+            </search>
+        </field>
+    </record>
+    <record id="project_party_role_action" model="ir.actions.act_window">
+        <field name="name">Related Party Roles</field>
+        <field name="res_model">project.party.role</field>
+        <field name="view_mode">list</field>
+    </record>
+
+    <menuitem id="menu_dobtor_project_type" name="Project Types" parent="project.menu_project_config"
+              action="dobtor_project_type_action" groups="project.group_project_manager" sequence="30"/>
+    <menuitem id="menu_project_party_role" name="Related Party Roles" parent="project.menu_project_config"
+              action="project_party_role_action" groups="project.group_project_manager" sequence="31"/>
+
+    <!-- ==================== 專案 ==================== -->
+    <!-- 沒有建立專案類型、也沒填過這些欄位時全部隱藏（show_party_fields） -->
+    <record id="project_project_view_form_party" model="ir.ui.view">
+        <field name="name">project.project.form.party</field>
+        <field name="model">project.project</field>
+        <field name="inherit_id" ref="project.edit_project"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet//field[@name='partner_id']" position="before">
+                <field name="show_party_fields" invisible="1"/>
+                <field name="project_ref" invisible="not show_party_fields"/>
+                <field name="project_type_id" invisible="not show_party_fields" options="{'no_create': True}"/>
+            </xpath>
+            <xpath expr="//sheet//field[@name='user_id']" position="after">
+                <field name="assistant_id" widget="many2one_avatar_user" invisible="not show_party_fields"
+                       options="{'no_quick_create': True}"/>
+            </xpath>
+            <xpath expr="//page[@name='settings']" position="before">
+                <page name="related_parties" string="Related Parties" invisible="not show_party_fields">
+                    <field name="party_ids">
+                        <list editable="bottom">
+                            <field name="sequence" widget="handle"/>
+                            <field name="partner_id" required="not contact_name"/>
+                            <field name="contact_name" required="not partner_id"/>
+                            <field name="role_id" options="{'no_create': True, 'no_open': True}"/>
+                            <field name="note"/>
+                            <field name="phone"/>
+                            <field name="is_main"/>
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+    <record id="project_project_view_list_party" model="ir.ui.view">
+        <field name="name">project.project.list.party</field>
+        <field name="model">project.project</field>
+        <field name="inherit_id" ref="project.view_project"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='partner_id']" position="before">
+                <field name="project_ref" optional="hide"/>
+                <field name="project_type_id" optional="hide" options="{'no_create': True}"/>
+            </xpath>
+            <xpath expr="//field[@name='user_id']" position="after">
+                <field name="assistant_id" optional="hide" widget="many2one_avatar_user"/>
+            </xpath>
+        </field>
+    </record>
+    <record id="project_project_view_search_party" model="ir.ui.view">
+        <field name="name">project.project.search.party</field>
+        <field name="model">project.project</field>
+        <field name="inherit_id" ref="project.view_project_project_filter"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='name']" position="attributes">
+                <attribute name="filter_domain">['|', ('name', 'ilike', self), ('project_ref', 'ilike', self)]</attribute>
+            </xpath>
+        </field>
+    </record>
 </odoo>
