@@ -295,22 +295,23 @@ class ProjectProject(models.Model):
         """
         return SQL("""
             SELECT CASE WHEN a.res_model = 'project.project' THEN a.res_id
-                        ELSE COALESCE(t.project_id, a.project_id) END AS project_id, a.id, a.moment
+                        ELSE COALESCE(t.project_id, a.project_id) END AS project_id, a.id, a.moment, t.state
               FROM %s a LEFT JOIN project_task t ON a.res_model = 'project.task' AND t.id = a.res_id
         """, SQL.identifier(todo))
 
     @api.model
     def _progress_flush_links(self):
         self.env['mail.activity'].flush_model(['res_model', 'res_id', 'project_id', 'date_deadline', 'done_date'])
-        self.env['project.task'].flush_model(['project_id'])
+        self.env['project.task'].flush_model(['project_id', 'state'])
 
     def _progress_activity_links(self):
-        """這些專案的未完成待辦：(專案 id, 待辦 id, 到期日)。"""
+        """這些專案的未完成待辦：(專案 id, 待辦 id, 到期日)。已取消的任務不會再做，它的待辦不算。"""
         self._progress_flush_links()
         Activity = self.env['mail.activity'].sudo()
         return SQL(
             """ WITH todo AS MATERIALIZED %s, link AS (%s)
-                SELECT project_id, id, moment FROM link WHERE project_id = ANY(%s) """,
+                SELECT project_id, id, moment FROM link
+                 WHERE project_id = ANY(%s) AND state IS DISTINCT FROM '1_canceled' """,
             Activity._search(Activity._project_todo_domain()).subselect(
                 'id', 'res_model', 'res_id', 'project_id', 'date_deadline AS moment'),
             self._progress_links_sql('todo'), list(self.ids))

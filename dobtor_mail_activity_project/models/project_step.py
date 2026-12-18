@@ -11,6 +11,8 @@ from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 from odoo.tools.misc import clean_context
 
+from odoo.addons.project.models.project_task import CLOSED_STATES
+
 STARTED_STATES = ('doing', 'wait_customer', 'wait_third')
 
 
@@ -27,13 +29,65 @@ class ProjectTask(models.Model):
         help='Create the to-dos of the template when the previous step is completed.')
 
     def write(self, vals):
+        flow = self._step_flow_tasks() if {'stage_id', 'state'} & vals.keys() else self.browse()
+        if flow and self.env.context.get('skip_auto_complete') and vals == {'state': '1_done'}:
+            # 甘特圖在子任務全部完成時會自動完成上層；步驟要由人確認，而且不可略過待辦檢查
+            return (self - flow).write(vals) if self - flow else True
+        steps = flow.filtered(lambda task: not task._is_step_done())
+        steps._step_check_closing(vals)
         result = super().write(vals)
         # 使用者直接改階段也算開始，否則「完成步驟」按鈕不會出現；待辦不在這裡建立
         if vals.get('stage_id') and 'step_started' not in vals:
             if self.env['project.task.type'].browse(vals['stage_id']).sudo().step_state in STARTED_STATES:
                 # sudo：入口網站協作者可以搬任務，但不能讀寫這個內部欄位
                 self.sudo().filtered(lambda task: not task.step_started).step_started = True
+        steps._step_after_closing()
+        (flow - steps)._step_after_reopening(vals)
         return result
+
+    def _step_flow_tasks(self):
+        """專案有在用步驟流程的步驟。沒設定步驟狀態也沒套範本的一般任務不算，行為不變。"""
+        return self.sudo().filtered(
+            lambda task: task.project_id and not task.parent_id
+            and (task.activity_plan_id or any(task.project_id.type_ids.mapped('step_state')))
+        ).sudo(self.env.su)
+
+    def _step_check_closing(self, vals):
+        """直接拖到完成、或直接改成已完成，和「完成步驟」按鈕同一個條件。取消步驟不擋。"""
+        if not self or vals.get('state') == '1_canceled':
+            return
+        stage = self.env['project.task.type'].sudo().browse(vals.get('stage_id') or [])
+        if vals.get('state') == '1_done' or stage.step_state == 'done':
+            self._step_check_open_todos()
+
+    def _step_check_open_todos(self):
+        self.invalidate_recordset(['open_activity_count'])
+        for task in self:
+            if task.open_activity_count:
+                raise UserError(_(
+                    '"%(step)s" still has %(count)s open to-dos. Complete them first.',
+                    step=task.name, count=task.open_activity_count))
+
+    def _step_after_closing(self):
+        """步驟剛完成或取消：階段與狀態補成一致，並開始下一步。"""
+        # 入口網站協作者可以搬任務，但沒有權限建立下一步的待辦
+        closed = (self.sudo() if self.env.user.share else self).filtered(lambda task: task._is_step_done())
+        for task in closed:
+            if task.state != '1_canceled':
+                task._step_set_stage('done')
+                if task.state != '1_done':
+                    task.state = '1_done'
+        for project in closed.project_id:
+            project._current_step()._step_start()
+
+    def _step_after_reopening(self, vals):
+        """完成時階段與狀態會一起改，重新開啟也要一起，否則只改其中一個還是算完成。"""
+        for task in self.sudo() if self.env.user.share else self:
+            if 'state' in vals and task.state not in CLOSED_STATES and task.stage_id.step_state == 'done':
+                task._step_set_stage('doing')
+            elif vals.get('stage_id') and 'state' not in vals and task.state == '1_done' \
+                    and task.stage_id.step_state in ('todo', *STARTED_STATES):
+                task.state = '01_in_progress'
 
     # ===== 交辦範本 =====
 
@@ -149,11 +203,7 @@ class ProjectTask(models.Model):
         self.check_access('write')
         if self._is_step_done():
             return True
-        self.invalidate_recordset(['open_activity_count'])
-        if self.open_activity_count:
-            raise UserError(_(
-                '"%(step)s" still has %(count)s open to-dos. Complete them first.',
-                step=self.name, count=self.open_activity_count))
+        self._step_check_open_todos()
         self._step_set_stage('done')
         self.state = '1_done'
         # 只有步驟（第一層任務）完成才輪到下一步；完成子任務不影響

@@ -450,6 +450,71 @@ class TestProjectStep(TransactionCase):
         self.assertEqual(set(steps.mapped('state')), {'1_done'})
         self.assertFalse(self.project._current_step())
 
+    def _drag_case(self):
+        """套好範本的案件：(專案, 步驟, {步驟狀態: 階段})，用承辦身分。"""
+        self._wizard(todo_mode='turn').action_apply()
+        project = self.project.with_user(self.helper)
+        return project, project._step_tasks(), {stage.step_state: stage for stage in project.type_ids}
+
+    def _open_todos(self, task):
+        Activity = self.env['mail.activity']
+        return Activity.search([('res_model', '=', 'project.task'), ('res_id', '=', task.id)]
+                               + Activity._project_todo_domain())
+
+    def test_drag_to_done_is_blocked_by_open_todos(self):
+        _project, steps, stages = self._drag_case()
+        for vals in ({'stage_id': stages['done'].id}, {'state': '1_done'}):
+            with self.assertRaisesRegex(UserError, 'open to-dos'), self.cr.savepoint():
+                steps[0].write(vals)
+        self.assertFalse(steps[0]._is_step_done())
+
+    def test_drag_to_done_starts_next(self):
+        """拖到完成階段與直接改狀態，結果都和「完成步驟」按鈕相同。"""
+        project, steps, stages = self._drag_case()
+        for index, vals in enumerate(({'stage_id': stages['done'].id}, {'state': '1_done'})):
+            self._open_todos(steps[index]).sudo().unlink()
+            steps[index].write(vals)
+            self.assertEqual((steps[index].state, steps[index].stage_id), ('1_done', stages['done']))
+            self.assertEqual(project._current_step(), steps[index + 1])
+            self.assertTrue(steps[index + 1].step_started)
+            self.assertEqual(steps[index + 1].stage_id, stages['doing'])
+            self.assertEqual(len(self._open_todos(steps[index + 1])), [3, 1][index], '只建立一次')
+
+    def test_cancelled_step_hands_over(self):
+        """取消不必先做完待辦；它的待辦留著，但不再是專案的下一步。"""
+        project, steps, stages = self._drag_case()
+        left = self._open_todos(steps[0])
+        self.assertIn(project.next_activity_id, left)
+        steps[0].state = '1_canceled'
+        self.assertEqual(self._open_todos(steps[0]), left)
+        self.assertEqual(steps[1].stage_id, stages['doing'])
+        self.assertIn(project.next_activity_id, self._open_todos(steps[1]))
+        steps[0].state = '01_in_progress'  # 恢復後又算回來
+        self.assertIn(project.next_activity_id, left)
+
+    def test_reopen_either_way(self):
+        _project, steps, stages = self._drag_case()
+        step = steps[0]
+        self._open_todos(step).sudo().unlink()
+        for vals in ({'state': '01_in_progress'}, {'stage_id': stages['wait_customer'].id}):
+            step.action_step_done()
+            self.assertTrue(step._is_step_done())
+            step.write(vals)
+            self.assertFalse(step._is_step_done(), vals)
+            self.assertNotEqual(step.state, '1_done')
+        self.assertEqual(step.stage_id, stages['wait_customer'])
+
+    def test_plain_project_is_not_a_flow(self):
+        """沒有步驟狀態也沒有範本的一般專案：有待辦照樣可以完成任務，不會動到別的任務。"""
+        project = self.env['project.project'].create({'name': 'Plain', 'privacy_visibility': 'employees'})
+        stage = self.env['project.task.type'].create({'name': 'Any', 'project_ids': [Command.link(project.id)]})
+        first, second = self.env['project.task'].with_user(self.helper).create([
+            {'name': name, 'project_id': project.id, 'stage_id': stage.id} for name in ('A', 'B')])
+        first.activity_schedule('mail.mail_activity_data_todo', summary='Open')
+        first.state = '1_done'
+        self.assertEqual(first.stage_id, stage)
+        self.assertFalse(second.step_started)
+
     def test_all_todos_done_does_not_complete_step(self):
         steps = self._apply()
         for todo in self._todos(steps[0]):
@@ -498,6 +563,7 @@ class TestProjectStep(TransactionCase):
         self.assertEqual(child.state, '1_done')
         self.assertFalse(steps[1].step_started)
         self.assertEqual(steps[0].stage_id.step_state, 'doing')
+        self.assertFalse(steps[0]._is_step_done(), '子任務全部完成，步驟仍要由人確認（甘特圖會自動完成上層）')
 
     def test_plain_task_unchanged(self):
         """沒有用步驟的任務：改階段、完成都不受影響。"""
