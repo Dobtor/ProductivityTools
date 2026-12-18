@@ -54,6 +54,13 @@ class MailActivity(models.Model):
         for activity in self:
             activity.actual_hours = sum(activity.timesheet_ids.mapped('unit_amount'))
 
+    def read(self, fields=None, load='_classic_read'):
+        """聊天區（原生 _to_store）會讀取待辦的全部欄位；沒有工時權限的人讀到工時明細就出錯，
+        連帶打不開任何有待辦的單據。沒有指定欄位時略過工時明細。"""
+        if fields is None and not self.env['account.analytic.line'].has_access('read'):
+            fields = [name for name in self.check_field_access_rights('read', None) if name != 'timesheet_ids']
+        return super().read(fields, load=load)
+
     def _compute_hide_project_fields(self):
         hide = self.env.company.dobtor_activity_hide_project_fields
         for activity in self:
