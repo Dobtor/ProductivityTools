@@ -27,7 +27,7 @@ class ProgressCase(TransactionCase):
         cls.env.company.write({'dobtor_stall_days': 7, 'dobtor_due_soon_days': 3})
         cls.user, cls.other_user = (
             new_test_user(cls.env, login, groups='base.group_user,project.group_project_user',
-                          email='%s@example.com' % login, tz='Asia/Taipei')
+                          email='%s@example.com' % login, tz='Asia/Taipei', lang='en_US')
             for login in ('progress_user', 'progress_other'))
         # 把待辦直接掛在專案上需要專案的寫入權，一般專案使用者沒有；比照承辦人員另外給，仍不是管理員
         group = cls.env['res.groups'].create({'name': 'Project editors', 'users': [Command.link(cls.user.id)]})
