@@ -31,7 +31,8 @@ class ProjectTask(models.Model):
         # 使用者直接改階段也算開始，否則「完成步驟」按鈕不會出現；待辦不在這裡建立
         if vals.get('stage_id') and 'step_started' not in vals:
             if self.env['project.task.type'].browse(vals['stage_id']).sudo().step_state in STARTED_STATES:
-                self.filtered(lambda task: not task.step_started).step_started = True
+                # sudo：入口網站協作者可以搬任務，但不能讀寫這個內部欄位
+                self.sudo().filtered(lambda task: not task.step_started).step_started = True
         return result
 
     # ===== 交辦範本 =====
