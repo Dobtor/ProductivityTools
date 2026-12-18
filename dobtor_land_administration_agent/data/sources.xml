@@ -6,9 +6,7 @@
     <record id="source_02" model="utm.source" forcecreate="0">
         <field name="name">官方網站</field>
     </record>
-    <record id="source_03" model="utm.source" forcecreate="0">
-        <field name="name">Facebook</field>
-    </record>
+    <!-- Facebook 用原生的 utm.utm_source_facebook：來源名稱不可重複，再建一筆會變成「Facebook [2]」 -->
     <record id="source_04" model="utm.source" forcecreate="0">
         <field name="name">Google 搜尋</field>
     </record>

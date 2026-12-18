@@ -10,20 +10,25 @@ VISIT_PROPERTIES = [
     {'name': 'land_party_count', 'string': '當事人人數', 'type': 'integer', 'default': 0},
 ]
 
-# 原生階段：只移除沒有任何記錄在用的，使用中的保留給人工處理
-NATIVE_STAGES = [
-    ('crm.lead', 'crm.stage_lead1'), ('crm.lead', 'crm.stage_lead2'),
-    ('crm.lead', 'crm.stage_lead3'), ('crm.lead', 'crm.stage_lead4'),
-    ('project.project', 'project.project_project_stage_0'), ('project.project', 'project.project_project_stage_1'),
-    ('project.project', 'project.project_project_stage_2'), ('project.project', 'project.project_project_stage_3'),
-]
+# 原生階段：只處理沒有任何記錄在用的，使用中的保留給人工處理
+NATIVE_LEAD_STAGES = ['crm.stage_lead1', 'crm.stage_lead2', 'crm.stage_lead3', 'crm.stage_lead4']
+NATIVE_PROJECT_STAGES = [
+    'project.project_project_stage_0', 'project.project_project_stage_1',
+    'project.project_project_stage_2', 'project.project_project_stage_3']
+
+
+def _unused_stages(env, model, xmlids):
+    stages = [env.ref(xmlid, raise_if_not_found=False) for xmlid in xmlids]
+    Model = env[model].with_context(active_test=False)
+    return [stage for stage in stages if stage and not Model.search_count([('stage_id', '=', stage.id)], limit=1)]
 
 
 def post_init_hook(env):
-    for model, xmlid in NATIVE_STAGES:
-        stage = env.ref(xmlid, raise_if_not_found=False)
-        if stage and not env[model].with_context(active_test=False).search_count([('stage_id', '=', stage.id)], limit=1):
-            stage.unlink()
+    for stage in _unused_stages(env, 'crm.lead', NATIVE_LEAD_STAGES):
+        stage.unlink()
+    # 專案階段用封存，不可刪除：原生資料檔沒有 forcecreate="0"，刪掉的話專案模組一升級就會再建回來
+    for stage in _unused_stages(env, 'project.project', NATIVE_PROJECT_STAGES):
+        stage.active = False
     # 團隊已有自訂欄位時不覆蓋
     for team in env['crm.team'].with_context(active_test=False).search([]):
         if not team.lead_properties_definition:
