@@ -731,8 +731,9 @@ class TestProgressConcurrency(BaseCase):
         before = self._run(lambda env: triggers(env).ids)
         self.addCleanup(self._run, lambda env: triggers(env).filtered(lambda t: t.id not in before).unlink())
         with self.registry.cursor() as cr1:
-            self._env(cr1)['project.project'].browse(self.project_id).name = 'Long edit'
-            cr1.flush()
+            env1 = self._env(cr1)  # 要留住：交易只以弱參照記錄 env，被回收就沒有東西可寫，也就沒有鎖
+            env1['project.project'].browse(self.project_id).name = 'Long edit'
+            env1.flush_all()
             self._run(lambda env: self._done(env, 0))
         self.assertFalse(self._run(lambda env: env['mail.activity'].browse(self.todo_ids[0]).active))
         self.assertEqual(len(self._run(lambda env: triggers(env).ids)), len(before) + 1)
