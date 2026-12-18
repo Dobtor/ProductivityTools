@@ -17,9 +17,33 @@ msgstr ""
 
 #. module: dobtor_mail_activity_crm
 #. odoo-python
+#: code:addons/dobtor_mail_activity_crm/models/mail_activity.py:0
+#: code:addons/dobtor_mail_activity_crm/models/project_party.py:0
+msgid "%(name)s (Inquiry)"
+msgstr "%(name)s（諮詢）"
+
+#. module: dobtor_mail_activity_crm
+#. odoo-python
+#: code:addons/dobtor_mail_activity_crm/models/project_party.py:0
+msgid ""
+"%(name)s already has the role %(role)s in this inquiry. Choose another role "
+"or remove the duplicate line."
+msgstr "%(name)s 在這筆諮詢已經是「%(role)s」。請改選其他角色，或移除重複的一列。"
+
+#. module: dobtor_mail_activity_crm
+#. odoo-python
 #: code:addons/dobtor_mail_activity_crm/models/project_project.py:0
 msgid "%(name)s's Leads"
 msgstr "%(name)s 的線索"
+
+#. module: dobtor_mail_activity_crm
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_crm.crm_lead_view_form_inherit_productivity
+msgid ""
+"<span class=\"badge text-bg-light ms-2\" invisible=\"not "
+"project_is_shared\">Presales</span>"
+msgstr ""
+"<span class=\"badge text-bg-light ms-2\" invisible=\"not "
+"project_is_shared\">售前</span>"
 
 #. module: dobtor_mail_activity_crm
 #: model:ir.model,name:dobtor_mail_activity_crm.model_mail_activity
@@ -27,124 +51,14 @@ msgid "Activity"
 msgstr "活動"
 
 #. module: dobtor_mail_activity_crm
-#: model:ir.model.fields,field_description:dobtor_mail_activity_crm.field_project_project__lead_ids
-msgid "CRM Leads"
-msgstr "CRM 線索"
-
-#. module: dobtor_mail_activity_crm
-#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_crm.crm_lead_view_form_inherit_productivity
-msgid "Create Project"
-msgstr "建立專案"
-
-#. module: dobtor_mail_activity_crm
-#: model:ir.model.fields,field_description:dobtor_mail_activity_crm.field_project_project__lead_count
-msgid "Lead Count"
-msgstr "線索數"
-
-#. module: dobtor_mail_activity_crm
-#: model:ir.model,name:dobtor_mail_activity_crm.model_crm_lead
-msgid "Lead/Opportunity"
-msgstr "潛在商機/商機"
-
-#. module: dobtor_mail_activity_crm
-#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_crm.project_project_view_form_inherit_productivity
-msgid "Leads"
-msgstr "線索"
-
-#. module: dobtor_mail_activity_crm
-#. odoo-python
-#: code:addons/dobtor_mail_activity_crm/models/crm_lead.py:0
-msgid "Migrated %(count)s timesheet entries from project \"%(old)s\" to \"%(new)s\"."
-msgstr "已將 %(count)s 筆工時記錄從專案「%(old)s」遷移至「%(new)s」。"
-
-#. module: dobtor_mail_activity_crm
-#. odoo-python
-#: code:addons/dobtor_mail_activity_crm/models/crm_lead.py:0
-msgid "New Project"
-msgstr "新專案"
-
-#. module: dobtor_mail_activity_crm
-#. odoo-python
-#: code:addons/dobtor_mail_activity_crm/models/crm_lead.py:0
-#: model:ir.model,name:dobtor_mail_activity_crm.model_project_project
-#: model:ir.model.fields,field_description:dobtor_mail_activity_crm.field_crm_lead__project_id
-#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_crm.crm_lead_view_form_inherit_productivity
-msgid "Project"
-msgstr "專案"
-
-#. module: dobtor_mail_activity_crm
-#: model:ir.model.fields,help:dobtor_mail_activity_crm.field_crm_lead__project_id
-msgid "Project associated with this lead for timesheet tracking."
-msgstr "為工時追蹤而與此線索關聯的專案。"
-
-#. module: dobtor_mail_activity_crm
-#. odoo-python
-#: code:addons/dobtor_mail_activity_crm/models/crm_lead.py:0
-msgid ""
-"Project removed. %(count)s timesheet entries remain in project "
-"\"%(project)s\"."
-msgstr "已移除專案。%(count)s 筆工時記錄仍保留於專案「%(project)s」。"
-
-#. module: dobtor_mail_activity_crm
-#: model:ir.model,name:dobtor_mail_activity_crm.model_sale_order
-msgid "Sales Order"
-msgstr "銷售訂單"
-
-#. module: dobtor_mail_activity_crm
-#. odoo-python
-#: code:addons/dobtor_mail_activity_crm/models/sale_order.py:0
-msgid ""
-"Sales order %(order)s created %(count)s projects. Please manually select the"
-" appropriate project for this lead."
-msgstr "銷售訂單 %(order)s 已建立 %(count)s 個專案。請手動為此線索選擇適當的專案。"
-
-#. module: dobtor_mail_activity_crm
-#. odoo-python
-#: code:addons/dobtor_mail_activity_crm/models/sale_order.py:0
-msgid ""
-"Sales order %(order)s is associated with project \"%(so_project)s\", which "
-"differs from current project \"%(lead_project)s\"."
-msgstr "銷售訂單 %(order)s 關聯的專案「%(so_project)s」與目前專案「%(lead_project)s」不同。"
-
-#. module: dobtor_mail_activity_crm
-#: model:ir.model.fields,field_description:dobtor_mail_activity_crm.field_crm_lead__task_count
-msgid "Task Count"
-msgstr "任務數"
-
-#. module: dobtor_mail_activity_crm
-#. odoo-python
-#: code:addons/dobtor_mail_activity_crm/models/crm_lead.py:0
-#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_crm.crm_lead_view_form_inherit_productivity
-msgid "Tasks"
-msgstr "任務"
-
-#. module: dobtor_mail_activity_crm
-#. odoo-python
-#: code:addons/dobtor_mail_activity_crm/models/crm_lead.py:0
-msgid ""
-"Timesheet migration skipped: project \"%(project)s\" does not have "
-"timesheets enabled."
-msgstr "略過工時遷移：專案「%(project)s」尚未啟用工時表。"
-
-#. module: dobtor_mail_activity_crm
-#. odoo-python
-#: code:addons/dobtor_mail_activity_crm/models/crm_lead.py:0
-msgid ""
-"Timesheet migration skipped: project \"%(project)s\" is missing a valid "
-"analytic account."
-msgstr "略過工時遷移：專案「%(project)s」缺少有效的分析帳戶。"
-
-#. module: dobtor_mail_activity_crm
-#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_crm.crm_lead_view_form_inherit_productivity
-msgid ""
-"<span class=\"badge text-bg-light ms-2\" invisible=\"not "
-"project_is_shared\">Presales</span>"
-msgstr "<span class=\"badge text-bg-light ms-2\" invisible=\"not project_is_shared\">售前</span>"
-
-#. module: dobtor_mail_activity_crm
 #: model:ir.model,name:dobtor_mail_activity_crm.model_account_analytic_line
 msgid "Analytic Line"
 msgstr "分析明細"
+
+#. module: dobtor_mail_activity_crm
+#: model:ir.model.fields,field_description:dobtor_mail_activity_crm.field_project_project__lead_ids
+msgid "CRM Leads"
+msgstr "CRM 線索"
 
 #. module: dobtor_mail_activity_crm
 #: model:ir.model,name:dobtor_mail_activity_crm.model_res_company
@@ -170,6 +84,22 @@ msgstr "此商機已記工時的成本（時數 × 時薪成本）。"
 
 #. module: dobtor_mail_activity_crm
 #: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_crm.crm_lead_view_form_inherit_productivity
+msgid "Create Project"
+msgstr "建立專案"
+
+#. module: dobtor_mail_activity_crm
+#. odoo-python
+#: code:addons/dobtor_mail_activity_crm/models/crm_lead_party.py:0
+msgid "Fill in these fields before creating the project: %(fields)s"
+msgstr "建立專案前請先填寫：%(fields)s"
+
+#. module: dobtor_mail_activity_crm
+#: model:ir.model.fields,field_description:dobtor_mail_activity_crm.field_crm_lead__has_project
+msgid "Has Own Project"
+msgstr "已有專案"
+
+#. module: dobtor_mail_activity_crm
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_crm.crm_lead_view_form_inherit_productivity
 msgid "Hours Logged"
 msgstr "已記工時"
 
@@ -184,6 +114,32 @@ msgid "In Progress"
 msgstr "進行中"
 
 #. module: dobtor_mail_activity_crm
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_crm.project_party_view_search_lead
+msgid "Inquiries"
+msgstr "諮詢"
+
+#. module: dobtor_mail_activity_crm
+#. odoo-python
+#: code:addons/dobtor_mail_activity_crm/models/crm_lead_party.py:0
+msgid "Inquiry"
+msgstr "諮詢"
+
+#. module: dobtor_mail_activity_crm
+#: model:ir.model.fields,field_description:dobtor_mail_activity_crm.field_project_project__lead_count
+msgid "Lead Count"
+msgstr "線索數"
+
+#. module: dobtor_mail_activity_crm
+#: model:ir.model,name:dobtor_mail_activity_crm.model_crm_lead
+msgid "Lead/Opportunity"
+msgstr "潛在商機/商機"
+
+#. module: dobtor_mail_activity_crm
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_crm.project_project_view_form_inherit_productivity
+msgid "Leads"
+msgstr "線索"
+
+#. module: dobtor_mail_activity_crm
 #: model:ir.model.fields.selection,name:dobtor_mail_activity_crm.selection__account_analytic_line__lead_state__lost
 msgid "Lost"
 msgstr "失敗"
@@ -195,9 +151,33 @@ msgid "Lost Reason"
 msgstr "失敗原因"
 
 #. module: dobtor_mail_activity_crm
+#. odoo-python
+#: code:addons/dobtor_mail_activity_crm/models/crm_lead.py:0
+msgid "Migrated %(count)s timesheet entries from project \"%(old)s\" to \"%(new)s\"."
+msgstr "已將 %(count)s 筆工時記錄從專案「%(old)s」遷移至「%(new)s」。"
+
+#. module: dobtor_mail_activity_crm
+#. odoo-python
+#: code:addons/dobtor_mail_activity_crm/models/crm_lead.py:0
+msgid "New Project"
+msgstr "新專案"
+
+#. module: dobtor_mail_activity_crm
+#. odoo-python
+#: code:addons/dobtor_mail_activity_crm/models/crm_lead.py:0
+msgid "Next Meeting"
+msgstr "下次會議"
+
+#. module: dobtor_mail_activity_crm
 #: model_terms:ir.actions.act_window,help:dobtor_mail_activity_crm.action_presales_cost_analysis
 msgid "No presales time logged yet"
 msgstr "尚未記錄售前工時"
+
+#. module: dobtor_mail_activity_crm
+#. odoo-python
+#: code:addons/dobtor_mail_activity_crm/models/project_party.py:0
+msgid "Not engaged"
+msgstr "沒有委任"
 
 #. module: dobtor_mail_activity_crm
 #: model:ir.model.fields,field_description:dobtor_mail_activity_crm.field_account_analytic_line__lead_id
@@ -249,6 +229,54 @@ msgid "Presales cost:"
 msgstr "售前成本："
 
 #. module: dobtor_mail_activity_crm
+#. odoo-python
+#: code:addons/dobtor_mail_activity_crm/models/crm_lead.py:0
+#: model:ir.model,name:dobtor_mail_activity_crm.model_project_project
+#: model:ir.model.fields,field_description:dobtor_mail_activity_crm.field_crm_lead__project_id
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_crm.crm_lead_view_form_inherit_productivity
+msgid "Project"
+msgstr "專案"
+
+#. module: dobtor_mail_activity_crm
+#: model:ir.model.fields,field_description:dobtor_mail_activity_crm.field_crm_lead__project_party_ids
+msgid "Project Related Parties"
+msgstr "專案關係人"
+
+#. module: dobtor_mail_activity_crm
+#: model:ir.model.fields,field_description:dobtor_mail_activity_crm.field_crm_lead__project_type_id
+msgid "Project Type"
+msgstr "專案類型"
+
+#. module: dobtor_mail_activity_crm
+#: model:ir.model.fields,help:dobtor_mail_activity_crm.field_crm_lead__project_id
+msgid "Project associated with this lead for timesheet tracking."
+msgstr "為工時追蹤而與此線索關聯的專案。"
+
+#. module: dobtor_mail_activity_crm
+#. odoo-python
+#: code:addons/dobtor_mail_activity_crm/models/crm_lead.py:0
+msgid ""
+"Project removed. %(count)s timesheet entries remain in project "
+"\"%(project)s\"."
+msgstr "已移除專案。%(count)s 筆工時記錄仍保留於專案「%(project)s」。"
+
+#. module: dobtor_mail_activity_crm
+#: model:ir.model.fields,field_description:dobtor_mail_activity_crm.field_crm_lead__party_ids
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_crm.crm_lead_view_form_party
+msgid "Related Parties"
+msgstr "關係人"
+
+#. module: dobtor_mail_activity_crm
+#: model:ir.model,name:dobtor_mail_activity_crm.model_project_party
+msgid "Related Party"
+msgstr "關係人"
+
+#. module: dobtor_mail_activity_crm
+#: model:ir.model,name:dobtor_mail_activity_crm.model_sale_order
+msgid "Sales Order"
+msgstr "銷售訂單"
+
+#. module: dobtor_mail_activity_crm
 #: model:ir.model,name:dobtor_mail_activity_crm.model_sale_order_line
 msgid "Sales Order Line"
 msgstr "銷售訂單明細"
@@ -259,6 +287,22 @@ msgstr "銷售訂單明細"
 #: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_crm.presales_cost_view_search
 msgid "Sales Team"
 msgstr "業務團隊"
+
+#. module: dobtor_mail_activity_crm
+#. odoo-python
+#: code:addons/dobtor_mail_activity_crm/models/sale_order.py:0
+msgid ""
+"Sales order %(order)s created %(count)s projects. Please manually select the"
+" appropriate project for this lead."
+msgstr "銷售訂單 %(order)s 已建立 %(count)s 個專案。請手動為此線索選擇適當的專案。"
+
+#. module: dobtor_mail_activity_crm
+#. odoo-python
+#: code:addons/dobtor_mail_activity_crm/models/sale_order.py:0
+msgid ""
+"Sales order %(order)s is associated with project \"%(so_project)s\", which "
+"differs from current project \"%(lead_project)s\"."
+msgstr "銷售訂單 %(order)s 關聯的專案「%(so_project)s」與目前專案「%(lead_project)s」不同。"
 
 #. module: dobtor_mail_activity_crm
 #. odoo-python
@@ -290,6 +334,28 @@ msgid ""
 msgstr "共用專案：此團隊的商機在有自己的專案之前，工時記在這裡。商機改掛自己的專案時，工時會一起搬過去。"
 
 #. module: dobtor_mail_activity_crm
+#: model:ir.model.fields,field_description:dobtor_mail_activity_crm.field_crm_lead__show_party_fields
+msgid "Show Party Fields"
+msgstr "顯示關係人欄位"
+
+#. module: dobtor_mail_activity_crm
+#: model:ir.model.fields,field_description:dobtor_mail_activity_crm.field_project_party__lead_id
+msgid "Source Lead"
+msgstr "來源商機"
+
+#. module: dobtor_mail_activity_crm
+#: model:ir.model.fields,field_description:dobtor_mail_activity_crm.field_crm_lead__task_count
+msgid "Task Count"
+msgstr "任務數"
+
+#. module: dobtor_mail_activity_crm
+#. odoo-python
+#: code:addons/dobtor_mail_activity_crm/models/crm_lead.py:0
+#: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_crm.crm_lead_view_form_inherit_productivity
+msgid "Tasks"
+msgstr "任務"
+
+#. module: dobtor_mail_activity_crm
 #. odoo-python
 #: code:addons/dobtor_mail_activity_crm/models/crm_team.py:0
 msgid ""
@@ -305,11 +371,33 @@ msgid ""
 msgstr "這個專案是共用的售前專案（或預設工時專案），不是此商機自己的專案。"
 
 #. module: dobtor_mail_activity_crm
+#. odoo-python
+#: code:addons/dobtor_mail_activity_crm/models/crm_lead_party.py:0
+msgid "This related party no longer belongs to the project. Reload the page."
+msgstr "這位關係人已不屬於此專案，請重新整理頁面。"
+
+#. module: dobtor_mail_activity_crm
 #: model_terms:ir.actions.act_window,help:dobtor_mail_activity_crm.action_presales_cost_analysis
 msgid ""
 "Time logged on opportunities' activities shows up here: cost per opportunity,\n"
 "               sales team, won / lost and lost reason. Amounts are negative (costs)."
 msgstr "商機待辦記的工時會出現在這裡：可依商機、業務團隊、成交／失敗與失敗原因看成本。金額為負數（成本）。"
+
+#. module: dobtor_mail_activity_crm
+#. odoo-python
+#: code:addons/dobtor_mail_activity_crm/models/crm_lead.py:0
+msgid ""
+"Timesheet migration skipped: project \"%(project)s\" does not have "
+"timesheets enabled."
+msgstr "略過工時遷移：專案「%(project)s」尚未啟用工時表。"
+
+#. module: dobtor_mail_activity_crm
+#. odoo-python
+#: code:addons/dobtor_mail_activity_crm/models/crm_lead.py:0
+msgid ""
+"Timesheet migration skipped: project \"%(project)s\" is missing a valid "
+"analytic account."
+msgstr "略過工時遷移：專案「%(project)s」缺少有效的分析帳戶。"
 
 #. module: dobtor_mail_activity_crm
 #: model:ir.model.fields.selection,name:dobtor_mail_activity_crm.selection__account_analytic_line__lead_state__won
