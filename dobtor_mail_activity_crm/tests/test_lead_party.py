@@ -454,3 +454,14 @@ class TestLeadParty(TransactionCase):
         open_lead = self._lead()
         open_lead.write({'partner_id': self.bob.id, 'party_ids': [Command.create(row)]})
         self.assertEqual(len(open_lead.party_ids.filtered(lambda p: p.partner_id == self.bob)), 1)
+
+    def test_notes_do_not_name_confidential_projects(self):
+        """搬移工時的備註留在商機上，看得到商機的人都看得到。"""
+        for privacy, shown in (('employees', True), ('followers', False)):
+            lead = self._lead(user=self.sales)
+            project = self.env['project.project'].create({
+                'name': 'LP Target', 'privacy_visibility': privacy, 'allow_timesheets': False})
+            lead.sudo().project_id = project
+            body = ' '.join(lead.message_ids.mapped('body'))
+            self.assertIn('Timesheet migration skipped', body)
+            self.assertEqual('LP Target' in body, shown, privacy)

@@ -4,6 +4,7 @@ from unittest.mock import patch
 
 from odoo import Command, fields
 from odoo.exceptions import AccessError, UserError
+from odoo.addons.mail.tools.discuss import Store
 from odoo.tests.common import TransactionCase, new_test_user, tagged
 
 USER = 'dobtor_land_administration_agent.group_land_user'
@@ -397,3 +398,127 @@ class TestConfidential(ConfidentialCase):
                     self._as(self.outsider, record).read(['display_name'])
                 self.assertClean(str(error.exception))
                 self.assertIn(str(record.id), str(error.exception))
+
+
+@tagged('post_install', '-at_install')
+class TestConfidentialReview(ConfidentialCase):
+    """獨立審查重現過的外洩途徑。"""
+
+    def _chatter(self, user, record):
+        """聊天區實際收到的資料。"""
+        store = Store()
+        self._as(user, record).message_ids._to_store(store, for_current_user=True)
+        return store.get_result()
+
+    def test_tracking_on_consultation(self):
+        """諮詢換案件的追蹤值；先記錄、後來才設成機密的舊紀錄也要遮。"""
+        lead = self._lead(self.outsider, user_id=self.outsider.id)
+        self.env.flush_all()
+        self.env.cr.precommit.run()
+        lead.sudo().project_id = self.case
+        self.env.flush_all()
+        self.env.cr.precommit.run()
+        tracking = lead.sudo().message_ids.tracking_value_ids.filtered(lambda t: t.field_id.name == 'project_id')
+        self.assertIn('SECRETNAME', tracking.mapped('new_value_char')[0], '前提：資料庫裡有案名')
+        self.assertClean(self._chatter(self.outsider, lead))
+        self.assertIn('Restricted case', json.dumps(self._chatter(self.outsider, lead), default=str))
+        self.assertShown(self._chatter(self.boss, lead))
+        lead.sudo().project_id = self.open_case
+        self.env.flush_all()
+        self.env.cr.precommit.run()
+        chatter = self._chatter(self.outsider, lead)
+        self.assertClean(chatter)
+        self.assertIn('Open case', json.dumps(chatter, default=str), '看得到的案件照常顯示')
+
+    def test_tracking_in_notifications(self):
+        """通知信由改的人寄出，收件人可能沒受邀：機密案件一律不寫案名。"""
+        lead = self._lead(self.agent)
+        self.env.cr.precommit.run()
+        lead.with_user(self.agent).project_id = self.case
+        self.env.flush_all()
+        self.env.cr.precommit.run()
+        message = lead.sudo().message_ids.filtered('tracking_value_ids')[:1]
+        lead = self._as(self.agent, lead)
+        values = lead._notify_by_email_prepare_rendering_context(message.with_user(self.agent), {})
+        self.assertTrue(values['tracking_values'])
+        self.assertClean(values['tracking_values'])
+        self.assertClean(lead._generate_tracking_message(message.with_user(self.agent)))
+
+    def test_any_document_linked_to_a_case(self):
+        """不是只有諮詢與待辦：任何連到專案的欄位都要遮（會議記錄、報價單、工時…）。"""
+        models = [name for name in ('note.note', 'sale.order', 'mail.activity.create.wizard') if name in self.env]
+        checked = []
+        for name in models:
+            field = self.env[name]._fields.get('project_id')
+            if not field or field.comodel_name != 'project.project':
+                continue
+            checked.append(name)
+            vals = {'note.note': {'name': 'N'}, 'sale.order': {'partner_id': self.partner.id}}.get(name, {})
+            for user, seen in ((self.agent, True), (self.outsider, False)):
+                owned = {'user_id': user.id} if 'user_id' in self.env[name]._fields else {}
+                record = self.env[name].with_user(user).create({**vals, **owned})
+                record.sudo().project_id = self.case
+                record = self._as(user, record)
+                check = self.assertShown if seen else self.assertClean
+                check(record.read(['project_id']), name)
+                check(record.web_read({'project_id': {'fields': {'display_name': {}}}}), name)
+                if not record._transient:
+                    check(record.read_group([('id', '=', record.id)], ['__count'], ['project_id']), name)
+                    check(record.export_data(['project_id']), name)
+        self.assertIn('mail.activity.create.wizard', checked)
+
+    def test_onchange_does_not_reveal_the_name(self):
+        """知道編號就用 onchange 查名稱。"""
+        spec = {'project_id': {'fields': {'display_name': {}}}, 'name': {}}
+        for user, seen in ((self.agent, True), (self.outsider, False)):
+            self.assertClean(self._as(self.outsider, 'crm.lead').onchange(
+                {'project_id': self.case.id, 'name': 'x'}, ['project_id'], spec))
+            values = self._as(user, 'crm.lead').with_context(default_project_id=self.case.id).onchange({}, [], spec)
+            (self.assertShown if seen else self.assertClean)(values)
+
+    def test_todo_access_error_in_debug_mode(self):
+        origin = type(self.env['res.users']).has_group
+        with patch.object(type(self.env['res.users']), 'has_group', lambda users, group: (
+                True if group == 'base.group_no_one' else origin(users, group))):
+            for todo in self.todos:
+                with self.assertRaises(AccessError) as error:
+                    self._as(self.outsider, todo).read(['summary'])
+                self.assertClean(str(error.exception), todo.summary)
+
+    def test_cannot_push_todos_into_a_hidden_case(self):
+        """用編號把待辦塞進看不到的案件：不可以變成該案的下一步或讓它逾期。"""
+        self.todos.unlink()
+        self.env.flush_all()
+        before = self.case.attention
+        yesterday = fields.Date.subtract(fields.Date.today(), days=3)
+        Activity = self._as(self.outsider, 'mail.activity')
+        created = Activity.create({'summary': 'X', 'user_id': self.outsider.id, 'date_deadline': yesterday,
+                                   'project_id': self.case.id})
+        mine = Activity.create({'summary': 'Y', 'user_id': self.outsider.id, 'date_deadline': yesterday,
+                                'project_id': self.open_case.id})
+        mine.write({'project_id': self.case.id})
+        self.env.flush_all()
+        self.env.invalidate_all()
+        self.assertFalse(self.case.next_activity_id)
+        self.assertEqual(self.case.attention, before)
+        self.assertFalse(created.sudo().project_id)
+        self.assertEqual(mine.sudo().project_id, self.open_case, '改不進去，維持原本的案件')
+        # 受邀的人、系統流程（會議記錄、服務支援以 sudo 帶入）照常
+        allowed = self._as(self.agent, 'mail.activity').create({
+            'summary': 'Z', 'user_id': self.agent.id, 'date_deadline': yesterday, 'project_id': self.case.id})
+        self.assertEqual(self.case.next_activity_id, allowed)
+        by_system = Activity.sudo().create({'summary': 'S', 'user_id': self.outsider.id, 'project_id': self.case.id})
+        self.assertEqual(by_system.project_id, self.case)
+        self._as(self.outsider, by_system).write({'summary': 'Renamed'})
+        self.assertEqual(by_system.project_id, self.case, '改別的欄位不會把案件洗掉')
+
+    def test_todos_on_steps_are_grouped_by_case(self):
+        """從步驟的聊天區建立的待辦沒有填案件；依案件分組時也要在那一案。"""
+        todo = self.env['mail.activity'].with_user(self.agent).create({
+            'summary': 'T', 'user_id': self.agent.id, 'res_model_id': self.env['ir.model']._get_id('project.task'),
+            'res_id': self.step.id})
+        self.assertEqual(todo.project_id, self.case)
+        self.step.project_id = self.open_case
+        self.env.flush_all()
+        self.env.invalidate_all()
+        self.assertEqual(todo.project_id, self.open_case)
