@@ -37,4 +37,41 @@
         <field name="perm_create" eval="1"/>
         <field name="perm_unlink" eval="1"/>
     </record>
+    <!-- 套用視窗；能不能改專案由套用時檢查 -->
+    <record id="access_dobtor_project_template_apply" model="ir.model.access">
+        <field name="name">dobtor.project.template.apply</field>
+        <field name="model_id" ref="model_dobtor_project_template_apply"/>
+        <field name="group_id" ref="project.group_project_user"/>
+        <field name="perm_read" eval="1"/>
+        <field name="perm_write" eval="1"/>
+        <field name="perm_create" eval="1"/>
+        <field name="perm_unlink" eval="1"/>
+    </record>
+    <record id="access_dobtor_project_template_apply_line" model="ir.model.access">
+        <field name="name">dobtor.project.template.apply.line</field>
+        <field name="model_id" ref="model_dobtor_project_template_apply_line"/>
+        <field name="group_id" ref="project.group_project_user"/>
+        <field name="perm_read" eval="1"/>
+        <field name="perm_write" eval="1"/>
+        <field name="perm_create" eval="1"/>
+        <field name="perm_unlink" eval="1"/>
+    </record>
+    <record id="access_dobtor_activity_plan_apply" model="ir.model.access">
+        <field name="name">dobtor.activity.plan.apply</field>
+        <field name="model_id" ref="model_dobtor_activity_plan_apply"/>
+        <field name="group_id" ref="project.group_project_user"/>
+        <field name="perm_read" eval="1"/>
+        <field name="perm_write" eval="1"/>
+        <field name="perm_create" eval="1"/>
+        <field name="perm_unlink" eval="1"/>
+    </record>
+    <record id="access_dobtor_activity_plan_apply_line" model="ir.model.access">
+        <field name="name">dobtor.activity.plan.apply.line</field>
+        <field name="model_id" ref="model_dobtor_activity_plan_apply_line"/>
+        <field name="group_id" ref="project.group_project_user"/>
+        <field name="perm_read" eval="1"/>
+        <field name="perm_write" eval="1"/>
+        <field name="perm_create" eval="1"/>
+        <field name="perm_unlink" eval="1"/>
+    </record>
 </odoo>

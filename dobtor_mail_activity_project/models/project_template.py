@@ -172,14 +172,12 @@ class ProjectProject(models.Model):
 
     def _step_dates(self, step, prev_end=False):
         """步驟的開始與完成日（使用者時區）。沒有開始日（未裝甘特圖）時接在前一步之後。"""
-        def local(field):
-            value = step[field] if field in step._fields else False
+        def local(value):
             return value and fields.Date.context_today(step, value)
 
-        # 原生也有 date_end，但那是結案時間；有 date_start（甘特圖）時才是預定完成日
-        end = ('date_start' in step._fields and local('date_end')) or local('date_deadline')
-        start = local('date_start') or (
-            self._workday_add(prev_end, 1) if prev_end else self.date_start or local('create_date'))
+        end = local(step._step_due())
+        start = local(step['date_start'] if 'date_start' in step._fields else False) or (
+            self._workday_add(prev_end, 1) if prev_end else self.date_start or local(step.create_date))
         end = end or start
         return min(start, end), end
 

@@ -3,6 +3,7 @@
 import logging
 
 from odoo import api, fields, models, _
+from odoo.tools.translate import code_translations
 
 _logger = logging.getLogger(__name__)
 
@@ -52,6 +53,16 @@ class CrmLead(models.Model):
         groups='dobtor_mail_activity_project.group_timesheet_cost_viewer',
         help='Cost of the time logged on this opportunity (hours × hourly cost).',
     )
+
+    @api.depends('calendar_event_ids', 'calendar_event_ids.start')
+    def _compute_meeting_display(self):
+        """原生 CRM 把 Next Meeting 譯成「下次面試」；改用本模組自己的譯文，不動原生翻譯檔。"""
+        super()._compute_meeting_display()
+        native = code_translations.get_python_translations(
+            'crm', self.env.lang or 'en_US').get('Next Meeting', 'Next Meeting')
+        for lead in self:
+            if lead.meeting_display_label == native:
+                lead.meeting_display_label = _('Next Meeting')
 
     # ========== 共用專案 ==========
 

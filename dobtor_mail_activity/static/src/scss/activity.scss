@@ -48,6 +48,22 @@
 
 }
 
+// 精簡卡片：一欄 228px，1440 寬可同時看到「等待中」與週一到週五
+.o_activity_kanban_compact {
+    .o_kanban_renderer.o_kanban_grouped {
+        --KanbanGroup-padding-h: 8px;
+
+        .o_kanban_group:not(.o_column_folded) {
+            --KanbanGroup-width: 228px;
+        }
+    }
+
+    .o_activity_compact_card .o_field_remaining_days,
+    .o_activity_compact_card .o_field_remaining_days div {
+        display: inline;
+    }
+}
+
 // ============================================
 // Week Selector (Control Panel)
 // ============================================

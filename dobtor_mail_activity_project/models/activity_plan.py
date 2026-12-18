@@ -6,7 +6,7 @@ from datetime import datetime, time, timedelta
 import pytz
 from markupsafe import Markup
 
-from odoo import _, api, fields, models
+from odoo import _, fields, models
 from odoo.addons.resource.models.utils import Intervals
 from odoo.tools import is_html_empty
 from odoo.tools.misc import format_date
