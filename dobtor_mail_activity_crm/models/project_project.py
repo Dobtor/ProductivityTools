@@ -24,6 +24,10 @@ class ProjectProject(models.Model):
 
     @api.depends('lead_ids')
     def _compute_lead_count(self):
+        if not self.env['crm.lead'].has_access('read'):
+            # 沒有業務權限的人也要能開專案表單
+            self.lead_count = 0
+            return
         lead_data = self.env['crm.lead']._read_group(
             [('project_id', 'in', self.ids)],
             ['project_id'],
