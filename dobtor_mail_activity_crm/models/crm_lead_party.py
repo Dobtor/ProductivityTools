@@ -13,7 +13,9 @@ class CrmLead(models.Model):
 
     project_type_id = fields.Many2one(
         'dobtor.project.type', string='Project Type', ondelete='restrict', index=True, tracking=True)
-    party_ids = fields.One2many('project.party', 'lead_id', string='Related Parties')
+    # 已掛到專案的列不算：解除專案後，舊專案的關係人不可在這裡看到或刪除
+    party_ids = fields.One2many(
+        'project.party', 'lead_id', string='Related Parties', domain=[('project_id', '=', False)])
     # 不用 related：related 以 sudo 取值，會帶出看不到的列，寫回既有列也可能遺失
     project_party_ids = fields.One2many(
         'project.party', string='Project Related Parties', readonly=False,
@@ -46,25 +48,47 @@ class CrmLead(models.Model):
     # ------------------------------------------------------------------ 存檔
     @api.model_create_multi
     def create(self, vals_list):
+        for vals in vals_list:
+            self._check_party_commands(vals.get('party_ids'))
         commands = [vals.get('project_party_ids') for vals in vals_list]
         leads = super().create([
             {name: value for name, value in vals.items() if name != 'project_party_ids'}
             for vals in vals_list])
-        leads._sync_parties()
         for lead, lead_commands in zip(leads, commands):
             lead._apply_party_commands(lead_commands)
+        leads._sync_parties()
         return leads
+
+    def copy_data(self, default=None):
+        """複製的是新的諮詢：不可接到舊案，否則新客戶會被加進舊案。共用的售前專案照舊保留。"""
+        vals_list = super().copy_data(default=default)
+        for lead, vals in zip(self, vals_list):
+            if lead.has_project and 'project_id' not in (default or {}):
+                vals['project_id'] = False
+        return vals_list
 
     def write(self, vals):
         commands = vals.get('project_party_ids')
         if 'project_party_ids' in vals:
             vals = {name: value for name, value in vals.items() if name != 'project_party_ids'}
+        self._check_party_commands(vals.get('party_ids'))
         res = super().write(vals)
-        if vals.get('project_id') or vals.get('partner_id') or vals.get('project_type_id'):
-            self._sync_parties()
+        # 先套用使用者填的，再補委任人；順序相反時，同一次存檔加了同一個人就會重複
         for lead in self if commands else ():
             lead._apply_party_commands(commands)
+        if 'project_id' in vals:
+            self._move_open_todos()
+        if 'project_id' in vals or vals.get('partner_id') or vals.get('project_type_id'):
+            self._sync_parties()
         return res
+
+    def _check_party_commands(self, commands):
+        """party_ids 只能動還沒掛到專案的列。直接送舊專案的列編號時要擋下。"""
+        ids = [command[1] for command in commands or []
+               if command[0] in (Command.UPDATE, Command.DELETE, Command.UNLINK, Command.LINK)]
+        projects = self.env['project.party'].sudo().browse(ids).exists().project_id
+        if projects - self.sudo().filtered('has_project').project_id:
+            raise UserError(_("This related party no longer belongs to the project. Reload the page."))
 
     def unlink(self):
         # 沒有專案的列只屬於這筆商機；已在專案的列留下（ondelete='set null'）
@@ -81,11 +105,30 @@ class CrmLead(models.Model):
         return self.env['project.party'].sudo().search(
             [('lead_id', '=', self.id), ('project_id', '=', False)])
 
+    def _filtered_syncable(self):
+        """可以同步的商機：還沒有自己的專案，或使用者看得到那個專案。
+
+        同步以 sudo 寫入，所以要先確認；否則改自己諮詢的客戶，就能改到看不到的專案。
+        """
+        projects = self.sudo().filtered('has_project').project_id.with_env(self.env)
+        hidden = projects - projects._filtered_access('read')
+        return self.filtered(lambda lead: lead.sudo().project_id not in hidden)
+
+    def _move_open_todos(self):
+        """有了自己的專案：還沒有專案的未完成待辦跟過去，才會成為專案的下一步。
+
+        原本掛在舊專案的待辦與工時由 _migrate_lead_timesheets 處理。
+        """
+        Activity = self.env['mail.activity'].sudo()
+        for lead in self._filtered_syncable().sudo().filtered('has_project'):
+            Activity.search([('lead_id', '=', lead.id), ('project_id', '=', False)]
+                            + Activity._project_todo_domain()).write({'project_id': lead.project_id.id})
+
     def _sync_parties(self):
         """掛到專案、確保有客戶。沒有使用專案類型與關係人的公司不做任何事。"""
         has_type = bool(self.env['dobtor.project.type'].sudo().search_count([], limit=1))
         self._attach_parties()
-        for lead in self:
+        for lead in self._filtered_syncable():
             rows = lead._party_rows()
             if lead.partner_id and (has_type or rows):
                 self.env['project.party']._ensure_client(rows, lead.partner_id, {
@@ -95,9 +138,9 @@ class CrmLead(models.Model):
     def _attach_parties(self):
         """有自己的專案時，把關係人與類型帶過去；相同聯絡人與角色併入。
 
-        sudo：回填專案的人（例如確認訂單的業務）不一定有專案的權限。
+        sudo：回填專案的人（例如確認訂單的業務）看得到專案，但不一定有修改的權限。
         """
-        for lead in self.sudo().filtered('has_project'):
+        for lead in self._filtered_syncable().sudo().filtered('has_project'):
             project = lead.project_id
             for party in lead.party_ids.filtered(lambda row: not row.project_id):
                 same = project.party_ids.filtered(
@@ -140,7 +183,8 @@ class CrmLead(models.Model):
 
     def _merge_dependences(self, opportunities):
         super()._merge_dependences(opportunities)
-        for party in opportunities.sudo().party_ids:
+        # 含已掛到專案的列，來源也要改成合併後的商機
+        for party in self.env['project.party'].sudo().search([('lead_id', 'in', opportunities.ids)]):
             same = self.sudo().party_ids.filtered(
                 lambda row: party.partner_id and not party.project_id and not row.project_id
                 and row.partner_id == party.partner_id and row.role_id == party.role_id)
