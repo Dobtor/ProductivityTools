@@ -85,10 +85,7 @@ class DiscussChannel(models.Model):
             if not old and not channel.project_ids:
                 continue
             projects = channel._describable_projects()
-            line = _(
-                "Linked projects: %(projects)s",
-                projects=", ".join(projects.mapped('display_name')),
-            ) if projects else False
+            line = channel._project_line_text(projects) if projects else False
             description = self._replace_project_line(channel.description or '', old, line)
             if description != (channel.description or '') or line != old:
                 channel.with_context(skip_project_line=True).write({
@@ -96,6 +93,11 @@ class DiscussChannel(models.Model):
                 })
         # 上面用 sudo 讀過連結，快取不能留給受權限限制的讀取
         self.invalidate_recordset(['project_ids'])
+
+    @api.model
+    def _project_line_text(self, projects):
+        """說明那一行的文字；用語不同的模組覆寫這裡。"""
+        return _("Linked projects: %(projects)s", projects=", ".join(projects.mapped('display_name')))
 
     @api.model
     def _replace_project_line(self, description, old, new):

@@ -10,10 +10,7 @@
             <form string="Delegate">
                 <field name="delegation_mode" invisible="1"/>
                 <field name="project_candidate_ids" invisible="1"/>
-                <field name="res_model" invisible="1"/>
-                <field name="res_model_id" invisible="1"/>
-                <field name="res_ids" invisible="1"/>
-                <field name="res_known" invisible="1"/>
+                <!-- 不放 res_model_id／res_id：其他模組對它們有 onchange，會把選好的專案清掉 -->
                 <field name="source_message_id" invisible="1"/>
                 <field name="activity_type_id" invisible="1"/>
                 <div class="oe_title">
