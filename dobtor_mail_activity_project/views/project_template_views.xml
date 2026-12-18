@@ -145,9 +145,10 @@
                     </group>
                     <notebook>
                         <page string="Steps" name="steps">
-                            <!-- 第一步從開始日當天起算，其餘接在前一步之後的下一個工作日 -->
+                            <!-- 第一步從開始日當天起算，其餘接在前一步之後的下一個工作日。
+                                 用 step_count 判斷：前端的 line_ids 不含還沒存檔的列 -->
                             <field name="line_ids" nolabel="1"
-                                   context="{'default_basis': 'prev' if line_ids else 'start', 'default_offset_days': 1 if line_ids else 0}">
+                                   context="{'default_basis': 'prev' if step_count else 'start', 'default_offset_days': 1 if step_count else 0}">
                                 <list editable="bottom">
                                     <field name="sequence" widget="handle"/>
                                     <field name="plan_id" options="{'no_quick_create': True}"

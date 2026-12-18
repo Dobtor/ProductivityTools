@@ -53,7 +53,7 @@ class ProjectTask(models.Model):
     def action_dobtor_apply_activity_plan(self):
         """打開原生「安排活動」並帶入目前階段的活動計畫（可改選）。"""
         self.ensure_one()
-        plan = self.stage_id.dobtor_activity_plan_id
+        plan = self.activity_plan_id or self.stage_id.dobtor_activity_plan_id
         Plan = self.env['mail.activity.plan']
         if not plan and not Plan.search_count([('res_model', '=', 'project.task')]):
             raise UserError(_('No activity plan for tasks yet. Create one in Project › Configuration › Task Plans.'))
