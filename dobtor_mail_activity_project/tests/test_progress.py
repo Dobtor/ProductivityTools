@@ -531,6 +531,19 @@ class TestProgressTriggers(ProgressCase):
         self.env.add_to_compute(self.project._fields['last_movement_date'], self.project)
         self.assertEqual(self.project.last_movement_date, fields.Date.to_date('2030-03-02'), '最近一次，以台灣日期計')
 
+    def test_untouched_new_project_becomes_stalled(self):
+        """建立後完全沒人動的專案：以建立日當作最後動靜，超過停滯天數就要列出來。"""
+        project = self._project('Untouched')
+        self.env.flush_all()
+        self.env.invalidate_all()
+        self.assertEqual(project.last_movement_date, self.today)
+        self.assertFalse(project.attention)
+        for moment, attention in (('2030-05-21 21:30:00', False), ('2030-05-22 21:30:00', 'stalled')):  # 第 7、8 天
+            with freeze_time(moment):
+                self.env['project.project']._cron_refresh_progress()
+            self.env.invalidate_all()
+            self.assertEqual(project.attention, attention, moment)
+
     # ===== 每日排程 =====
 
     def test_cron(self):

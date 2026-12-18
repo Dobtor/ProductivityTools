@@ -373,6 +373,7 @@ class ProjectProject(models.Model):
         """分組時依優先順序排列（預設按字母），只列有資料的原因。"""
         return [key for key, _label in self._fields['attention']._description_selection(self.env) if key in values]
 
+    @api.depends('create_date')  # 沒有依賴的話，新建專案時不會計算，一直沒人動的專案就永遠不算停滯
     def _compute_last_movement_date(self):
         """起始值，只在新建專案與升級既有資料時計算，之後由 _progress_touch() 更新。
         既有專案用現有紀錄推算，否則升級後全部變成剛有動靜，或全部停滯。"""
