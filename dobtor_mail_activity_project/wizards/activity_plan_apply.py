@@ -4,8 +4,10 @@ from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 from odoo.tools.misc import clean_context
 
+from .project_template_apply import SourceAccessMixin, lock_row
 
-class ActivityPlanApply(models.TransientModel):
+
+class ActivityPlanApply(SourceAccessMixin, models.TransientModel):
     _name = 'dobtor.activity.plan.apply'
     _description = 'Apply To-do Template'
 
@@ -16,7 +18,8 @@ class ActivityPlanApply(models.TransientModel):
     date_start = fields.Date(string='Start From', required=True, default=fields.Date.context_today)
     line_ids = fields.One2many(
         'dobtor.activity.plan.apply.line', 'wizard_id', string='To-dos',
-        compute='_compute_line_ids', store=True, readonly=False)
+        compute='_compute_line_ids', compute_sudo=False, store=True, readonly=False)
+    applied = fields.Boolean()
 
     @api.depends('plan_id', 'task_id')
     def _compute_line_ids(self):
@@ -38,10 +41,21 @@ class ActivityPlanApply(models.TransientModel):
     def action_apply(self):
         self.ensure_one()
         self = self.with_context(clean_context(self.env.context))
-        task, lines = self.task_id, self.line_ids.filtered('selected')
+        task = self.task_id
         task.check_access('write')
-        if not lines:
+        lock_row(task)
+        if self.applied:
+            # 連按兩次：第一次已經建立好了
+            return {'type': 'ir.actions.act_window_close'}
+        selected = self.line_ids.filtered('selected')
+        if not selected:
             raise UserError(_('Select at least one to-do.'))
+        # 視窗開著時可能已由別人或另一個視窗建立。開窗時就標示「已經有」而仍勾選的，是使用者要再建一件
+        names = task._step_todo_names()
+        lines = selected.filtered(lambda line: line.summary not in names or line.exists)
+        if not lines:
+            raise UserError(_('These to-dos have already been created.'))
+        self.applied = True
         task._step_create_todos([{
             'template': line.template_id, 'summary': line.summary, 'user': line.user_id,
             'deadline': line.date_deadline, 'urgency': line.urgency} for line in lines])
@@ -52,7 +66,7 @@ class ActivityPlanApply(models.TransientModel):
         return {'type': 'ir.actions.act_window_close'}
 
 
-class ActivityPlanApplyLine(models.TransientModel):
+class ActivityPlanApplyLine(SourceAccessMixin, models.TransientModel):
     _name = 'dobtor.activity.plan.apply.line'
     _description = 'Apply To-do Template Line'
     _order = 'id'
@@ -64,7 +78,8 @@ class ActivityPlanApplyLine(models.TransientModel):
     summary = fields.Char(string='To-do', required=True)
     user_id = fields.Many2one('res.users', string='Assignee', domain=[('share', '=', False)])
     date_deadline = fields.Date(
-        string='Due Date', required=True, compute='_compute_date_deadline', store=True, readonly=False, precompute=True)
+        string='Due Date', required=True, compute='_compute_date_deadline', compute_sudo=False,
+        store=True, readonly=False, precompute=True)
     urgency = fields.Selection([
         ('urgent', 'Urgent'),
         ('standard', 'Standard'),
