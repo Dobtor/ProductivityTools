@@ -185,8 +185,9 @@ class TestCase(TransactionCase):
         step.step_due_date = '2026-12-01'
         if 'date_start' in step._fields:
             self.assertLess(step.date_start, step.date_end, '提前到開始日之前，開始日一起往前')
-        arch = self._arch('project.task', 'step_view_list', 'list')
-        self.assertTrue(arch.get('default_order').startswith(step._step_due_field()))
+        for view_type in ('list', 'kanban'):
+            arch = self._arch('project.task', 'step_view_' + view_type, view_type)
+            self.assertTrue(arch.get('default_order').startswith(step._step_due_field()), view_type)
 
     def test_step_form_cannot_skip_completion(self):
         """狀態列不列「完成」：完成要檢查待辦並開始下一步。"""

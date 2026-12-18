@@ -28,8 +28,8 @@ class ProjectTask(models.Model):
     @api.model
     def _get_view(self, view_id=None, view_type='form', **options):
         arch, view = super()._get_view(view_id, view_type, **options)
-        if view_type == 'list' and view == self.env.ref(
-                'dobtor_land_administration_agent.step_view_list', raise_if_not_found=False):
+        if view_type in ('list', 'kanban') and view == self.env.ref(
+                'dobtor_land_administration_agent.step_view_%s' % view_type, raise_if_not_found=False):
             # 排序欄位要存在資料庫，依有沒有甘特圖決定
             arch.set('default_order', '%s, sequence, id' % self._step_due_field())
         return arch, view
