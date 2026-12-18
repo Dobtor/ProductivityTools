@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """規格 10 的九個驗收情境，一個情境一個測試。除主管情境外都用承辦帳號。"""
-from datetime import date
+from datetime import date, timedelta
 
 from odoo import Command, fields
 from odoo.exceptions import AccessError, ValidationError
@@ -37,15 +37,17 @@ class TestScenarios(LandFlow):
         steps = self._apply(case)
         self.assertEqual(len(steps), 7)
         self.assertEqual(len(case.milestone_ids), 4, '四期款，同名合併')
-        previous = None
+        # 逐步核對工作天數：只看完成日不落在假日不夠，中間的假日沒跳過也要抓得到
+        previous = START - timedelta(days=1)
         for step in steps:
             end = fields.Date.context_today(step, step._step_due())
-            self.assertTrue(end.weekday() < 5 and end not in HOLIDAYS, '%s %s' % (step.name, end))
-            self.assertTrue(previous is None or end > previous)
-            previous = end
+            span = [previous + timedelta(days=i) for i in range(1, (end - previous).days + 1)]
+            workdays = [day for day in span if day.weekday() < 5 and day not in HOLIDAYS]
+            self.assertEqual(workdays[-1:], [end], '%s 完成日要是工作日' % step.name)
+            self.assertEqual(len(workdays), step.activity_plan_id.duration_days, step.name)
             if 'date_start' in step._fields:
-                start = fields.Date.context_today(step, step.date_start)
-                self.assertTrue(start.weekday() < 5 and start not in HOLIDAYS, '%s %s' % (step.name, start))
+                self.assertEqual(fields.Date.context_today(step, step.date_start), workdays[0], step.name)
+            previous = end
         self.assertGreater(previous, HOLIDAYS[1], '前提：期間真的跨過假日')
 
     def test_2_inheritance(self):
