@@ -147,7 +147,18 @@
 
             <!-- ===== Make Content readonly when locked ===== -->
             <xpath expr="//page[@name='content']//field[@name='memo']" position="attributes">
-                <attribute name="readonly">note_type == 'meeting' and (is_locked or not can_edit_meeting)</attribute>
+                <attribute name="readonly">note_type == 'meeting' and (is_locked or not can_edit_content)</attribute>
+            </xpath>
+            <!-- 不能編輯時說明原因：唯讀的內容沒有「/」選單，不說的話看起來像壞掉 -->
+            <xpath expr="//page[@name='content']//field[@name='memo']" position="before">
+                <field name="can_edit_content" invisible="1"/>
+                <div class="alert alert-info" role="alert"
+                     invisible="note_type != 'meeting' or is_locked or can_edit_content or not id">
+                    <i class="fa fa-lock me-2" title="Read only"/>
+                    <span>Only the owner, the creator and the attendees of the linked calendar events can edit the content.</span>
+                    <span class="ms-2">Owner:</span>
+                    <field name="user_id" readonly="1" nolabel="1" class="oe_inline ms-1"/>
+                </div>
             </xpath>
 
             <!-- ===== 錄音列：放在分頁上方、捲動時固定，切到「內容」分頁也能邊錄邊記 ===== -->

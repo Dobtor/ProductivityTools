@@ -232,6 +232,8 @@ class NoteRecording(models.Model):
         if not note.exists():
             raise UserError(_('Meeting minutes not found.'))
         note.check_access('write')
+        # 參與者可以改內容（寫入權），錄音仍是擁有者的功能
+        note._check_meeting_owner()
 
         file_size = len(data or b'')
         if file_size > MAX_FILE_SIZE:

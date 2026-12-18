@@ -6,7 +6,8 @@ from odoo.tests.common import TransactionCase, tagged
 @tagged('post_install', '-at_install')
 class TestMeetingVisibility(TransactionCase):
     """會議記錄可見範圍：invited（與會者／簽署人）、public（全體內部使用者）。
-    兩者只開放讀取；編輯仍限建立者。個人筆記不受影響。"""
+    兩者只開放讀取。內容可由擁有者、建立者、行事曆主辦人與參與者編輯；擁有者設定與刪除仍限擁有者。
+    個人筆記不受影響。"""
 
     @classmethod
     def setUpClass(cls):
@@ -101,3 +102,50 @@ class TestMeetingVisibility(TransactionCase):
         self.assertIn(seg.id, Seg.with_user(self.outsider).search([]).ids)
         with self.assertRaises(AccessError):
             seg.with_user(self.outsider).write({'text': 'x'})
+
+    def test_attendees_edit_content_not_settings(self):
+        """使用者 12/18：行事曆參與者可以改內容（含在內容裡建待辦），擁有者設定與刪除不行。"""
+        note = self._meeting('public')
+        mine = note.with_user(self.attendee)
+        self.assertTrue(mine.can_edit_content)
+        self.assertFalse(mine.can_edit_meeting)
+        mine.write({'memo': '<p>參與者補充</p>'})
+        self.assertIn('參與者補充', note.memo)
+        for vals in ({'user_id': self.attendee.id}, {'meeting_visibility': 'invited'},
+                     {'signer_ids': [(5, 0, 0)]}, {'calendar_event_ids': [(5, 0, 0)]}):
+            with self.subTest(vals=vals), self.assertRaises(AccessError):
+                mine.write(vals)
+        with self.assertRaises(AccessError):
+            mine.unlink()
+        with self.assertRaises(AccessError):
+            self.env['note.recording'].with_user(self.attendee)._create_from_upload(
+                {'note_id': note.id, 'duration': 1, 'file_format': 'webm'}, b'x')
+        with self.assertRaises(AccessError):
+            mine.recording_session_finished()
+        # 「/」建立待辦：參與者在這份會議記錄上建得了待辦
+        self.env['mail.activity'].with_user(self.attendee).create({
+            'res_model_id': self.env['ir.model']._get_id('note.note'), 'res_id': note.id,
+            'activity_type_id': self.env.ref('mail.mail_activity_data_todo').id,
+            'summary': '會中待辦', 'user_id': self.attendee.id})
+
+    def test_creator_and_organizer_edit_content(self):
+        """擁有者交給別人後，建立者與行事曆主辦人仍可改內容（admin 會議記錄 363 的情況）。"""
+        note = self._meeting('invited')
+        note.sudo().user_id = self.signer
+        creator = note.with_user(self.owner)
+        self.assertFalse(creator.can_edit_meeting)
+        self.assertTrue(creator.can_edit_content)
+        creator.write({'memo': '<p>建立者修改</p>'})
+        organizer = self.env['res.users'].create({
+            'name': 'mv_organizer', 'login': 'mv_organizer',
+            'groups_id': [(6, 0, [self.env.ref('base.group_user').id])]})
+        note.sudo().calendar_event_ids.user_id = organizer
+        self.assertTrue(note.with_user(organizer).can_edit_content)
+        note.with_user(organizer).write({'memo': '<p>主辦人修改</p>'})
+
+    def test_outsider_and_personal_note_unchanged(self):
+        note = self._meeting('public')
+        self.assertFalse(note.with_user(self.outsider).can_edit_content)
+        personal = self.Note.with_user(self.owner).create({'memo': '<p>私人</p>'})
+        self.assertFalse(personal.with_user(self.attendee).search([('id', '=', personal.id)]))
+        self.assertFalse(personal.with_user(self.outsider).can_edit_content)

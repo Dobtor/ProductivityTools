@@ -11,7 +11,7 @@ from markupsafe import Markup, escape as html_escape
 from odoo.tools import is_html_empty
 
 from odoo import api, fields, models, _
-from odoo.exceptions import UserError, ValidationError
+from odoo.exceptions import AccessError, UserError, ValidationError
 
 from ..utils.constants import (
     TRANSCRIPT_STATE_SELECTION,
@@ -84,7 +84,8 @@ class NoteNote(models.Model):
     # 記錄規則見 security/security.xml「會議記錄可見範圍」區段：
     #   public  → 所有內部使用者可「檢視」
     #   invited → 只有行事曆與會者／簽署人可「檢視」
-    # 兩者都只開放讀取；編輯仍限建立者（與管理者）。
+    # 兩者都只開放讀取。內容：擁有者、建立者、行事曆主辦人與參與者可編輯（can_edit_content）；
+    # 擁有者、可見範圍、簽名者等設定與刪除仍限擁有者（與管理者）。
     meeting_visibility = fields.Selection([
         ('invited', 'Invitees Only'),
         ('public', 'Everyone'),
@@ -92,11 +93,18 @@ class NoteNote(models.Model):
         help='Who can view this meeting minutes besides its owner.\n'
              '- Invitees Only: attendees of the linked calendar events and required signers.\n'
              '- Everyone: all internal users.\n'
-             'Only the owner can edit, regardless of this setting.')
+             'The content can be edited by the owner, the creator and the attendees of the linked '
+             'calendar events, regardless of this setting.')
     can_edit_meeting = fields.Boolean(
         string='Can Edit',
         compute='_compute_can_edit_meeting',
         help='Technical: current user is the owner (or a manager) and may edit.',
+    )
+    can_edit_content = fields.Boolean(
+        string='Can Edit Content',
+        compute='_compute_can_edit_content',
+        help='Technical: current user may edit the content: the owner, a manager, the creator, '
+             'or the organizer or an attendee of a linked calendar event.',
     )
 
     # ===== 客戶公司（由行事曆與會者推導；可手動增刪） =====
@@ -300,6 +308,7 @@ class NoteNote(models.Model):
         """瀏覽器：這場錄音停止、各段都上傳完了。"""
         self.ensure_one()
         self.check_access('write')
+        self._check_meeting_owner()
         waiting = self.recording_ids.filtered('more_expected')
         if waiting:
             waiting.write({'more_expected': False})
@@ -423,7 +432,8 @@ class NoteNote(models.Model):
     @api.depends('user_id')
     @api.depends_context('uid')
     def _compute_can_edit_meeting(self):
-        """建立者或管理者才可編輯（其他人經可見範圍規則只取得讀取權）"""
+        """擁有者或管理者：會議設定（擁有者、可見範圍、簽名者）、錄音、摘要等擁有者功能。
+        內容編輯另見 can_edit_content。"""
         is_manager = self.env.su or self.env.user.has_group(
             'dobtor_mail_activity.group_activity_manager')
         for note in self:
@@ -478,6 +488,38 @@ class NoteNote(models.Model):
         }
 
     # ===== CRUD 方法 =====
+    @api.depends('note_type', 'user_id', 'create_uid', 'calendar_event_ids.user_id', 'calendar_event_ids.partner_ids')
+    @api.depends_context('uid')
+    def _compute_can_edit_content(self):
+        """會議記錄內容：擁有者、管理者，加上建立者、行事曆主辦人與參與者（使用者 12/18 決定）。
+        寫入權由 security.xml 的 note_note_rule_meeting_editors 開放，擁有者專屬欄位在 write 擋下。"""
+        user = self.env.user
+        for note in self:
+            events = note.sudo().calendar_event_ids
+            note.can_edit_content = note.can_edit_meeting or (
+                note.note_type == 'meeting' and (
+                    note.create_uid == user or user in events.user_id
+                    or user.partner_id in events.partner_ids))
+
+    # 參與者可以改內容，但這些是擁有者的設定（使用者 12/18）
+    OWNER_ONLY_FIELDS = {'user_id', 'meeting_visibility', 'signer_ids', 'note_type', 'state',
+                         'calendar_event_ids', 'active', 'company_id'}
+
+    def _check_meeting_owner(self):
+        """擁有者功能（錄音等）：參與者有內容的寫入權，要另外擋。"""
+        for note in self:
+            if not self.env.su and note.note_type == 'meeting' and not note.can_edit_meeting:
+                raise AccessError(_('Only the owner of the meeting minutes can do this.'))
+
+    def _check_owner_only_fields(self, vals):
+        if self.env.su or not (self.OWNER_ONLY_FIELDS & set(vals)):
+            return
+        for note in self:
+            if note.note_type == 'meeting' and not note.can_edit_meeting:
+                raise AccessError(_(
+                    'Only the owner of the meeting minutes "%(note)s" (%(owner)s) can change its settings.',
+                    note=note.display_name, owner=note.user_id.name or ''))
+
     def write(self, vals):
         """覆寫 write 方法以實現鎖定檢查
 
@@ -486,6 +528,7 @@ class NoteNote(models.Model):
         - signer_ids (指定簽名者)
         - note_type (類型)
         """
+        self._check_owner_only_fields(vals)
         # 定義鎖定欄位清單
         locked_fields = {
             'memo', 'signer_ids', 'note_type',
