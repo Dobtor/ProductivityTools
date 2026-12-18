@@ -243,12 +243,10 @@ class TestLeadParty(TransactionCase):
         self.assertEqual(party.project_id, secret)
         self.env.invalidate_all()
         party = party.with_user(self.sales)
-        self.assertFalse(party.display_source)
-        self.assertFalse(party.source_ref)
-        self.assertFalse(party.stage_label)
-        lead.invalidate_recordset()
-        self.assertEqual(lead.project_party_ids, party)
-        self.assertFalse(self.Party.with_user(self.sales).search([('id', '=', hidden.id)]))
+        self.assertFalse(lead.project_party_ids, '掛到機密專案後，由商機也看不到')
+        self.assertFalse(self.Party.with_user(self.sales).search([('id', 'in', (party | hidden).ids)]))
+        with self.assertRaises(AccessError):
+            party.read(['project_id', 'role_id'])
         with self.assertRaises(AccessError):
             party.note = 'x'
         with self.assertRaises(AccessError):
@@ -256,7 +254,7 @@ class TestLeadParty(TransactionCase):
         own = self._lead(user=self.sales).party_ids
         with self.assertRaises(AccessError):
             own.with_user(self.sales).project_id = secret
-        self.assertEqual(party.action_open_source()['res_model'], 'crm.lead')
+        self.assertEqual(own.with_user(self.sales).action_open_source()['res_model'], 'crm.lead')
         self.assertEqual(party.with_user(self.user).action_open_source()['res_model'], 'project.project')
 
     def test_project_form_without_sales_rights(self):
@@ -268,3 +266,20 @@ class TestLeadParty(TransactionCase):
             form.name = 'Renamed'
         project.invalidate_recordset()
         self.assertEqual(project.with_user(self.user).lead_count, 1)
+
+    def test_relation_diagram_hides_confidential_project(self):
+        lead = self._lead(user=self.sales)
+        secret = self.env['project.project'].with_user(self.user).create({
+            'name': 'LP Secret', 'privacy_visibility': 'followers'})
+        lead.sudo().project_id = secret
+        self.env['mail.activity.transfer.config'].sudo().with_context(active_test=False).search(
+            [('model_id.model', '=', 'crm.lead')]).active = True
+        # 看得到全部商機與全部專案的人：正向對照
+        boss = new_test_user(
+            self.env, 'lp_boss', 'project.group_project_manager,sales_team.group_sale_salesman_all_leads')
+        for user, seen in ((boss, True), (self.sales, False)):
+            for kwargs in ({'partner_id': self.alice.id}, {'project_id': secret.id},
+                           {'res_model': 'crm.lead', 'res_id': lead.id}):
+                self.env.invalidate_all()
+                tree = str(self.env['mail.activity'].with_user(user).get_relation_tree(**kwargs))
+                self.assertEqual('LP Secret' in tree, seen, kwargs)
