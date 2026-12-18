@@ -1,3 +1,199 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
+    <!-- ===== 交辦範本（任務的活動計畫）：獨立的畫面，原生「活動計畫」畫面不變 ===== -->
+    <record id="activity_plan_view_list_step" model="ir.ui.view">
+        <field name="name">mail.activity.plan.list.step</field>
+        <field name="model">mail.activity.plan</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <list default_order="name, id">
+                <field name="name"/>
+                <field name="step_role"/>
+                <field name="duration_days"/>
+                <field name="steps_count" string="To-dos"/>
+                <field name="project_template_ids" widget="many2many_tags"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="activity_plan_view_form_step" model="ir.ui.view">
+        <field name="name">mail.activity.plan.form.step</field>
+        <field name="model">mail.activity.plan</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <form>
+                <field name="active" invisible="1"/>
+                <field name="res_model" invisible="1"/>
+                <field name="company_id" invisible="1"/>
+                <div class="alert alert-info mb-0" role="status" invisible="not project_template_ids">
+                    Changes also apply to the step templates using this to-do template. Existing projects are not affected.
+                </div>
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <div class="oe_title">
+                        <label for="name" string="Step Name"/>
+                        <h1><field name="name" placeholder="e.g. Collect documents"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="step_role"/>
+                            <field name="duration_days"/>
+                        </group>
+                        <group>
+                            <field name="project_template_ids" widget="many2many_tags" readonly="1"/>
+                            <field name="company_id" groups="base.group_multi_company" placeholder="Available for all Companies"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Default To-dos" name="default_todos">
+                            <field name="template_ids" nolabel="1"
+                                   context="{'default_res_model': res_model, 'default_delay_unit': 'workdays', 'default_delay_from': 'after_plan_date', 'default_responsible_type': step_role == 'manager' and 'project_manager' or 'project_assistant'}">
+                                <list editable="bottom">
+                                    <field name="company_id" column_invisible="1"/>
+                                    <field name="note" column_invisible="1"/>
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="summary" string="To-do" required="1"/>
+                                    <field name="activity_type_id" optional="hide" options="{'no_quick_create': True}"/>
+                                    <field name="responsible_type" widget="filterable_selection"
+                                           options="{'whitelisted_values': ['on_demand', 'other', 'project_manager', 'project_assistant']}"/>
+                                    <field name="responsible_id" readonly="responsible_type != 'other'"
+                                           required="responsible_type == 'other'" widget="many2one_avatar_user" optional="show"/>
+                                    <field name="delay_count"/>
+                                    <field name="delay_unit" string="Unit"/>
+                                    <field name="delay_from"/>
+                                    <field name="urgency"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Instructions" name="instructions">
+                            <field name="step_note" nolabel="1" placeholder="Copied to the task description when the template is applied."/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_activity_plan_step" model="ir.actions.act_window">
+        <field name="name">To-do Templates</field>
+        <field name="res_model">mail.activity.plan</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('activity_plan_view_list_step')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('activity_plan_view_form_step')})]"/>
+        <field name="search_view_id" ref="mail.mail_activity_plan_view_search"/>
+        <field name="domain">[('res_model', '=', 'project.task')]</field>
+        <field name="context">{'default_res_model': 'project.task'}</field>
+    </record>
+
+    <!-- ===== 步驟範本 ===== -->
+    <record id="project_template_view_search" model="ir.ui.view">
+        <field name="name">dobtor.project.template.search</field>
+        <field name="model">dobtor.project.template</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="project_type_id"/>
+                <filter string="Default" name="is_default" domain="[('is_default', '=', True)]"/>
+                <separator/>
+                <filter string="Archived" name="inactive" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter string="Project Type" name="group_type" context="{'group_by': 'project_type_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="project_template_view_list" model="ir.ui.view">
+        <field name="name">dobtor.project.template.list</field>
+        <field name="model">dobtor.project.template</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="project_type_id"/>
+                <field name="is_default"/>
+                <field name="step_count" string="Steps"/>
+                <field name="todo_count"/>
+                <field name="note" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="project_template_view_form" model="ir.ui.view">
+        <field name="name">dobtor.project.template.form</field>
+        <field name="model">dobtor.project.template</field>
+        <field name="arch" type="xml">
+            <form>
+                <field name="active" invisible="1"/>
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="e.g. Standard process"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="project_type_id"/>
+                            <field name="is_default"/>
+                        </group>
+                        <group>
+                            <field name="step_count" string="Steps"/>
+                            <field name="todo_count"/>
+                        </group>
+                        <field name="note" colspan="2"/>
+                    </group>
+                    <notebook>
+                        <page string="Steps" name="steps">
+                            <!-- 第一步從開始日當天起算，其餘接在前一步之後的下一個工作日 -->
+                            <field name="line_ids" nolabel="1"
+                                   context="{'default_basis': 'prev' if line_ids else 'start', 'default_offset_days': 1 if line_ids else 0}">
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="plan_id" options="{'no_quick_create': True}"
+                                           context="{'default_res_model': 'project.task', 'form_view_ref': 'dobtor_mail_activity_project.activity_plan_view_form_step'}"/>
+                                    <field name="milestone_name"/>
+                                    <field name="basis"/>
+                                    <field name="offset_days"/>
+                                    <field name="step_role" optional="show"/>
+                                    <field name="duration_days" optional="show" sum="Total"/>
+                                    <field name="todo_count" optional="show" sum="Total"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_project_template" model="ir.actions.act_window">
+        <field name="name">Step Templates</field>
+        <field name="res_model">dobtor.project.template</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Create a step template</p>
+            <p>Apply it to a project to create its tasks, milestones and to-dos at once.</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_project_template" name="Step Templates" parent="project.menu_project_config"
+              action="action_project_template" groups="project.group_project_manager" sequence="30"/>
+    <menuitem id="menu_activity_plan_step" name="To-do Templates" parent="project.menu_project_config"
+              action="action_activity_plan_step" groups="project.group_project_manager" sequence="31"/>
+
+    <!-- ===== 存成範本 ===== -->
+    <record id="edit_project_save_as_template" model="ir.ui.view">
+        <field name="name">project.project.form.save.as.template</field>
+        <field name="model">project.project</field>
+        <field name="inherit_id" ref="project.edit_project"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <!-- 沒有專案類型、也沒有任何步驟範本的公司用不到，不顯示 -->
+                <button name="action_save_as_template" type="object" string="Save as Template" class="btn-secondary"
+                        groups="project.group_project_manager"
+                        invisible="not task_count or not (project_type_id or step_template_available)"/>
+            </xpath>
+        </field>
+    </record>
 </odoo>
