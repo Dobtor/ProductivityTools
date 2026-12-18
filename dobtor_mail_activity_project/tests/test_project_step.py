@@ -469,6 +469,27 @@ class TestProjectStep(TransactionCase):
         self.assertEqual(steps[1].stage_id, waiting)
         self.assertEqual(self._counts(steps), [0, 3, 0, 0])
 
+    def test_portal_collaborator_moves_a_step(self):
+        """入口網站協作者把任務搬到「進行中」：照常成功，而且算已開始。"""
+        steps = self._apply(todo_mode='none')
+        portal = new_test_user(self.env, login='step_portal', email='step_portal@example.com', groups='base.group_portal')
+        self.project.privacy_visibility = 'portal'
+        self.env['project.share.wizard'].create({
+            'res_model': 'project.project', 'res_id': self.project.id,
+            'collaborator_ids': [Command.create({'partner_id': portal.partner_id.id, 'access_mode': 'edit'})],
+        }).action_share_record()
+        self.env.invalidate_all()
+        step = steps[1]
+        self.assertFalse(step.step_started)
+        doing = self.project.type_ids.filtered(lambda s: s.step_state == 'doing')
+        step.with_user(portal).write({'stage_id': doing.id})
+        self.env.invalidate_all()
+        self.assertEqual(step.stage_id, doing)
+        self.assertTrue(step.sudo().step_started)
+        self.assertFalse(self._todos(step), '改階段不建立待辦')
+        with self.assertRaises(AccessError):
+            step.with_user(portal).write({'step_started': False})
+
     def test_subtask_done_does_not_advance(self):
         steps = self._apply()
         child = self.env['project.task'].with_user(self.helper).create(

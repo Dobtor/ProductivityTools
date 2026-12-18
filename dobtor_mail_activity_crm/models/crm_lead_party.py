@@ -60,10 +60,11 @@ class CrmLead(models.Model):
         return leads
 
     def copy_data(self, default=None):
-        """複製的是新的諮詢：不可接到舊案，否則新客戶會被加進舊案。共用的售前專案照舊保留。"""
+        """複製的是新的諮詢：不可接到舊案，否則新客戶會被加進舊案。共用的售前專案照舊保留。
+        沒有使用專案類型與關係人的公司維持原本的做法：沿用同一個專案。"""
         vals_list = super().copy_data(default=default)
         for lead, vals in zip(self, vals_list):
-            if lead.has_project and 'project_id' not in (default or {}):
+            if 'project_id' not in (default or {}) and lead.has_project and lead._uses_parties():
                 vals['project_id'] = False
         return vals_list
 
@@ -86,6 +87,8 @@ class CrmLead(models.Model):
         """party_ids 只能動還沒掛到專案的列。直接送舊專案的列編號時要擋下。"""
         ids = [command[1] for command in commands or []
                if command[0] in (Command.UPDATE, Command.DELETE, Command.UNLINK, Command.LINK)]
+        if not ids:
+            return
         projects = self.env['project.party'].sudo().browse(ids).exists().project_id
         if projects - self.sudo().filtered('has_project').project_id:
             raise UserError(_("This related party no longer belongs to the project. Reload the page."))
@@ -105,6 +108,15 @@ class CrmLead(models.Model):
         return self.env['project.party'].sudo().search(
             [('lead_id', '=', self.id), ('project_id', '=', False)])
 
+    def _uses_parties(self):
+        """這筆商機是否適用關係人的做法：公司使用專案類型，或這筆（含它的專案）已經有相關資料。
+
+        類型全部停用後仍要看既有資料，否則用過的舊案會失去保護。既有客戶兩者都沒有，行為不變。
+        """
+        self.ensure_one()
+        return (self.env['dobtor.project.type']._is_in_use()
+                or bool(self.sudo().project_type_id or self._party_rows()))
+
     def _filtered_syncable(self):
         """可以同步的商機：還沒有自己的專案，或使用者看得到那個專案。
 
@@ -118,20 +130,19 @@ class CrmLead(models.Model):
         """有了自己的專案：還沒有專案的未完成待辦跟過去，才會成為專案的下一步。
 
         原本掛在舊專案的待辦與工時由 _migrate_lead_timesheets 處理。
+        沒有使用專案類型與關係人的公司維持原本的做法：專案空白的待辦不動。
         """
         Activity = self.env['mail.activity'].sudo()
-        for lead in self._filtered_syncable().sudo().filtered('has_project'):
+        for lead in self._filtered_syncable().sudo().filtered(lambda l: l.has_project and l._uses_parties()):
             Activity.search([('lead_id', '=', lead.id), ('project_id', '=', False)]
                             + Activity._project_todo_domain()).write({'project_id': lead.project_id.id})
 
     def _sync_parties(self):
         """掛到專案、確保有客戶。沒有使用專案類型與關係人的公司不做任何事。"""
-        has_type = self.env['dobtor.project.type']._is_in_use()
         self._attach_parties()
         for lead in self._filtered_syncable():
-            rows = lead._party_rows()
-            if lead.partner_id and (has_type or rows):
-                self.env['project.party']._ensure_client(rows, lead.partner_id, {
+            if lead.partner_id and lead._uses_parties():
+                self.env['project.party']._ensure_client(lead._party_rows(), lead.partner_id, {
                     'lead_id': lead.id,
                     'project_id': lead.project_id.id if lead.has_project else False})
 
