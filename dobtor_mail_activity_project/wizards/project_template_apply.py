@@ -90,6 +90,10 @@ class ProjectTemplateApply(models.TransientModel):
         """寫回負責人與協辦，並打開範本用得到的里程碑、先後關係。只寫有變的欄位。"""
         project = self.project_id
         vals = {name: self[name].id for name in ('user_id', 'assistant_id') if self[name] != project[name]}
+        if new_lines and not project.date:
+            # 沒填期間的專案，由開始日與最後一步決定；已填的不改
+            start = project.date_start or self.date_start
+            vals.update(date_start=start, date=max(start, *new_lines.mapped('date_end')))
         if new_lines and not project.allow_task_dependencies:
             vals['allow_task_dependencies'] = True
         if any(new_lines.mapped('milestone_name')) and not project.allow_milestones:

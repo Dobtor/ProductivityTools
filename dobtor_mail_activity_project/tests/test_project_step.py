@@ -176,6 +176,14 @@ class TestProjectStep(TransactionCase):
         self.assertEqual([t.milestone_id.name for t in steps], ['First', 'Second', 'Second', False])
         self.assertTrue(self.project.allow_milestones and self.project.allow_task_dependencies)
 
+    def test_project_period(self):
+        """沒填期間時由最後一步決定；已填的不改。"""
+        project = self._project('No period', date_start=False, date=False)
+        self._apply(project)
+        self.assertEqual((project.date_start, project.date), (START, date(2027, 1, 11)))
+        self._apply()
+        self.assertEqual((self.project.date_start, self.project.date), (START, date(2027, 12, 31)))
+
     def test_existing_milestone(self):
         later, earlier = self.env['project.milestone'].create([
             {'name': 'First', 'project_id': self.project.id, 'deadline': '2027-06-30'},
