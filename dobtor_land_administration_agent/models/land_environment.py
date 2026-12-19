@@ -143,14 +143,19 @@ VIEWS = {
     'dobtor.project.template.apply': {
         'form': ('case_template_apply_view_form', True, [NATIVE + '.project_template_apply_view_form']),
     },
-    # 活動計畫與待辦也用在別的單據上，所以只換明確指定的，不當預設
+    # 活動計畫也用在別的單據上，所以只換明確指定的，不當預設
     'mail.activity.plan': {
         'form': ('todo_template_view_form', False, [NATIVE + '.activity_plan_view_form_step']),
         'list': ('todo_template_view_list', False, [NATIVE + '.activity_plan_view_list_step']),
     },
+    # 待辦：從選單、智慧按鈕、聊天區或彈窗開，都是同一張表單與卡片；待辦總覽等清單各有自己的欄位，不當預設
     'mail.activity': {
-        'form': ('land_todo_view_form', False, ['dobtor_mail_activity.mail_activity_view_form_schedule']),
-        'kanban': ('land_todo_view_kanban', False, ['dobtor_mail_activity.mail_activity_view_kanban_schedule']),
+        'form': ('land_todo_view_form', True, [
+            'dobtor_mail_activity.mail_activity_view_form_schedule',
+            'dobtor_mail_activity.mail_activity_view_form_unassigned']),
+        'kanban': ('land_todo_view_kanban', False, [
+            'dobtor_mail_activity.mail_activity_view_kanban_schedule',
+            'dobtor_mail_activity.mail_activity_view_kanban_compact']),
         'list': ('land_todo_view_list', False, ['dobtor_mail_activity.mail_activity_view_list_schedule']),
     },
 }
@@ -314,7 +319,7 @@ class Base(models.AbstractModel):
 
     @api.model
     def get_view(self, view_id=None, view_type='form', **options):
-        # 在視圖快取之前換：快取不分使用者，入口網站使用者不可拿到地政視圖
+        # 在視圖快取之前換，快取的鍵才會是地政視圖的編號
         if self._name in VIEWS and is_land(self.env):
             land_id, default, natives = self._land_views().get(view_type, (False, False, ()))
             requested = view_id

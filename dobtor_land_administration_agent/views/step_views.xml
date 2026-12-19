@@ -117,7 +117,7 @@
                                     icon="fa-cog" invisible="not id" groups="project.group_project_manager"/>
                         </page>
                         <page name="sub_steps" string="Sub-steps" invisible="not id or not project_id">
-                            <field name="child_ids" context="{'default_project_id': project_id, 'default_parent_id': id, 'default_display_in_project': False, 'default_partner_id': partner_id, 'form_view_ref': 'dobtor_land_administration_agent.step_view_form'}">
+                            <field name="child_ids" string="Sub-steps" context="{'default_project_id': project_id, 'default_parent_id': id, 'default_display_in_project': False, 'default_partner_id': partner_id, 'form_view_ref': 'dobtor_land_administration_agent.step_view_form'}">
                                 <list editable="bottom" decoration-muted="state in ('1_done', '1_canceled')">
                                     <field name="project_id" column_invisible="1"/>
                                     <field name="state" column_invisible="1"/>
@@ -130,7 +130,7 @@
                         </page>
                         <page name="timesheets" string="Timesheets" invisible="not id or not project_id or not allow_timesheets"
                               groups="hr_timesheet.group_hr_timesheet_user">
-                            <field name="timesheet_ids" context="{'default_project_id': project_id}">
+                            <field name="timesheet_ids" string="Timesheets" context="{'default_project_id': project_id}">
                                 <list editable="bottom" default_order="date desc, id desc">
                                     <field name="company_id" column_invisible="1"/>
                                     <field name="user_id" column_invisible="1"/>

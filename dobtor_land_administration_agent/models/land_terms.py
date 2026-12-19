@@ -179,7 +179,9 @@ class LandTerms(models.AbstractModel):
 
     @api.model
     def _replace(self, text):
-        return text if _is_frontend() else replace(text, self.env.lang or 'en_US')
+        replaced = replace(text, self.env.lang or 'en_US')
+        # 大多數文字不用換，真的不同時才查使用者：入口網站使用者（例如共享的案件）看到的是原生用語
+        return text if replaced == text or _is_frontend() or not self.env.user._is_internal() else replaced
 
     @api.model
     def _replace_keys(self, values, *keys):
@@ -223,6 +225,11 @@ class IrUiView(models.Model):
 
 class Base(models.AbstractModel):
     _inherit = 'base'
+
+    @api.model
+    def _get_view_cache_key(self, view_id=None, view_type='form', **options):
+        """視圖快取原本不分使用者；用語只給內部使用者，所以分開存。"""
+        return super()._get_view_cache_key(view_id, view_type, **options) + (self.env.user._is_internal(),)
 
     @api.model
     def fields_get(self, allfields=None, attributes=None):

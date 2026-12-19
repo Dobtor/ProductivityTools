@@ -2,26 +2,10 @@
 from odoo import _, api, models
 
 MODULE = 'dobtor_land_administration_agent.'
-# 開啟待辦時改用的視圖：{原本的視圖: 地政視圖}。沒有指定視圖的表單也用地政表單
-TODO_VIEWS = {
-    'form': (('mail_activity_view_form_schedule', 'mail_activity_view_form_unassigned'), 'land_todo_view_form'),
-    'kanban': (('mail_activity_view_kanban_schedule', 'mail_activity_view_kanban_compact'), 'land_todo_view_kanban'),
-}
 
 
 class MailActivity(models.Model):
     _inherit = 'mail.activity'
-
-    @api.model
-    def _get_view(self, view_id=None, view_type='form', **options):
-        """從選單、智慧按鈕、聊天區或彈窗開待辦，都是同一張地政表單與卡片。"""
-        native, land = TODO_VIEWS.get(view_type, ((), None))
-        if land and not self.env.context.get('%s_view_ref' % view_type):
-            res_id = self.env['ir.model.data']._xmlid_to_res_id
-            if (not view_id and view_type == 'form') or (
-                    view_id in [res_id('dobtor_mail_activity.%s' % name) for name in native]):
-                view_id = res_id(MODULE + land) or view_id
-        return super()._get_view(view_id, view_type, **options)
 
     def _compute_res_document_display(self):
         """「任務 / 名稱」的前半段是模型名稱，換成地政用語；名稱是使用者的資料，不動。"""
