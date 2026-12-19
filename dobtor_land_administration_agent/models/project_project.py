@@ -1,11 +1,11 @@
 # -*- coding: utf-8 -*-
-"""案件＝project.project。只有地政畫面的顯示與用語；計算與流程都在 dobtor_mail_activity_project。"""
-import re
-
+"""案件＝project.project。只有顯示與用語；計算與流程都在 dobtor_mail_activity_project。"""
 from lxml import etree
 
 from odoo import _, api, fields, models
 from odoo.tools import LazyTranslate
+
+from .land_environment import VIEWS, is_land
 
 _lt = LazyTranslate(__name__)
 
@@ -13,7 +13,7 @@ MODULE = 'dobtor_land_administration_agent'
 STEP_STAGES = ('step_stage_todo', 'step_stage_doing', 'step_stage_wait_customer', 'step_stage_wait_third', 'step_stage_done')
 NATIVE_STAGES = tuple('project.project_project_stage_%d' % index for index in range(4))
 
-# 選項的地政說法：{模型: {欄位: {值: 說法}}}。只在地政畫面（context land_ui）替換，一般專案不變
+# 選項的地政說法：{模型: {欄位: {值: 說法}}}
 ROLES = {'manager': _lt('Land Agent in Charge'), 'assistant': _lt('Assistant')}
 BASIS = {'start': _lt('Case start date'), 'prev': _lt('Previous step completed')}
 LAND_SELECTIONS = {
@@ -37,7 +37,6 @@ TRACKING_LABELS = {
         'name': _lt('Step'), 'project_id': _lt('Case'), 'user_ids': _lt('Person in Charge'), 'stage_id': _lt('Status'),
         'milestone_id': _lt('Installment / Milestone'), 'date_deadline': _lt('Planned Completion')},
 }
-GENERIC_WORDS = re.compile(r'project|task|opportunit|專案|任務|商機', re.I)
 
 
 class Base(models.AbstractModel):
@@ -45,22 +44,15 @@ class Base(models.AbstractModel):
 
     @api.model
     def get_views(self, views, options=None):
-        """網頁端載入視圖時不會送 land_ui，所以看載入的是不是本模組的視圖。"""
-        view_ids = [view_id for view_id, _view_type in views if view_id]
-        refs = [value for key, value in self.env.context.items() if key.endswith('_view_ref') and value]
-        if any(str(ref).startswith(MODULE + '.') for ref in refs) or (
-                view_ids and self.env['ir.model.data'].sudo().search_count([
-                    ('module', '=', MODULE), ('model', '=', 'ir.ui.view'), ('res_id', 'in', view_ids)], limit=1)):
-            self = self.with_context(land_ui=True)
-            result = super().get_views(views, options)
+        result = super().get_views(views, options)
+        if self._name in VIEWS and is_land(self.env):
             for view in result['views'].values():
                 self._land_list_labels(etree.fromstring(view['arch']), self._name, result['models'])
-            return result
-        return super().get_views(views, options)
+        return result
 
     @api.model
     def _land_list_labels(self, node, model, models):
-        """清單標題的提示用的是欄位原文（例如「專案編號」），改成視圖上寫的名稱。"""
+        """清單標題的提示用的是欄位原文，改成視圖上寫的名稱，同一欄才不會有兩種說法。"""
         for child in node.iterchildren(tag=etree.Element):
             fields_info = (models.get(model) or {}).get('fields', {})
             info = fields_info.get(child.get('name')) if child.tag == 'field' else None
@@ -70,25 +62,15 @@ class Base(models.AbstractModel):
 
     @api.model
     def fields_get(self, allfields=None, attributes=None):
-        """地政畫面的欄位說明：換成地政說法的選項，並拿掉夾帶專案、任務、商機字樣的提示。
-
-        視圖用到的欄位名稱由各視圖的 string 指定；沒用到的欄位仍會出現在自訂篩選與分組的選單，
-        名稱有這些字樣的就不列。
-        """
+        """選項的地政說法，例如「我方」→「本所」。一般用語的替換（專案→案件）在 land_terms.py。"""
         result = super().fields_get(allfields, attributes)
-        if not self.env.context.get('land_ui'):
-            return result
-        selections = LAND_SELECTIONS.get(self._name, {})
-        for name, description in result.items():
-            labels = selections.get(name)
-            if labels and description.get('selection'):
-                description['selection'] = [
-                    (value, self.env._(labels[value]) if value in labels else label)
-                    for value, label in description['selection']]
-            if GENERIC_WORDS.search(description.get('help') or ''):
-                description['help'] = False
-            if GENERIC_WORDS.search(str(description.get('string') or '')):
-                description.update({key: False for key in ('searchable', 'groupable') if key in description})
+        selections = LAND_SELECTIONS.get(self._name)
+        if selections and is_land(self.env):
+            for name, labels in selections.items():
+                if result.get(name, {}).get('selection'):
+                    result[name]['selection'] = [
+                        (value, self.env._(labels[value]) if value in labels else label)
+                        for value, label in result[name]['selection']]
         return result
 
 
@@ -139,14 +121,17 @@ class ProjectProject(models.Model):
     @api.model
     def _group_expand_case_stage(self, stages, domain):
         groups = self._read_group_expand_full(stages, domain)
-        if self.env.context.get('land_ui'):
+        if is_land(self.env):
             groups = groups.filtered(lambda stage: stage in stages or stage not in self._case_hidden_stages())
         return groups
 
     # ------------------------------------------------------------------ 步驟階段
     @api.model
     def default_get(self, fields_list):
-        """從地政選單新增的案件不預帶承辦：等主管派案，派案時才要求卷號。"""
+        """從案件選單新增的不預帶承辦：等主管派案，派案時才要求卷號。
+
+        land_ui 由案件選單的動作帶入。其他模組建立的（例如銷售訂單）照原生預帶，否則建立的人可能馬上看不到。
+        """
         res = super().default_get(fields_list)
         if self.env.context.get('land_ui') and not self.env.context.get('default_user_id') and 'user_id' in res:
             res['user_id'] = False
@@ -181,13 +166,12 @@ class ProjectProject(models.Model):
         return super()._get_standard_step_stages()
 
     def _creation_message(self):
-        return _("Case opened") if self._is_land_case() else super()._creation_message()
+        return _("Case opened")
 
     # ------------------------------------------------------------------ 開啟畫面
     def _is_land_case(self):
-        """是否用地政畫面：從地政選單進來（land_ui），或地政同仁開啟有案由的專案。"""
-        return bool(self.env.context.get('land_ui')) or (
-            bool(self.project_type_id) and self.env.user.has_group(MODULE + '.group_land_user'))
+        """所有內部使用者、所有專案都用地政畫面；入口網站使用者不是。"""
+        return is_land(self.env)
 
     def _land_view(self, name):
         return self.env.ref('%s.%s' % (MODULE, name)).id
@@ -198,16 +182,27 @@ class ProjectProject(models.Model):
             action.update({
                 'name': _('Case'),
                 'views': [(self._land_view('case_view_form'), 'form')],
-                'context': {'land_ui': True},
+                'context': {},
             })
         return action
+
+    def action_open_all_settings(self):
+        """少用的設定（計費、分析帳戶、別名、甘特圖…）留在原生表單的內容裡，由管理員從這裡進去。"""
+        self.ensure_one()
+        return {
+            'type': 'ir.actions.act_window',
+            'name': _('Case Settings'),
+            'res_model': self._name,
+            'res_id': self.id,
+            'view_mode': 'form',
+            'views': [(self._land_view('case_view_form_settings'), 'form')],
+        }
 
     def action_apply_project_template(self):
         action = super().action_apply_project_template()
         if self._is_land_case():
             action.update({
                 'views': [(self._land_view('case_template_apply_view_form'), 'form')],
-                'context': {**(action.get('context') or {}), 'land_ui': True},
             })
         return action
 
@@ -215,7 +210,7 @@ class ProjectProject(models.Model):
         action = super().action_save_as_template()
         if self._is_land_case():
             action.update({
-                'views': [(self._land_view('step_template_view_form'), 'form')], 'context': {'land_ui': True}})
+                'views': [(self._land_view('step_template_view_form'), 'form')]})
         return action
 
     def action_view_leads(self):
@@ -228,7 +223,7 @@ class ProjectProject(models.Model):
             return leads._get_open_lead_action()
         action = self.env['ir.actions.act_window']._for_xml_id(MODULE + '.consult_action')
         action.update({
-            'view_mode': 'list,form', 'domain': [('id', 'in', leads.ids)], 'context': {'land_ui': True, 'create': False},
+            'view_mode': 'list,form', 'domain': [('id', 'in', leads.ids)], 'context': {'create': False},
             'views': [view for view in action['views'] if view[1] in ('list', 'form')],
         })
         return action
@@ -243,7 +238,7 @@ class ProjectProject(models.Model):
             'views': [(self.env.ref('dobtor_project.view_task_ganttaps').id, 'ganttaps'),
                       (self._land_view('step_view_list'), 'list'), (self._land_view('step_view_form'), 'form')],
             'domain': [('project_id', '=', self.id)],
-            'context': {'default_project_id': self.id, 'active_id': self.id, 'land_ui': True},
+            'context': {'default_project_id': self.id, 'active_id': self.id},
         }
 
 
@@ -251,16 +246,13 @@ class MailTrackingValue(models.Model):
     _inherit = 'mail.tracking.value'
 
     def _tracking_value_format_model(self, model):
-        """案件與步驟的變更紀錄用畫面上的欄位名稱；只有地政同仁看到的不同。"""
+        """案件與步驟的變更紀錄用畫面上的欄位名稱。"""
         formatted = super()._tracking_value_format_model(model)
         labels = TRACKING_LABELS.get(model)
-        if labels and self.env.user.has_group(MODULE + '.group_land_user'):
-            records = self.env[model].browse(self.mail_message_id.mapped('res_id')).exists().sudo()
-            projects = records if model == 'project.project' else records.project_id
-            if projects and all(project.project_type_id for project in projects):
-                for value in formatted:
-                    if value['fieldName'] in labels:
-                        value['changedField'] = self.env._(labels[value['fieldName']])
+        if labels and is_land(self.env):
+            for value in formatted:
+                if value['fieldName'] in labels:
+                    value['changedField'] = self.env._(labels[value['fieldName']])
         return formatted
 
 
@@ -268,8 +260,8 @@ class ResPartner(models.Model):
     _inherit = 'res.partner'
 
     def action_view_related_projects(self):
-        """地政同仁從聯絡人看到的是案件與諮詢，用關係人總表的欄位與用語。"""
-        if not self.env.user.has_group(MODULE + '.group_land_user'):
+        """從聯絡人看到的是案件與諮詢，用關係人總表的欄位與用語。"""
+        if not is_land(self.env):
             return super().action_view_related_projects()
         self.ensure_one()
         action = self.env['ir.actions.act_window']._for_xml_id(MODULE + '.party_action')
@@ -278,6 +270,6 @@ class ResPartner(models.Model):
             'name': title,
             'display_name': title,  # 麵包屑優先用 display_name
             'domain': self._party_domain(),
-            'context': {'land_ui': True},
+            'context': {},
         })
         return action

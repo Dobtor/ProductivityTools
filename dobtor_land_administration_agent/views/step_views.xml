@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <!-- 步驟＝project.task。案件表單的步驟分頁用這兩個視圖 -->
+    <!-- 步驟＝project.task。安裝後所有任務都用這些視圖（models/land_environment.py 的 VIEWS）。
+         step_view_list、step_view_kanban 用在案件表單的步驟分頁；_all 是跨案件的「我的步驟」「所有步驟」 -->
     <record id="step_view_list" model="ir.ui.view">
         <field name="name">land.step.list</field>
         <field name="model">project.task</field>
@@ -81,7 +82,8 @@
                            domain="[('project_ids', '=', project_id), ('step_state', '!=', 'done')]"/>
                 </header>
                 <sheet>
-                    <field name="project_id" invisible="1"/>
+                    <field name="partner_id" invisible="1"/>
+                    <field name="allow_timesheets" invisible="1"/>
                     <field name="state" invisible="1"/>
                     <field name="step_started" invisible="1"/>
                     <field name="todo_applied" invisible="1"/>
@@ -91,6 +93,9 @@
                     </div>
                     <group>
                         <group>
+                            <field name="project_id" string="Case" options="{'no_create': True}"
+                                   readonly="id and project_id"/>
+                            <field name="parent_id" string="Main Step" invisible="not parent_id" readonly="1"/>
                             <field name="user_ids" string="Person in Charge" widget="many2many_avatar_user" options="{'no_create': True}"/>
                             <field name="step_due_date" string="Planned Completion"/>
                             <field name="milestone_id" string="Installment / Milestone"
@@ -108,11 +113,154 @@
                     <notebook>
                         <page name="instructions" string="Instructions">
                             <field name="description" string="Instructions" placeholder="How to handle this step"/>
+                            <button name="action_open_all_settings" type="object" string="All Settings" class="btn-link px-0"
+                                    icon="fa-cog" invisible="not id" groups="project.group_project_manager"/>
+                        </page>
+                        <page name="sub_steps" string="Sub-steps" invisible="not id or not project_id">
+                            <field name="child_ids" context="{'default_project_id': project_id, 'default_parent_id': id, 'default_display_in_project': False, 'default_partner_id': partner_id, 'form_view_ref': 'dobtor_land_administration_agent.step_view_form'}">
+                                <list editable="bottom" decoration-muted="state in ('1_done', '1_canceled')">
+                                    <field name="project_id" column_invisible="1"/>
+                                    <field name="state" column_invisible="1"/>
+                                    <field name="name" string="Sub-step"/>
+                                    <field name="user_ids" string="Person in Charge" widget="many2many_avatar_user"/>
+                                    <field name="step_due_date" string="Planned Completion"/>
+                                    <field name="stage_id" string="Status" widget="badge" readonly="1"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page name="timesheets" string="Timesheets" invisible="not id or not project_id or not allow_timesheets"
+                              groups="hr_timesheet.group_hr_timesheet_user">
+                            <field name="timesheet_ids" context="{'default_project_id': project_id}">
+                                <list editable="bottom" default_order="date desc, id desc">
+                                    <field name="company_id" column_invisible="1"/>
+                                    <field name="user_id" column_invisible="1"/>
+                                    <field name="project_id" column_invisible="1"/>
+                                    <field name="date" string="Date"/>
+                                    <field name="employee_id" string="Employee" widget="many2one_avatar_employee" required="1"/>
+                                    <field name="name" string="Description"/>
+                                    <field name="unit_amount" string="Time Spent" widget="timesheet_uom" sum="Total"/>
+                                </list>
+                            </field>
                         </page>
                     </notebook>
                 </sheet>
                 <chatter/>
             </form>
+        </field>
+    </record>
+
+    <record id="step_view_form_settings" model="ir.ui.view">
+        <field name="name">land.step.form.settings</field>
+        <field name="model">project.task</field>
+        <field name="inherit_id" ref="project.view_task_form2"/>
+        <field name="mode">primary</field>
+        <field name="priority">210</field>
+        <field name="arch" type="xml">
+            <form position="attributes">
+                <attribute name="create">0</attribute>
+            </form>
+        </field>
+    </record>
+
+    <record id="step_view_list_all" model="ir.ui.view">
+        <field name="name">land.step.list.all</field>
+        <field name="model">project.task</field>
+        <field name="inherit_id" ref="step_view_list"/>
+        <field name="mode">primary</field>
+        <field name="priority">200</field>
+        <field name="arch" type="xml">
+            <field name="name" position="after">
+                <field name="project_id" string="Case" options="{'no_open': True}"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="step_view_kanban_all" model="ir.ui.view">
+        <field name="name">land.step.kanban.all</field>
+        <field name="model">project.task</field>
+        <field name="inherit_id" ref="step_view_kanban"/>
+        <field name="mode">primary</field>
+        <field name="priority">200</field>
+        <field name="arch" type="xml">
+            <kanban position="attributes">
+                <attribute name="group_create">0</attribute>
+                <attribute name="group_edit">0</attribute>
+                <attribute name="group_delete">0</attribute>
+                <attribute name="quick_create">0</attribute>
+            </kanban>
+            <xpath expr="//t[@t-name='card']/div[1]" position="after">
+                <field name="project_id" string="Case" class="text-muted"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- 篩選名稱 open_tasks、my_tasks 和原生相同：其他畫面帶來的預設篩選才會生效 -->
+    <record id="step_view_search" model="ir.ui.view">
+        <field name="name">land.step.search</field>
+        <field name="model">project.task</field>
+        <field name="priority">200</field>
+        <field name="arch" type="xml">
+            <search string="Steps">
+                <field name="name" string="Step or case"
+                       filter_domain="['|', '|', ('name', 'ilike', self), ('project_id.name', 'ilike', self), ('project_id.project_ref', 'ilike', self)]"/>
+                <field name="project_id" string="Case"/>
+                <field name="user_ids" string="Person in Charge"/>
+                <field name="partner_id" string="Client" operator="child_of"/>
+                <field name="milestone_id" string="Installment / Milestone"/>
+                <field name="stage_id" string="Status"/>
+                <filter name="my_tasks" string="My Steps" domain="[('user_ids', 'in', uid)]"/>
+                <filter name="unassigned" string="No Person in Charge" domain="[('user_ids', '=', False)]"/>
+                <separator/>
+                <filter name="open_tasks" string="Not Completed" domain="[('state', 'not in', ['1_done', '1_canceled'])]"/>
+                <filter name="closed_tasks" string="Completed" domain="[('state', 'in', ['1_done', '1_canceled'])]"/>
+                <separator/>
+                <filter name="waiting_customer" string="Waiting for Client" domain="[('stage_id.step_state', '=', 'wait_customer')]"/>
+                <filter name="waiting_third" string="Waiting for Authority" domain="[('stage_id.step_state', '=', 'wait_third')]"/>
+                <separator/>
+                <filter name="main_steps" string="Main Steps Only" domain="[('parent_id', '=', False)]"/>
+                <filter name="archived" string="Archived" domain="[('active', '=', False)]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_by_project" string="Case" context="{'group_by': 'project_id'}"/>
+                    <filter name="group_by_user" string="Person in Charge" context="{'group_by': 'user_ids'}"/>
+                    <filter name="group_by_stage" string="Status" context="{'group_by': 'stage_id'}"/>
+                    <filter name="group_by_milestone" string="Installment / Milestone" context="{'group_by': 'milestone_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="step_action_all" model="ir.actions.act_window">
+        <field name="name">All Steps</field>
+        <field name="res_model">project.task</field>
+        <field name="view_mode">list,kanban,form,calendar</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'sequence': 1, 'view_mode': 'list', 'view_id': ref('step_view_list_all')}),
+            (0, 0, {'sequence': 2, 'view_mode': 'kanban', 'view_id': ref('step_view_kanban_all')}),
+            (0, 0, {'sequence': 3, 'view_mode': 'form', 'view_id': ref('step_view_form')}),
+            (0, 0, {'sequence': 4, 'view_mode': 'calendar', 'view_id': ref('project.view_task_all_calendar')})]"/>
+        <field name="search_view_id" ref="step_view_search"/>
+        <field name="domain">[('project_id', '!=', False), ('display_in_project', '=', True)]</field>
+        <field name="context">{'search_default_open_tasks': 1, 'search_default_group_by_project': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No steps here</p>
+            <p>Steps are created on a case, usually by applying a step template.</p>
+        </field>
+    </record>
+    <record id="step_action_my" model="ir.actions.act_window">
+        <field name="name">My Steps</field>
+        <field name="res_model">project.task</field>
+        <field name="view_mode">list,kanban,form,calendar</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'sequence': 1, 'view_mode': 'list', 'view_id': ref('step_view_list_all')}),
+            (0, 0, {'sequence': 2, 'view_mode': 'kanban', 'view_id': ref('step_view_kanban_all')}),
+            (0, 0, {'sequence': 3, 'view_mode': 'form', 'view_id': ref('step_view_form')}),
+            (0, 0, {'sequence': 4, 'view_mode': 'calendar', 'view_id': ref('project.view_task_all_calendar')})]"/>
+        <field name="search_view_id" ref="step_view_search"/>
+        <field name="domain">[('user_ids', 'in', uid)]</field>
+        <field name="context">{'search_default_open_tasks': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No steps assigned to you</p>
+            <p>Steps you are in charge of, across all cases, are listed here.</p>
         </field>
     </record>
 

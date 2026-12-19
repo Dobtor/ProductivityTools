@@ -28,13 +28,24 @@ class ProjectTask(models.Model):
     @api.model
     def _get_view(self, view_id=None, view_type='form', **options):
         arch, view = super()._get_view(view_id, view_type, **options)
-        if view_type in ('list', 'kanban') and view == self.env.ref(
-                'dobtor_land_administration_agent.step_view_%s' % view_type, raise_if_not_found=False):
+        if view_type in ('list', 'kanban') and view in [
+                self.env.ref('dobtor_land_administration_agent.step_view_%s%s' % (view_type, suffix), raise_if_not_found=False)
+                for suffix in ('', '_all')]:
             # 排序欄位要存在資料庫，依有沒有甘特圖決定
             arch.set('default_order', '%s, sequence, id' % self._step_due_field())
         return arch, view
 
     def _creation_message(self):
-        if self.project_id.sudo().project_type_id and self.project_id._is_land_case():
-            return _("Step added")
-        return super()._creation_message()
+        # 沒有案件的是個人待辦，不是步驟
+        return _("Step added") if self.project_id else super()._creation_message()
+
+    def action_open_all_settings(self):
+        self.ensure_one()
+        return {
+            'type': 'ir.actions.act_window',
+            'name': _('Step Settings'),
+            'res_model': self._name,
+            'res_id': self.id,
+            'view_mode': 'form',
+            'views': [(self.env.ref('dobtor_land_administration_agent.step_view_form_settings').id, 'form')],
+        }

@@ -203,8 +203,6 @@
         </field>
     </record>
 
-    <menuitem id="menu_land_todo" name="Weekly To-dos" parent="menu_land_root"
-              action="action_land_todo" sequence="30"/>
 
     <!-- ============ 交辦視窗 ============ -->
     <record id="land_delegate_view_form" model="ir.ui.view">
@@ -240,5 +238,4 @@
             </xpath>
         </field>
     </record>
-
 </odoo>
