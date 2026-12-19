@@ -323,3 +323,9 @@ class TestLandWording(TransactionCase):
             # 系統設定只有系統管理員能讀，地政管理者不行
             terms = self._terms(self.env(user=self.env.ref('base.user_admin')), [(view.id, view.type)], view.type)
             self.assertTrue([term for _where, term in terms if FORBIDDEN.search(term)], xmlid)
+        # 原生的專案、商機、任務表單已經換成地政的，查不到
+        for xmlid in ('project.edit_project', 'crm.crm_lead_view_form', 'project.view_task_form2'):
+            view = self.env.ref(xmlid)
+            terms = self._terms(self.env(user=self.boss, context={'lang': 'en_US'}), [(view.id, view.type)], view.type)
+            self.assertTrue(terms)
+            self.assertFalse([term for _where, term in terms if FORBIDDEN.search(term)], xmlid)

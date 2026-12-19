@@ -262,6 +262,12 @@ class TestConsult(TransactionCase):
             for name in ('consult_action', 'party_action', 'party_role_action'):
                 action = env['ir.actions.act_window']._for_xml_id(L + name)
                 self.assertFalse(FORBIDDEN.search(f"{action['name']} {action['help'] or ''}"), name)
+        # 指定原生商機清單時，開到的也是諮詢，欄位名稱與提示都不再有商機
+        native = self.env.ref('crm.crm_case_tree_view_oppor')
+        result = self.env['crm.lead'].with_user(self.user).get_views([(native.id, 'list')])
+        self.assertEqual(result['views']['list']['id'], self.env.ref(L + 'consult_view_list').id)
+        self.assertEqual(result['models']['crm.lead']['fields']['name']['string'], 'Consultation')
+        self.assertFalse([w for w in land_ui_words(self.env(user=self.user), native) if FORBIDDEN.search(w)])
         # 反向：系統設定頁不套用地政用語，一定會被抓到，確認檢查真的有作用
         settings = self.env.ref('crm.res_config_settings_view_form')
         self.assertTrue([w for w in land_ui_words(self.env, settings) if FORBIDDEN.search(w)])

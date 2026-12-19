@@ -456,11 +456,18 @@ class TestCase(TransactionCase):
         fields_info = info['models']['project.project']['fields']
         self.assertEqual(fields_info['project_ref']['string'], 'Case No.')
         self.assertEqual(fields_info['user_id']['string'], 'Handler')
+        # 從原生清單或沒有指定視圖進來，也是同一份名稱
+        for view_id in (self.env.ref('project.view_project').id, False):
+            info = self.env['project.project'].with_user(self.handler).get_views([(view_id, 'list')])
+            fields_info = info['models']['project.project']['fields']
+            self.assertEqual((fields_info['project_ref']['string'], fields_info['user_id']['string']), ('Case No.', 'Handler'))
 
     def test_chatter_wording(self):
         case = self.env['project.project'].with_user(self.manager).create({
             'name': 'Wording', 'project_type_id': self.env.ref(MODULE + 'case_type_sale').id})
         self.assertIn('Case opened', case.message_ids.mapped('body')[-1])
+        plain = self.env['project.project'].with_user(self.outsider).create({'name': 'Plain'})
+        self.assertIn('Case opened', ''.join(plain.message_ids.mapped('body')), '不是地政同仁建立的也一樣')
         self.env.flush_all()
         self.cr.precommit.run()
         case.project_ref = 'L-W1'
@@ -477,6 +484,15 @@ class TestCase(TransactionCase):
             action = partner.with_user(user).action_view_related_projects()
             self.assertEqual(action['name'], "Tooltip's Related Cases")
             self.assertEqual(action['views'][0][0], self.env.ref(MODULE + 'party_view_list').id)
+            for lang, label in (('en_US', 'Related Cases'), ('zh_TW', '相關案件')):
+                if lang not in dict(self.env['res.lang'].get_installed()):
+                    continue
+                arch = self.env['res.partner'].with_user(user).with_context(lang=lang).get_view(
+                    self.env.ref('base.view_partner_form').id, 'form')['arch']
+                button = etree.fromstring(arch).xpath("//button[@name='action_view_related_projects']")[0]
+                text = ' '.join(button.xpath('.//@string | .//text()'))
+                self.assertIn(label, text)
+                self.assertFalse(GENERIC_WORDS.search(text), text)
 
     def test_parties_are_cards_on_mobile(self):
         """手機上關係人用卡片與表單，電腦維持清單直接填。"""

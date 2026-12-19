@@ -262,6 +262,18 @@ class TestDefaultViews(EnvironmentCase):
         internal = Task.with_user(self.handler).get_view(None, 'form')['id']
         self.assertEqual(internal, self._view('step_view_form'))
         self.assertNotEqual(Task.with_user(self.portal).sudo().get_view(None, 'form')['id'], internal)
+        # 同一個視圖，內部使用者先載入過，入口網站使用者看到的仍是原生用語
+        sharing = self.env.ref('project.project_sharing_project_task_view_form').id
+
+        def words(user):
+            Model = Task.with_user(user).sudo()
+            arch = etree.fromstring(Model.get_view(sharing, 'form')['arch'])
+            return ' '.join(arch.xpath('//@string | //@placeholder')), Model.fields_get(['project_id'])['project_id']['string']
+        for user, shown, hidden, label in ((self.handler, 'Step', 'Task', 'Case'), (self.portal, 'Task', 'Step', 'Project')):
+            text, field = words(user)
+            self.assertIn(shown, text)
+            self.assertNotIn(hidden, text)
+            self.assertEqual(field, label)
 
     def test_open_from_elsewhere(self):
         """many2one 開啟：報價單、行事曆、會議記錄上的諮詢與案件。"""
