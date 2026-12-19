@@ -1,7 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <!-- 只放根選單與「設定」；各畫面的選單寫在自己的視圖檔。
-         首頁＝順序最前面的「需要處理」（5）。諮詢 10、案件 20、每週待辦 30、關係人 40、設定 90 -->
-    <menuitem id="menu_land_root" name="Land Cases" sequence="23" groups="group_land_user"/>
-    <menuitem id="menu_land_config" name="Configuration" parent="menu_land_root" sequence="90" groups="group_land_manager"/>
+    <!-- 沒有自己的應用程式：新增的選單掛在原生的 CRM、專案底下。
+         要用到地政動作的（需要處理、關係人）寫在各自的視圖檔，因為動作要先載入。
+         原生選單的改名、搬移、收起在 models/land_environment.py，載入時才替換。 -->
+    <!-- 原生的階段選單只在開發者模式出現；案件步驟與諮詢的階段是日常會調整的設定 -->
+    <menuitem id="menu_land_step_stage" name="Step Stages" parent="project.menu_project_config"
+              action="project.open_task_type_form" sequence="6" groups="project.group_project_manager"/>
+    <menuitem id="menu_land_consult_stage" name="Consultation Stages" parent="crm.menu_crm_config_lead"
+              action="crm.crm_stage_action" sequence="0" groups="sales_team.group_sale_manager"/>
 </odoo>

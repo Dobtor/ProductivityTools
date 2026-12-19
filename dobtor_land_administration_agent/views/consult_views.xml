@@ -122,11 +122,11 @@
                             <!-- 未立案用前者；立案後直接讀寫案件的同一份 -->
                             <div invisible="has_project">
                                 <field name="party_ids" string="Parties"
-                                       context="{'land_ui': True, 'list_view_ref': 'dobtor_land_administration_agent.party_rows_view_list', 'kanban_view_ref': 'dobtor_land_administration_agent.party_rows_view_kanban', 'form_view_ref': 'dobtor_land_administration_agent.party_rows_view_form'}"/>
+                                       context="{'list_view_ref': 'dobtor_land_administration_agent.party_rows_view_list', 'kanban_view_ref': 'dobtor_land_administration_agent.party_rows_view_kanban', 'form_view_ref': 'dobtor_land_administration_agent.party_rows_view_form'}"/>
                             </div>
                             <div invisible="not has_project">
                                 <field name="project_party_ids" string="Parties"
-                                       context="{'land_ui': True, 'list_view_ref': 'dobtor_land_administration_agent.party_rows_view_list', 'kanban_view_ref': 'dobtor_land_administration_agent.party_rows_view_kanban', 'form_view_ref': 'dobtor_land_administration_agent.party_rows_view_form'}"/>
+                                       context="{'list_view_ref': 'dobtor_land_administration_agent.party_rows_view_list', 'kanban_view_ref': 'dobtor_land_administration_agent.party_rows_view_kanban', 'form_view_ref': 'dobtor_land_administration_agent.party_rows_view_form'}"/>
                             </div>
                         </page>
                         <page name="visit" string="Visit Record">
@@ -143,6 +143,26 @@
     </record>
 
     <!-- 不使用原生的 js_class（crm_kanban），「產生潛在客戶」等業務按鈕就不會出現 -->
+    <!-- 「沒有委任」的視窗 -->
+    <record id="consult_lost_view_form" model="ir.ui.view">
+        <field name="name">land.consult.lost.form</field>
+        <field name="model">crm.lead.lost</field>
+        <field name="priority">200</field>
+        <field name="arch" type="xml">
+            <form string="Not Engaged">
+                <field name="lead_ids" invisible="1"/>
+                <group>
+                    <field name="lost_reason_id" string="Reason" options="{'no_create_edit': True}"/>
+                    <field name="lost_feedback" string="Remarks"/>
+                </group>
+                <footer>
+                    <button name="action_lost_reason_apply" string="Not Engaged" type="object" class="btn-primary" data-hotkey="q"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel" data-hotkey="x"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
     <record id="consult_view_kanban" model="ir.ui.view">
         <field name="name">land.consult.kanban</field>
         <field name="model">crm.lead</field>
@@ -211,6 +231,8 @@
                 <field name="project_type_id" string="Case Type"/>
                 <field name="user_id" string="Received By"/>
                 <field name="source_id" string="Source"/>
+                <field name="project_id" string="Case"/>
+                <field name="team_id" string="Team"/>
                 <filter name="my_consultations" string="Received by Me" domain="[('user_id', '=', uid)]"/>
                 <separator/>
                 <filter name="ongoing" string="In Progress" domain="[('stage_id.is_won', '=', False)]"/>
@@ -233,7 +255,7 @@
         <field name="res_model">crm.lead</field>
         <field name="view_mode">kanban,list,form</field>
         <field name="domain">[('type', '=', 'opportunity')]</field>
-        <field name="context">{'default_type': 'opportunity', 'land_ui': True}</field>
+        <field name="context">{'default_type': 'opportunity'}</field>
         <field name="search_view_id" ref="consult_view_search"/>
         <field name="view_ids" eval="[(5, 0, 0),
             (0, 0, {'view_mode': 'kanban', 'view_id': ref('consult_view_kanban')}),
@@ -244,6 +266,4 @@
             <p>What the client needs, how to reach them and who is involved. Open the case when they engage you.</p>
         </field>
     </record>
-
-    <menuitem id="menu_land_consult" name="Consultations" parent="menu_land_root" action="consult_action" sequence="10"/>
 </odoo>

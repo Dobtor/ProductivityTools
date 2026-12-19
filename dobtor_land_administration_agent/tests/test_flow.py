@@ -311,13 +311,21 @@ class TestLandWording(TransactionCase):
             self.skipTest('zh_TW is not installed')
         terms = self._check('zh_TW')
         # 自己的畫面不可留下沒翻譯的英文；Email、LINE 這類專有名詞除外
-        missing = {term for rows in terms.values() for where, term in rows
+        # 「完整設定」是原生表單的內容，原生模組自己沒翻譯的不算
+        missing = {term for view, rows in terms.items() if not str(view).endswith('.settings') for where, term in rows
                    if '/custom filter' not in where and re.search('[A-Za-z]{2}', term) and not CJK.search(term)}
         self.assertFalse(missing - {'Email', 'LINE'})
 
     def test_check_can_fail(self):
-        """反向：原生的專案表單、一般的交辦視窗一定會被抓到。"""
-        for xmlid in ('project.edit_project', 'crm.crm_lead_view_form'):
+        """反向：系統設定頁不套用地政用語，一定會被抓到。"""
+        for xmlid in ('project.res_config_settings_view_form', 'crm.res_config_settings_view_form'):
             view = self.env.ref(xmlid)
-            terms = self._terms(self.env(user=self.boss), [(view.id, view.type)], view.type)
+            # 系統設定只有系統管理員能讀，地政管理者不行
+            terms = self._terms(self.env(user=self.env.ref('base.user_admin')), [(view.id, view.type)], view.type)
             self.assertTrue([term for _where, term in terms if FORBIDDEN.search(term)], xmlid)
+        # 原生的專案、商機、任務表單已經換成地政的，查不到
+        for xmlid in ('project.edit_project', 'crm.crm_lead_view_form', 'project.view_task_form2'):
+            view = self.env.ref(xmlid)
+            terms = self._terms(self.env(user=self.boss, context={'lang': 'en_US'}), [(view.id, view.type)], view.type)
+            self.assertTrue(terms)
+            self.assertFalse([term for _where, term in terms if FORBIDDEN.search(term)], xmlid)

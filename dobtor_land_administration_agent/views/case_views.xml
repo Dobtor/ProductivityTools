@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <!-- 案件＝project.project。全部是獨立視圖，priority 200 避免成為原生專案的預設視圖 -->
+    <!-- 案件＝project.project。安裝後所有專案都用這些視圖（models/land_environment.py 的 VIEWS）；
+         priority 200：卸載後、以及入口網站使用者仍用原生的預設視圖 -->
     <record id="case_view_form" model="ir.ui.view">
         <field name="name">land.case.form</field>
         <field name="model">project.project</field>
@@ -22,20 +23,25 @@
                     <button name="action_view_leads" type="object" string="Consultation Records" invisible="not lead_count"/>
                     <button name="action_save_as_template" type="object" string="Save as Template"
                             invisible="not step_progress" groups="dobtor_land_administration_agent.group_land_manager"/>
-                    <field name="stage_id" widget="statusbar" options="{'clickable': '1'}"
+                    <field name="stage_id" widget="statusbar" options="{'clickable': '1'}" groups="project.group_project_stages"
                            domain="[('id', 'in', case_stage_ids)]"/>
                 </header>
                 <sheet>
                     <field name="active" invisible="1"/>
                     <field name="company_id" invisible="1"/>
                     <field name="case_stage_ids" invisible="1"/>
+                    <field name="is_internal_project" invisible="1"/>
                     <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <!-- 由銷售訂單等其他地方建立的沒有案由：照樣能存檔，只提醒補上 -->
+                    <div class="alert alert-warning" role="status" invisible="not id or project_type_id or is_internal_project">
+                        Choose a case type to offer step templates for this case.
+                    </div>
                     <div class="oe_title mw-100">
                         <div class="d-flex flex-wrap gap-3">
                             <!-- 立案時可空白，派承辦前必填 -->
                             <field name="project_ref" string="Case No." placeholder="Case No." class="fw-bold w-auto"
-                                   required="user_id" help="Number from the office's own register. Required before a land agent is assigned."/>
-                            <field name="project_type_id" string="Case Type" placeholder="Case Type" class="w-auto" required="1"
+                                   required="user_id and project_type_id" help="Number from the office's own register. Required before a land agent is assigned."/>
+                            <field name="project_type_id" string="Case Type" placeholder="Case Type" class="w-auto" required="not id"
                                    options="{'no_create': True, 'no_open': True}" help="Decides which step templates are offered."/>
                         </div>
                         <h1><field name="name" string="Case Name" placeholder="Case Name"/></h1>
@@ -63,7 +69,7 @@
                     </div>
                     <group class="mb-0">
                         <group>
-                            <field name="partner_id" string="Main Client" required="1" widget="res_partner_many2one"
+                            <field name="partner_id" string="Main Client" required="not id or project_type_id" widget="res_partner_many2one"
                                    help="Added to the parties as the client."/>
                             <field name="user_id" string="Land Agent in Charge" widget="many2one_avatar_user"
                                    domain="[('share', '=', False)]" options="{'no_create': True}"/>
@@ -83,11 +89,11 @@
                         </page>
                         <page name="steps" string="Steps">
                             <field name="case_step_ids"
-                                   context="{'default_project_id': id, 'land_ui': True, 'list_view_ref': 'dobtor_land_administration_agent.step_view_list', 'kanban_view_ref': 'dobtor_land_administration_agent.step_view_kanban', 'form_view_ref': 'dobtor_land_administration_agent.step_view_form'}"/>
+                                   context="{'default_project_id': id, 'list_view_ref': 'dobtor_land_administration_agent.step_view_list', 'kanban_view_ref': 'dobtor_land_administration_agent.step_view_kanban', 'form_view_ref': 'dobtor_land_administration_agent.step_view_form'}"/>
                         </page>
                         <page name="todos" string="To-dos">
                             <field name="case_todo_ids" readonly="1"
-                                   context="{'land_ui': True, 'form_view_ref': 'dobtor_land_administration_agent.land_todo_view_form'}">
+                                   context="{'form_view_ref': 'dobtor_land_administration_agent.land_todo_view_form'}">
                                 <list>
                                     <field name="summary" string="What to Do"/>
                                     <field name="step_label" string="Step"/>
@@ -98,6 +104,8 @@
                         </page>
                         <page name="notes" string="Notes">
                             <field name="description" string="Description" placeholder="Anything worth remembering about this case"/>
+                            <button name="action_open_all_settings" type="object" string="All Settings" class="btn-link px-0"
+                                    icon="fa-cog" invisible="not id" groups="project.group_project_manager"/>
                             <group>
                                 <field name="privacy_visibility" string="Visible To" widget="radio"
                                        help="Confidential case: choose invited internal users, then add them as followers."/>
@@ -106,6 +114,20 @@
                     </notebook>
                 </sheet>
                 <chatter reload_on_follower="True"/>
+            </form>
+        </field>
+    </record>
+
+    <!-- 完整設定：計費、分析帳戶、電子郵件別名、甘特圖等少用的欄位，沿用原生表單的內容與其他模組的擴充 -->
+    <record id="case_view_form_settings" model="ir.ui.view">
+        <field name="name">land.case.form.settings</field>
+        <field name="model">project.project</field>
+        <field name="inherit_id" ref="project.edit_project"/>
+        <field name="mode">primary</field>
+        <field name="priority">210</field>
+        <field name="arch" type="xml">
+            <form position="attributes">
+                <attribute name="create">0</attribute>
             </form>
         </field>
     </record>
@@ -180,10 +202,11 @@
                        filter_domain="['|', ('party_ids.partner_id', 'ilike', self), ('party_ids.contact_name', 'ilike', self)]"/>
                 <field name="project_type_id" string="Case Type"/>
                 <field name="user_id" string="Handler"/>
+                <field name="partner_id" string="Main Client" operator="child_of"/>
                 <filter name="mine" string="Handled by Me" domain="[('user_id', '=', uid)]"/>
                 <separator/>
                 <!-- 結案的判斷與下一步相同：看追蹤狀態，沒設定時以收合當結案 -->
-                <filter name="open" string="Not Closed"
+                <filter name="open" string="Not Closed" groups="project.group_project_stages"
                         domain="['|', '|', ('stage_id', '=', False), ('stage_id.progress_state', 'in', ('running', 'paused')), '&amp;', ('stage_id.progress_state', '=', False), ('stage_id.fold', '=', False)]"/>
                 <separator/>
                 <filter name="waiting_customer" string="Waiting for Client" domain="[('waiting_for', '=', 'customer')]"/>
@@ -197,7 +220,7 @@
                     <filter name="group_attention" string="Needs Attention" context="{'group_by': 'attention'}"/>
                     <filter name="group_user" string="Handler" context="{'group_by': 'user_id'}"/>
                     <filter name="group_type" string="Case Type" context="{'group_by': 'project_type_id'}"/>
-                    <filter name="group_stage" string="Stage" context="{'group_by': 'stage_id'}"/>
+                    <filter name="group_stage" string="Stage" groups="project.group_project_stages" context="{'group_by': 'stage_id'}"/>
                     <filter name="group_waiting" string="Waiting For" context="{'group_by': 'waiting_for'}"/>
                 </group>
             </search>
@@ -213,7 +236,7 @@
             (0, 0, {'view_mode': 'kanban', 'view_id': ref('case_view_kanban')}),
             (0, 0, {'view_mode': 'form', 'view_id': ref('case_view_form')})]"/>
         <field name="search_view_id" ref="case_view_search"/>
-        <field name="domain">[('project_type_id', '!=', False)]</field>
+        <field name="domain">[('is_internal_project', '=', False)]</field>
         <field name="context">{'land_ui': True, 'search_default_open': 1, 'search_default_group_stage': 1}</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">No cases here</p>
@@ -231,7 +254,7 @@
             (0, 0, {'view_mode': 'kanban', 'view_id': ref('case_view_kanban')}),
             (0, 0, {'view_mode': 'form', 'view_id': ref('case_view_form')})]"/>
         <field name="search_view_id" ref="case_view_search"/>
-        <field name="domain">[('project_type_id', '!=', False), ('attention', '!=', False)]</field>
+        <field name="domain">[('is_internal_project', '=', False), ('attention', '!=', False)]</field>
         <field name="context">{'land_ui': True, 'search_default_group_attention': 1}</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">Nothing needs attention</p>
@@ -239,6 +262,6 @@
         </field>
     </record>
 
-    <menuitem id="menu_land_attention" name="Needs Attention" parent="menu_land_root" action="case_action_attention" sequence="5"/>
-    <menuitem id="menu_land_case" name="Cases" parent="menu_land_root" action="case_action" sequence="20"/>
+    <menuitem id="menu_land_attention" name="Needs Attention" parent="project.menu_main_pm"
+              action="case_action_attention" sequence="0"/>
 </odoo>

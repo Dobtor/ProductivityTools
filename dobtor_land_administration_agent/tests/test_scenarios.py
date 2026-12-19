@@ -301,9 +301,11 @@ class TestScenarios(LandFlow):
                 record.with_user(self.outsider).export_data(['display_name'])
 
     def test_9_accounting_boundary(self):
-        """地政選單沒有收款與發票；卷號唯一，可用來對照舊內網的案件。"""
-        menus = self.env['ir.ui.menu'].search([('id', 'child_of', self.env.ref(L + 'menu_land_root').id)])
-        models = {menu.action.res_model for menu in menus if menu.action and menu.action._name == 'ir.actions.act_window'}
+        """諮詢與案件的選單沒有收款與發票；卷號唯一，可用來對照舊內網的案件。"""
+        menus = self.env['ir.ui.menu'].with_user(self.assistant).load_web_menus(False)
+        apps = {self.env.ref(xmlid).id for xmlid in ('crm.crm_menu_root', 'project.menu_main_pm')}
+        models = {self.env['ir.actions.act_window'].browse(menu['actionID']).sudo().res_model for menu in menus.values()
+                  if menu['appID'] in apps and menu['actionModel'] == 'ir.actions.act_window'}
         self.assertTrue(models)
         self.assertFalse([name for name in models if name.startswith(('account.', 'payment.'))])
         for name in ('account.move', 'account.payment'):
