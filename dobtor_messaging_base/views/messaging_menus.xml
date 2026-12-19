@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
 
+    <!-- 放在「討論」底下，和 LINE 的選單同一處，不另外佔一個應用程式 -->
     <menuitem id="menu_messaging_root"
               name="Messaging"
+              parent="mail.menu_root_discuss"
               groups="dobtor_messaging_base.group_messaging_manager"
               sequence="95"/>
 
