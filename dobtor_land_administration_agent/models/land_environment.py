@@ -90,6 +90,8 @@ ACTIONS = {
     NATIVE + '.project_party_role_action': 'party_role_action',
     'dobtor_mail_activity.action_mail_activity_my_schedule': 'action_land_todo',
 }
+# domain 也用地政的：內部專案不是案件，它的步驟不列在「所有步驟」，和案件清單一致
+LAND_DOMAIN = {'project.action_view_all_task'}
 # 只換名稱：畫面本身沿用原生的
 ACTION_NAMES = {
     'crm.crm_opportunity_report_action': _lt('Consultation Analysis'),
@@ -244,15 +246,15 @@ class IrActionsActWindow(models.Model):
     @api.model
     @tools.ormcache()
     def _land_actions(self):
-        """{原生動作編號: (地政動作編號, 地政搜尋視圖裡的篩選與欄位名稱)}；沒安裝的模組略過。"""
+        """{原生動作編號: (地政動作編號, 地政搜尋視圖裡的篩選與欄位名稱, domain 用地政的嗎)}；沒安裝的模組略過。"""
         result = {}
-        for native, land in ACTIONS.items():
-            native = self.env.ref(native, raise_if_not_found=False)
+        for xmlid, land in ACTIONS.items():
+            native = self.env.ref(xmlid, raise_if_not_found=False)
             land = self.env.ref('%s.%s' % (MODULE, land), raise_if_not_found=False)
             if native and land:
                 search = land.sudo().search_view_id
                 names = etree.fromstring(search.get_combined_arch()).xpath('//filter/@name | //field/@name') if search else []
-                result[native.id] = (land.id, frozenset(map(str, names)))
+                result[native.id] = (land.id, frozenset(map(str, names)), xmlid in LAND_DOMAIN)
         return result
 
     @api.model
@@ -271,13 +273,13 @@ class IrActionsActWindow(models.Model):
         replacement = self._land_actions().get(self.id)
         if not replacement:
             return result
-        land_id, search_names = replacement
+        land_id, search_names, land_domain = replacement
         land = self.browse(land_id)._get_action_dict()
         for key in ('name', 'display_name', 'help', 'view_mode', 'mobile_view_mode', 'views', 'view_id',
                     'search_view_id', 'limit'):
             result[key] = land[key]
-        # 編號、網址、內嵌動作留原生的。domain 以原生為準，原生沒有才用地政的
-        if not result['domain'] or not result['domain'].strip() or result['domain'].strip() == '[]':
+        # 編號、網址、內嵌動作留原生的。domain 以原生為準，原生沒有或列在 LAND_DOMAIN 才用地政的
+        if land_domain or not result['domain'] or not result['domain'].strip() or result['domain'].strip() == '[]':
             result['domain'] = land['domain']
         result['context'] = self._land_merge_context(result['context'], land['context'], search_names)
         return result

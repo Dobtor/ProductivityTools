@@ -7,7 +7,7 @@ from odoo.modules.module import get_manifest, get_module_path
 from odoo.tests.common import TransactionCase, new_test_user, tagged
 from odoo.tools import convert_file
 
-from ..hooks import NATIVE_LEAD_STAGES, NATIVE_PROJECT_STAGES, VISIT_PROPERTIES, post_init_hook
+from ..hooks import NATIVE_LEAD_STAGES, NATIVE_LOST_REASONS, NATIVE_PROJECT_STAGES, VISIT_PROPERTIES, post_init_hook
 
 MODULE = 'dobtor_land_administration_agent'
 
@@ -94,6 +94,23 @@ class TestInstall(TransactionCase):
         self._upgrade('project', ['data/project_data.xml'])
         self.assertFalse([x for x in NATIVE_LEAD_STAGES if self.env.ref(x, raise_if_not_found=False)])
         self.assertFalse([x for x in NATIVE_PROJECT_STAGES if self.env.ref(x).active])
+
+    def test_native_lost_reasons_are_archived(self):
+        Reason = self.env['crm.lost.reason']
+        ours = self.env['ir.model.data'].search([('module', '=', MODULE), ('model', '=', 'crm.lost.reason')]).mapped('res_id')
+        natives = Reason.union(*map(self.env.ref, NATIVE_LOST_REASONS))
+        self.assertFalse(natives & Reason.search([]), '安裝後只留地政的')
+        self.assertLessEqual(set(ours), set(Reason.search([]).ids))
+        natives.active = True
+        lead = self.env['crm.lead'].create({'name': 'L', 'lost_reason_id': natives[0].id})
+        own = Reason.create({'name': 'Own'})
+        natives[2].unlink()  # 客戶自己刪掉的不可讓安裝或升級失敗
+        post_init_hook(self.env)
+        self.assertFalse(natives[:2] & Reason.search([]))
+        self.assertEqual(lead.lost_reason_id, natives[0], '用過的諮詢保留原因')
+        self.assertTrue(own.active, '客戶自建的不動')
+        self._upgrade('crm', ['data/crm_lost_reason_data.xml'])
+        self.assertFalse(natives[:2] & Reason.search([]), '原生模組升級後不會回來')
 
     def test_visit_properties(self):
         mine = [{'name': 'mine', 'string': 'Mine', 'type': 'char', 'default': ''}]

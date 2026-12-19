@@ -15,6 +15,8 @@ NATIVE_LEAD_STAGES = ['crm.stage_lead1', 'crm.stage_lead2', 'crm.stage_lead3', '
 NATIVE_PROJECT_STAGES = [
     'project.project_project_stage_0', 'project.project_project_stage_1',
     'project.project_project_stage_2', 'project.project_project_stage_3']
+# 太貴了、人力或技術不足、庫存不足：封存，用過的諮詢仍保留原因，需要時可在設定取消封存
+NATIVE_LOST_REASONS = ['crm.lost_reason_1', 'crm.lost_reason_2', 'crm.lost_reason_3']
 
 
 def _unused_stages(env, model, xmlids):
@@ -23,7 +25,15 @@ def _unused_stages(env, model, xmlids):
     return [stage for stage in stages if stage and not Model.search_count([('stage_id', '=', stage.id)], limit=1)]
 
 
+def archive_native_lost_reasons(env):
+    for xmlid in NATIVE_LOST_REASONS:
+        reason = env.ref(xmlid, raise_if_not_found=False)
+        if reason:
+            reason.active = False
+
+
 def post_init_hook(env):
+    archive_native_lost_reasons(env)
     for stage in _unused_stages(env, 'crm.lead', NATIVE_LEAD_STAGES):
         stage.unlink()
     # 專案階段用封存，不可刪除：原生資料檔沒有 forcecreate="0"，刪掉的話專案模組一升級就會再建回來

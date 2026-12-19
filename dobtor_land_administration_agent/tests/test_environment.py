@@ -10,7 +10,7 @@ from odoo.tests.common import HttpCase, TransactionCase, new_test_user, tagged
 from odoo.tools import convert_file
 from odoo.tools.safe_eval import safe_eval
 
-from ..models.land_environment import ACTIONS, MENUS, VIEWS
+from ..models.land_environment import ACTIONS, LAND_DOMAIN, MENUS, VIEWS
 
 L = 'dobtor_land_administration_agent.'
 
@@ -170,7 +170,7 @@ class TestActions(EnvironmentCase):
             self.assertEqual((result['id'], result['path']), (record.id, record.path), '編號與網址不變')
             for key in ('name', 'display_name', 'views', 'search_view_id', 'view_mode', 'help'):
                 self.assertEqual(result[key], target[key], (native, key))
-            if record.domain and record.domain.strip() != '[]':
+            if native not in LAND_DOMAIN and record.domain and record.domain.strip() != '[]':
                 self.assertEqual(result['domain'], record.domain, native)
             else:
                 self.assertEqual(result['domain'], target['domain'], native)
@@ -340,6 +340,18 @@ class TestCasesWithoutType(EnvironmentCase):
         self.assertEqual(internal.name, 'Internal renamed')
         self.assertNotIn(internal, self.env['project.project'].search(
             safe_eval(self._action('project.open_view_project_all')['domain'])), '內部專案不是案件')
+
+    def test_internal_project_steps(self):
+        """「所有步驟」和案件清單一致，不列內部專案；指派給自己的仍在「我的步驟」。"""
+        Task = self.env['project.task']
+        internal, step = Task.create([
+            {'name': 'Training', 'project_id': self.env.company.internal_project_id.id, 'user_ids': self.handler.ids},
+            {'name': 'Step', 'project_id': self.case.id}])
+        listed = Task.search(safe_eval(self._action('project.action_view_all_task')['domain']))
+        self.assertIn(step, listed)
+        self.assertNotIn(internal, listed)
+        mine = self._action('project.action_view_my_task')['domain']
+        self.assertIn(internal, Task.with_user(self.handler).search(safe_eval(mine, {'uid': self.handler.id})))
 
     def test_existing_project_without_type(self):
         project = self.env['project.project'].create({'name': 'From a sales order'})
