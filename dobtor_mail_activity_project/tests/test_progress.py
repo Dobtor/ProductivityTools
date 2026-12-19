@@ -687,7 +687,7 @@ class TestProgressConcurrency(BaseCase):
             project = env['project.project'].create({'name': 'Concurrent', 'user_id': env.uid})
             self.addCleanup(self._run, lambda env: env['project.project'].browse(project.id).exists().unlink())
             today = fields.Date.today()
-            todos = env['mail.activity'].create([{
+            todos = env['mail.activity']._create_each([{
                 'summary': name, 'user_id': env.uid, 'date_deadline': today + timedelta(days=days),
                 'res_model_id': env['ir.model']._get_id('project.project'), 'res_id': project.id,
             } for days, name in enumerate('ABC', start=5)])

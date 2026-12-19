@@ -6,7 +6,7 @@ from datetime import datetime, time, timedelta
 import pytz
 from markupsafe import Markup
 
-from odoo import _, fields, models
+from odoo import _, api, fields, models
 from odoo.addons.resource.models.utils import Intervals
 from odoo.tools import is_html_empty
 from odoo.tools.misc import format_date
@@ -89,6 +89,19 @@ class MailActivityPlanTemplate(models.Model):
         }
 
 
+class MailActivity(models.Model):
+    _inherit = 'mail.activity'
+
+    @api.model
+    def _create_each(self, vals_list):
+        """逐件建立同一份文件上的多件待辦。
+
+        2025-06 之前的 Odoo 18（正式站是 20250428）批次建立時，同一份文件、同一個負責人有兩件以上，
+        會把同一個追蹤者新增兩次而失敗（mail_followers 唯一約束），整個套用都不能用。
+        """
+        return self.browse().union(*(self.create(vals) for vals in vals_list))
+
+
 class MailActivitySchedule(models.TransientModel):
     _inherit = 'mail.activity.schedule'
 
@@ -112,7 +125,7 @@ class MailActivitySchedule(models.TransientModel):
                     activity=template.summary or template.activity_type_id.name,
                     name=responsible.name or _('Unassigned'),
                     deadline=format_date(self.env, deadline)))
-            Activity.create(vals_list)
+            Activity._create_each(vals_list)
             record.message_post(body=_('The plan "%(plan_name)s" has been started', plan_name=self.plan_id.name)
                                 + Markup('<ul>%s</ul>') % Markup().join(lines))
 
