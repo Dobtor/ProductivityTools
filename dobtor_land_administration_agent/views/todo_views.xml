@@ -12,15 +12,6 @@
             <xpath expr="//kanban" position="attributes">
                 <attribute name="js_class">land_activity_kanban</attribute>
             </xpath>
-            <xpath expr="//div[@name='activity_card_relation']" position="replace">
-                <div name="activity_card_relation" class="small text-muted my-1">
-                    <t t-if="record.project_label.raw_value">
-                        <div>Case: <field name="project_label"/></div>
-                        <div t-if="record.step_label.raw_value">Step: <field name="step_label"/></div>
-                    </t>
-                    <field t-elif="record.partner_id.raw_value" name="partner_id"/>
-                </div>
-            </xpath>
         </field>
     </record>
 
@@ -52,99 +43,34 @@
         </field>
     </record>
 
-    <!-- 獨立表單：不繼承一般待辦表單，其他模組加在那裡的欄位與用語不會帶進來 -->
+    <!-- 待辦表單：疊在一般待辦表單上，其他模組加的功能（會議記錄、工時、轉移、併入…）都保留，
+         只把「屬於哪個案件、哪個步驟」放在最前面。開啟待辦一律用這張（見 models/mail_activity.py） -->
     <record id="land_todo_view_form" model="ir.ui.view">
         <field name="name">land.todo.form</field>
         <field name="model">mail.activity</field>
         <field name="priority">200</field>
+        <field name="mode">primary</field>
+        <field name="inherit_id" ref="dobtor_mail_activity.mail_activity_view_form_schedule"/>
         <field name="arch" type="xml">
-            <form string="To-do" create="0">
-                <header>
-                    <button name="action_done_wizard" type="object" string="Complete" class="btn-primary"
-                            invisible="not active or (user_id and not can_edit_as_assignee)"/>
-                    <button name="action_continue_new_activity" type="object" string="Continue with New To-do"
-                            class="btn-primary" invisible="activity_status != 'done'"/>
-                    <button name="action_postpone_wizard" type="object" string="Postpone"
-                            invisible="not active or not planned_date or not can_edit_as_assignee"/>
-                    <button name="action_claim_activity" type="object" string="Claim"
-                            invisible="not active or user_id"/>
-                    <button name="action_reassign_activity" type="object" string="Reassign"
-                            invisible="not active or not user_id"/>
-                    <button name="action_cancel" type="object" string="Cancel To-do"
-                            invisible="not active or not (can_edit_as_creator or can_edit_as_assignee)"/>
-                    <button name="action_restore" type="object" string="Restore"
-                            invisible="active or merged_into_id"/>
-                    <button name="action_open_case" type="object" string="Open Case" invisible="not project_label"/>
-                    <field name="schedule_status" widget="statusbar" options="{'clickable': '1'}"
-                           readonly="not can_edit_as_assignee"/>
-                </header>
-                <sheet>
-                    <field name="active" invisible="1"/>
-                    <field name="activity_status" invisible="1"/>
-                    <field name="merged_into_id" invisible="1"/>
-                    <field name="can_edit_as_creator" invisible="1"/>
-                    <field name="can_edit_as_assignee" invisible="1"/>
-                    <field name="postpone_history_ids" invisible="1"/>
-                    <field name="source_message_id" invisible="1"/>
-                    <div class="oe_title">
-                        <h1><field name="summary" placeholder="What needs to be done"/></h1>
-                    </div>
-                    <group string="Case" name="land_case">
-                        <group>
-                            <field name="project_label" string="Case" readonly="1"/>
-                            <field name="step_label" string="Step" readonly="1" invisible="not step_label"/>
-                        </group>
-                        <group>
-                            <field name="partner_id" string="Customer"
-                                   readonly="not (can_edit_as_creator or can_edit_as_assignee)"/>
-                        </group>
-                    </group>
-                    <group string="To-do Information">
-                        <group>
-                            <field name="activity_type_id" string="Action Type"
-                                   options="{'no_create': True, 'no_open': True}"
-                                   readonly="not can_edit_as_creator"/>
-                            <field name="date_deadline" string="Due Date" readonly="not can_edit_as_creator"/>
-                            <field name="planned_date" string="Planned Date"
-                                   readonly="planned_date or not can_edit_as_assignee"/>
-                            <field name="estimated_hours" string="Estimated Hours" widget="float_time"
-                                   readonly="not can_edit_as_assignee"/>
-                        </group>
-                        <group>
-                            <field name="urgency" string="Urgency" widget="radio" options="{'horizontal': true}"
-                                   readonly="not can_edit_as_creator"/>
-                            <field name="user_id" string="Assign To" widget="many2one_avatar_user" readonly="id"
-                                   options="{'no_create': True}"/>
-                            <field name="create_uid" string="Created By" widget="many2one_avatar_user" readonly="1"/>
-                            <field name="create_date" string="Created Date" readonly="1"/>
-                        </group>
-                    </group>
-                    <notebook>
-                        <page string="Notes" name="note">
-                            <field name="note" placeholder="Add notes..."/>
-                        </page>
-                        <page string="Feedback" name="feedback" invisible="not feedback">
-                            <field name="feedback" readonly="1"/>
-                        </page>
-                        <page string="Postpone History" name="postpone_history" invisible="not postpone_history_ids">
-                            <field name="postpone_history_ids" readonly="1">
-                                <list>
-                                    <field name="postpone_date"/>
-                                    <field name="original_planned_date"/>
-                                    <field name="postpone_by"/>
-                                    <field name="reason"/>
-                                </list>
-                            </field>
-                        </page>
-                        <page string="Source Message" name="source_message" invisible="not source_message_id">
-                            <button name="action_open_source_message" type="object" string="Go to Original Message"
-                                    class="btn-link" icon="fa-external-link"/>
-                            <field name="context_messages_html" nolabel="1" readonly="1" class="w-100"/>
-                        </page>
-                    </notebook>
-                </sheet>
-                <chatter/>
-            </form>
+            <xpath expr="//button[@name='action_open_relation']" position="before">
+                <button name="action_open_case" type="object" string="Open Case" invisible="not project_label"/>
+            </xpath>
+            <xpath expr="//group[@name='activity_project_relation']" position="attributes">
+                <attribute name="string">Case</attribute>
+            </xpath>
+            <!-- 掛在步驟、案件或諮詢上的，案件由單據決定，只顯示不可改；沒有掛單據的才自己選案件 -->
+            <xpath expr="//group[@name='activity_project_relation']/group[1]" position="before">
+                <group invisible="not res_id or not project_label">
+                    <field name="project_label" string="Case" readonly="1"/>
+                    <field name="step_label" string="Step" readonly="1" invisible="not step_label"/>
+                </group>
+            </xpath>
+            <xpath expr="//group[@name='activity_project_relation']//field[@name='project_id']" position="attributes">
+                <attribute name="invisible">res_id</attribute>
+            </xpath>
+            <xpath expr="//group[@name='activity_project_relation']//field[@name='lead_id']" position="attributes">
+                <attribute name="invisible">hide_project_fields or res_id</attribute>
+            </xpath>
         </field>
     </record>
 
@@ -189,7 +115,7 @@
         <field name="res_model">mail.activity</field>
         <field name="view_mode">kanban,list,form</field>
         <field name="search_view_id" ref="land_todo_view_search"/>
-        <field name="context">{'force_search_count': 1, 'active_test': False, 'land_ui': True,
+        <field name="context">{'force_search_count': 1, 'active_test': False,
                                'helpdesk_skip_reports': True,
                                'search_default_my_todos': 1, 'search_default_active_activities': 1}</field>
         <field name="view_ids" eval="[(5, 0, 0),
@@ -206,7 +132,7 @@
     <menuitem id="menu_land_todo" name="Weekly To-dos" parent="menu_land_root"
               action="action_land_todo" sequence="30"/>
 
-    <!-- ============ 交辦視窗 ============ -->
+    <!-- ============ 交辦視窗：用語由用語層換，這裡只換舉例 ============ -->
     <record id="land_delegate_view_form" model="ir.ui.view">
         <field name="name">land.delegate.form</field>
         <field name="model">mail.activity.create.wizard</field>
@@ -216,27 +142,6 @@
         <field name="arch" type="xml">
             <xpath expr="//field[@name='summary']" position="attributes">
                 <attribute name="placeholder">e.g. Collect the original seal certificate</attribute>
-            </xpath>
-            <xpath expr="//group[@name='delegate_target']/field[@name='project_id']" position="attributes">
-                <attribute name="string">Case</attribute>
-            </xpath>
-            <xpath expr="//group[@name='delegate_target']/field[@name='task_id']" position="attributes">
-                <attribute name="string">Step</attribute>
-                <attribute name="placeholder">Not linked to a step</attribute>
-            </xpath>
-        </field>
-    </record>
-
-    <!-- ============ 完成視窗：只換提醒文字 ============ -->
-    <record id="land_done_wizard_view_form" model="ir.ui.view">
-        <field name="name">land.done.wizard.form</field>
-        <field name="model">mail.activity.done.wizard</field>
-        <field name="priority">200</field>
-        <field name="mode">primary</field>
-        <field name="inherit_id" ref="dobtor_mail_activity.mail_activity_done_wizard_view_form"/>
-        <field name="arch" type="xml">
-            <xpath expr="//field[@name='timesheet_skipped']/following-sibling::div[1]/span" position="replace">
-                <span class="ms-1">This to-do does not belong to a case, so its hours will not be recorded.</span>
             </xpath>
         </field>
     </record>
