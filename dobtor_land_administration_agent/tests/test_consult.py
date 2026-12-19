@@ -198,28 +198,25 @@ class TestConsult(TransactionCase):
         other.project_id = lead.project_id
         self.assertEqual(search(domain), lead | other, '立案後同一案件的諮詢都找得到')
 
-    def test_native_screens_unchanged(self):
-        Lead = self.env['crm.lead'].with_user(self.user)
-        for view_type in ('form', 'kanban', 'list', 'search'):
-            land = self.env.ref(f'{L}consult_view_{view_type}')
-            self.assertNotEqual(Lead.get_view(view_type=view_type)['id'], land.id, view_type)
-        # 只有業務權限、從 CRM 進來的人仍開原生表單
+    def test_one_set_of_screens(self):
+        """所有內部使用者、從哪裡開都是地政諮詢畫面。"""
         sales = new_test_user(self.env, 'lc_sales', 'base.group_user,sales_team.group_sale_salesman')
         lead = self._consult().sudo()
         lead.user_id = sales
-        lead = lead.with_user(sales).with_context(land_ui=False)
-        self.assertEqual(lead._get_open_lead_action()['views'], [(False, 'form')])
-        self.assertEqual(
-            lead.with_context(land_ui=True)._get_open_lead_action()['views'], [(self.form_view.id, 'form')])
+        for user in (self.user, sales):
+            Lead = self.env['crm.lead'].with_user(user)
+            for view_type in ('form', 'kanban', 'list', 'search'):
+                self.assertEqual(
+                    Lead.get_view(view_type=view_type)['id'], self.env.ref(f'{L}consult_view_{view_type}').id, view_type)
+            self.assertEqual(lead.with_user(user)._get_open_lead_action()['views'], [(self.form_view.id, 'form')])
 
     def test_menus_and_role_rights(self):
-        user_menus = self.env['ir.ui.menu'].with_user(self.user)._visible_menu_ids()
-        manager_menus = self.env['ir.ui.menu'].with_user(self.manager)._visible_menu_ids()
-        for name in ('menu_land_consult', 'menu_land_party'):
-            self.assertIn(self.env.ref(L + name).id, user_menus)
-        role_menu = self.env.ref(L + 'menu_land_party_role').id
-        self.assertNotIn(role_menu, user_menus)
-        self.assertIn(role_menu, manager_menus)
+        def names(user):
+            return [menu['name'] for menu in self.env['ir.ui.menu'].with_user(user).load_web_menus(False).values()]
+        for name in ('Consultations', 'Parties'):
+            self.assertIn(name, names(self.user))
+        self.assertNotIn('Party Roles', names(self.user))
+        self.assertIn('Party Roles', names(self.manager))
         with self.assertRaises(AccessError):
             self.buyer.with_user(self.user).name = 'x'
         self.buyer.with_user(self.manager).name = 'LC Renamed'
@@ -265,9 +262,6 @@ class TestConsult(TransactionCase):
             for name in ('consult_action', 'party_action', 'party_role_action'):
                 action = env['ir.actions.act_window']._for_xml_id(L + name)
                 self.assertFalse(FORBIDDEN.search(f"{action['name']} {action['help'] or ''}"), name)
-        # 反向：原生商機表單一定會被抓到，確認檢查真的有作用
-        native = self.env.ref('crm.crm_lead_view_form')
-        self.assertTrue([w for w in land_ui_words(self.env, native) if FORBIDDEN.search(w)])
-        native_list = self.env.ref('crm.crm_case_tree_view_oppor')
-        fields_info = self.env['crm.lead'].get_views([(native_list.id, 'list')])['models']['crm.lead']['fields']
-        self.assertEqual(fields_info['name']['string'], 'Opportunity', '原生商機的欄位名稱不變')
+        # 反向：系統設定頁不套用地政用語，一定會被抓到，確認檢查真的有作用
+        settings = self.env.ref('crm.res_config_settings_view_form')
+        self.assertTrue([w for w in land_ui_words(self.env, settings) if FORBIDDEN.search(w)])

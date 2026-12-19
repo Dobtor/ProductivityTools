@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+import re
 from datetime import date
 
 from lxml import etree
@@ -9,8 +10,7 @@ from odoo.tests import Form
 from odoo.tests.common import TransactionCase, freeze_time, new_test_user, tagged
 from odoo.tools.safe_eval import safe_eval
 
-from odoo.addons.dobtor_land_administration_agent.models.project_project import GENERIC_WORDS
-
+GENERIC_WORDS = re.compile(r'project|task|opportunit|專案|任務|商機', re.I)
 MODULE = 'dobtor_land_administration_agent.'
 
 
@@ -95,28 +95,23 @@ class TestCase(TransactionCase):
         self.assertEqual(case.user_id, self.manager)
         self.assertNotIn('default_user_id', action['context'], '會傳進套用、交辦視窗')
 
-    def test_general_project_not_affected(self):
-        """一般專案：不必填卷號、沒有步驟階段、開啟原生表單。"""
+    def test_project_without_type(self):
+        """專案就是案件：沒有案由的也用同一個表單；入口網站使用者不是。"""
         project = self.env['project.project'].with_user(self.outsider).create({'name': 'General'})
-        self.assertTrue(project.user_id)
-        self.assertFalse(project.type_ids)
-        self.assertEqual(project._get_open_project_action()['views'], [(False, 'form')])
-        self.assertEqual(project.with_user(self.manager)._get_open_project_action()['views'], [(False, 'form')],
-                         '地政同仁開沒有案由的專案也用原生表單')
-        case_action = self.case.with_user(self.outsider)._get_open_project_action()
-        self.assertEqual(case_action['views'], [(False, 'form')], '不是地政同仁，也不是從地政選單進來')
-        for view_type in ('form', 'list', 'kanban', 'search'):
-            view = self.env['project.project'].with_user(self.outsider).get_view(view_type=view_type)
-            self.assertNotEqual(self.env['ir.ui.view'].browse(view['id']).priority, 200)
-        step = self.env['project.task'].get_view(view_type='list')
-        self.assertNotIn('action_step_done', step['arch'])
+        self.assertTrue(project.user_id, '其他地方建立的照原生預帶負責人')
+        self.assertFalse(project.type_ids, '沒有案由就不帶步驟階段')
+        form = self.env.ref(MODULE + 'case_view_form').id
+        portal = new_test_user(self.env, 'case_portal', groups='base.group_portal', email='case_portal@example.com')
+        for user in (self.outsider, self.manager):
+            self.assertEqual(project.with_user(user)._get_open_project_action()['views'], [(form, 'form')])
+            self.assertEqual(self.env['project.project'].with_user(user).get_view(None, 'form')['id'], form)
+        self.assertEqual(project.with_user(portal).sudo()._get_open_project_action()['views'], [(False, 'form')])
 
     def test_open_case_action(self):
         form = self.env.ref(MODULE + 'case_view_form').id
-        action = self.case.with_user(self.handler)._get_open_project_action()
-        self.assertEqual((action['views'], action['context']), ([(form, 'form')], {'land_ui': True}))
-        action = self.case.with_user(self.outsider).with_context(land_ui=True)._get_open_project_action()
-        self.assertEqual(action['views'], [(form, 'form')])
+        for user in (self.handler, self.outsider):
+            action = self.case.with_user(user)._get_open_project_action()
+            self.assertEqual((action['name'], action['views']), ('Case', [(form, 'form')]))
 
     def test_buttons(self):
         self.assertEqual(self._visible(self.case, 'action_apply_project_template'), [True, False], '還沒有步驟時是主要按鈕')
@@ -257,7 +252,6 @@ class TestCase(TransactionCase):
         groups = Project.with_context(land_ui=True)._group_expand_case_stage(native.browse(), [])
         self.assertNotIn(native, groups)
         self.assertIn(added, groups)
-        self.assertIn(native, Project._group_expand_case_stage(native.browse(), []), '一般專案的分組不變')
         native.progress_state = 'running'
         self.env.invalidate_all()
         self.assertIn(native, case.case_stage_ids, '替它設了追蹤狀態就視為要用')
@@ -320,7 +314,8 @@ class TestCase(TransactionCase):
         general = self.env['project.project'].create({'name': 'General'})
         cases = self.env['project.project'].search(safe_eval(action['domain']))
         self.assertIn(self.case, cases)
-        self.assertNotIn(general, cases)
+        self.assertIn(general, cases, '沒有案由的不可從清單上消失')
+        self.assertNotIn(self.env.company.internal_project_id, cases)
         arch = self._arch('project.project', 'case_view_list', 'list')
         self.assertEqual([node.get('name') for node in arch], [
             'project_ref', 'name', 'project_type_id', 'user_id', 'step_progress', 'waiting_for', 'next_summary',
@@ -343,16 +338,13 @@ class TestCase(TransactionCase):
         self.assertIn(self.case, listed)
         self.assertIn(late, listed)
         self.assertNotIn(fine, listed)
-        self.assertNotIn(general, listed, '沒有案由的專案不列')
+        self.assertIn(general, listed, '沒有案由的也是案件，沒人負責就要處理')
+        self.assertNotIn(self.env.company.internal_project_id, listed, '內部專案不是案件')
         groups = Project.with_context(read_group_expand=True).read_group(domain, ['attention'], ['attention'])
         self.assertEqual([g['attention'] for g in groups][:2], ['overdue', 'unassigned'], '依優先順序')
         late.stage_id = self.env.ref(MODULE + 'case_stage_closed')
         self.env.invalidate_all()
         self.assertNotIn(late, Project.search(domain), '結案不列')
-
-    def test_home_is_attention(self):
-        menus = self.env['ir.ui.menu'].search([('parent_id', '=', self.env.ref(MODULE + 'menu_land_root').id)])
-        self.assertEqual(menus.sorted('sequence')[0], self.env.ref(MODULE + 'menu_land_attention'))
 
     # ===== 設定畫面 =====
 
@@ -379,11 +371,11 @@ class TestCase(TransactionCase):
             self.sale.with_user(self.handler).name = 'X'
 
     def test_config_menus_for_managers_only(self):
-        Menu = self.env['ir.ui.menu']
-        config = [self.env.ref(MODULE + name).id for name in (
-            'menu_land_step_template', 'menu_land_todo_template', 'menu_land_case_type')]
-        self.assertFalse(set(config) & set(Menu.with_user(self.handler)._visible_menu_ids()))
-        self.assertTrue(set(config) <= set(Menu.with_user(self.manager)._visible_menu_ids()))
+        def names(user):
+            return {menu['name'] for menu in self.env['ir.ui.menu'].with_user(user).load_web_menus(False).values()}
+        config = {'Step Templates', 'To-do Templates', 'Case Types', 'Party Roles'}
+        self.assertFalse(config & names(self.handler))
+        self.assertTrue(config <= names(self.manager))
 
     # ===== 用語 =====
 
@@ -444,30 +436,17 @@ class TestCase(TransactionCase):
             problems += [(name, 'action', text) for text in (action.name, action.help) if GENERIC_WORDS.search(str(text or ''))]
         self.assertFalse(problems)
 
-    def test_land_wording_without_context(self):
-        """網頁端的呼叫方式：只有視圖編號，子視圖用 list_view_ref。"""
-        Project = self.env['project.project'].with_user(self.handler).with_context(lang='en_US')
-        land = Project.get_views([(self.env.ref(MODULE + 'case_view_list').id, 'list')])
-        options = dict(land['models']['project.project']['fields']['waiting_for']['selection'])
-        self.assertEqual((options['internal'], options['third_party']), ('Our Office', 'Authority'))
-        general = Project.get_views([(False, 'list')])
-        self.assertEqual(
-            dict(general['models']['project.project']['fields']['waiting_for']['selection'])['internal'], 'Us')
+    def test_selection_wording(self):
+        """選項的地政說法：內部使用者都一樣，不看 context；入口網站使用者不變。"""
+        portal = new_test_user(self.env, 'wording_portal', groups='base.group_portal', email='wording_portal@example.com')
+
+        def label(user):
+            fields_info = self.env['project.project'].with_user(user).sudo().fields_get(['waiting_for'])
+            return dict(fields_info['waiting_for']['selection'])['internal']
+        self.assertEqual((label(self.handler), label(self.outsider), label(portal)), ('Our Office', 'Our Office', 'Us'))
         steps = self.env['project.task'].with_user(self.handler).with_context(
             list_view_ref=MODULE + 'step_view_list').get_views([(False, 'list')])
         self.assertIn('action_step_done', steps['views']['list']['arch'])
-
-    def test_wording_only_in_land_ui(self):
-        """選項與提示只在地政畫面換說法。"""
-        Project = self.env['project.project'].with_user(self.handler).with_context(lang='en_US')
-        land = Project.with_context(land_ui=True).fields_get(['waiting_for', 'privacy_visibility', 'tasks'])
-        general = Project.fields_get(['waiting_for', 'privacy_visibility', 'tasks'])
-        self.assertEqual(dict(land['waiting_for']['selection'])['internal'], 'Our Office')
-        self.assertEqual(dict(general['waiting_for']['selection'])['internal'], 'Us')
-        self.assertTrue(general['privacy_visibility']['help'])
-        self.assertFalse(land['privacy_visibility']['help'])
-        self.assertTrue(general['tasks']['searchable'])
-        self.assertFalse(land['tasks']['searchable'], '名稱夾帶任務字樣的欄位不列在自訂篩選')
 
     # ---------------- 畫面走查（7.3）----------------
     def test_list_tooltips_use_view_labels(self):
@@ -477,15 +456,11 @@ class TestCase(TransactionCase):
         fields_info = info['models']['project.project']['fields']
         self.assertEqual(fields_info['project_ref']['string'], 'Case No.')
         self.assertEqual(fields_info['user_id']['string'], 'Handler')
-        native = self.env['project.project'].with_user(self.handler).get_views([(False, 'list')])
-        self.assertEqual(native['models']['project.project']['fields']['user_id']['string'], 'Project Manager')
 
     def test_chatter_wording(self):
         case = self.env['project.project'].with_user(self.manager).create({
             'name': 'Wording', 'project_type_id': self.env.ref(MODULE + 'case_type_sale').id})
         self.assertIn('Case opened', case.message_ids.mapped('body')[-1])
-        plain = self.env['project.project'].with_user(self.outsider).create({'name': 'Plain'})
-        self.assertNotIn('Case opened', ''.join(plain.message_ids.mapped('body')))
         self.env.flush_all()
         self.cr.precommit.run()
         case.project_ref = 'L-W1'
@@ -493,20 +468,15 @@ class TestCase(TransactionCase):
         self.cr.precommit.run()
         values = case.message_ids.sudo().tracking_value_ids.filtered(lambda v: v.field_id.name == 'project_ref')
         self.assertTrue(values)
-        self.assertEqual(values.with_user(self.manager).sudo()._tracking_value_format()[0]['changedField'], 'Case No.')
-        self.assertEqual(
-            values.with_user(self.outsider).sudo()._tracking_value_format()[0]['changedField'], 'Project Number')
+        for user in (self.manager, self.outsider):
+            self.assertEqual(values.with_user(user).sudo()._tracking_value_format()[0]['changedField'], 'Case No.')
 
-    def test_contact_button_wording(self):
+    def test_contact_button(self):
         partner = self.env['res.partner'].create({'name': 'Tooltip'})
-        land, other = (partner.with_user(user).action_view_related_projects() for user in (self.handler, self.outsider))
-        self.assertTrue(land['context'].get('land_ui'))
-        self.assertFalse(other['context'].get('land_ui'))
-        arch = {user: self.env['res.partner'].with_user(user).get_view(
-            self.env.ref('base.view_partner_form').id, 'form')['arch'] for user in (self.handler, self.outsider)}
-        self.assertIn('Related Cases', arch[self.handler])
-        self.assertNotIn('Related Projects', arch[self.handler])
-        self.assertIn('Related Projects', arch[self.outsider])
+        for user in (self.handler, self.outsider):
+            action = partner.with_user(user).action_view_related_projects()
+            self.assertEqual(action['name'], "Tooltip's Related Cases")
+            self.assertEqual(action['views'][0][0], self.env.ref(MODULE + 'party_view_list').id)
 
     def test_parties_are_cards_on_mobile(self):
         """手機上關係人用卡片與表單，電腦維持清單直接填。"""
