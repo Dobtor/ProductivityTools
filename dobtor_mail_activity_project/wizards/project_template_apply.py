@@ -216,6 +216,10 @@ class ProjectTemplateApply(SourceAccessMixin, models.TransientModel):
         }
         if 'date_start' in self.env['project.task']._fields:
             vals.update(date_start=start, date_end=end, on_gantt=True)
+            # 計劃工期要和日期一致，步驟被推遲時才會保留範本的天數
+            hours = project._step_work_hours(start, end)
+            if hours:
+                vals['plan_duration'] = hours
         else:
             vals['date_deadline'] = end
         stage = project.sudo().type_ids.filtered(lambda s: s.step_state == 'todo').sorted()[:1]

@@ -10,7 +10,9 @@
             <field name="state">code</field>
             <field name="code">model._cron_weekly_transition()</field>
             <field name="interval_number">1</field>
-            <field name="interval_type">weeks</field>
+            <field name="interval_type">days</field>
+            <!-- 台灣時間 00:15，週一一早就看得到 -->
+            <field name="nextcall" eval="(datetime.utcnow() + relativedelta(days=1 if (datetime.utcnow().hour, datetime.utcnow().minute) &gt;= (16, 15) else 0)).strftime('%Y-%m-%d 16:15:00')"/>
             <field name="active">True</field>
         </record>
 

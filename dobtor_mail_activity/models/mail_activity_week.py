@@ -22,17 +22,22 @@ class MailActivityWeek(models.Model):
 
     @api.model
     def _cron_weekly_transition(self):
-        """每週一凌晨執行的排程任務"""
-        today = fields.Date.today()
-        if today.weekday() != 0:  # 只在週一執行
-            return
+        """預排到未來週次的待辦，輪到那一週時轉成正式排程。每天執行，只處理已經輪到的，重複執行沒有影響。
 
-        # 找出下週預排的待辦（已有 scheduled_date 但無 planned_date）
-        activities = self.search([
+        「這一週」以負責人的時區判斷：伺服器是 UTC，台灣的週一清晨在伺服器還是週日。
+        """
+        candidates = self.search([
             ('scheduled_date', '!=', False),
+            ('scheduled_date', '<=', fields.Date.today() + timedelta(days=8)),
             ('planned_date', '=', False),
             ('active', '=', True),
         ])
+
+        def week_end(activity):
+            today = fields.Date.context_today(activity.with_context(tz=activity.user_id.tz or self.env.user.tz))
+            return today + timedelta(days=6 - today.weekday())
+
+        activities = candidates.filtered(lambda activity: activity.scheduled_date <= week_end(activity))
 
         # 依星期幾分組，批次 write
         weekday_map = {

@@ -25,6 +25,7 @@ class CrmLead(models.Model):
                 'tag_ids': (_("Expected Services"), _("Services the client may need.")),
                 'user_id': (_("Received By"), False),
                 'source_id': (_("Source"), _("How the client heard about us.")),
+                'lost_reason_id': (_("Reason for Not Engaging"), False),
             }
             fields_info = result['models']['crm.lead']['fields']
             for name, (label, help_text) in labels.items():

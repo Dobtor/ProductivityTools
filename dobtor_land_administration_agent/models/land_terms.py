@@ -35,7 +35,7 @@ ZH = {
     '子任務': '子步驟', '母項任務': '上層步驟', '父任務': '上層步驟', '母任務': '上層步驟', '任務管道': '步驟',
     '任務': '步驟',
     # 商機。原生譯文的 Lead 有「潛在商機」「潛在客戶」「線索」三種
-    '潛在商機/商機': '諮詢', '潛在商機和商機': '諮詢', '潛在商機或商機': '諮詢', '潛在商機與商機': '諮詢',
+    '商機/線索': '諮詢', '潛在商機/商機': '諮詢', '潛在商機和商機': '諮詢', '潛在商機或商機': '諮詢', '潛在商機與商機': '諮詢',
     '潛在客戶/銷售機會': '諮詢', '潛在客戶 / 銷售機會': '諮詢', '潛在客戶/機會': '諮詢', '潛在客戶/商機': '諮詢',
     '線索/商機': '諮詢', '線索/銷售機會': '諮詢', '潛在商機': '諮詢', '潛在客戶': '諮詢', '線索': '諮詢',
     '商機漏斗': '諮詢', '銷售漏斗': '諮詢', '業務漏斗': '諮詢', '銷售機會': '諮詢', '業務商機': '諮詢', '商機': '諮詢',
@@ -81,14 +81,34 @@ _tag_attributes = re.compile(TAG_ATTRIBUTES)
 # 先用簡單的比對排除絕大多數不含這些字的文字
 _quick = re.compile('專案|任務|商機|潛在客戶|線索|漏斗|機會|管道|項目|project|task|opportunit|lead|pipeline', re.IGNORECASE)
 
+# 只在某個模型的畫面上、而且整段文字相同才換：這些字在別處是一般用語，不能全面替換
+MODEL_TERMS = {
+    'crm.lead': {
+        '成交': '已委任', '已損失': '沒有委任', '損失原因': '未委任原因', '銷售人員': '接案人員', '銷售團隊': '接案團隊',
+        '啟用': '處理中與已委任', '未啟用': '已收起',
+        'Won': 'Engaged', 'Lost': 'Not Engaged', 'Lost Reason': 'Reason for Not Engaging',
+        'Salesperson': 'Received By', 'Sales Team': 'Team',
+    },
+    'crm.stage': {
+        '為贏得階段?': '代表已委任', '銷售團隊': '接案團隊',
+        'Is Won Stage?': 'Means Engaged', 'Sales Team': 'Team',
+    },
+    'res.config.settings': {'客戶關係管理': '諮詢', 'CRM': 'Consultations'},
+}
+# 動作選單：換名稱；None＝收起（付費的公司資料擴充，地政用不到）
+BINDING_TERMS = {
+    'crm.lead': {
+        '標記為已損失': '沒有委任', 'Mark Lost': 'Not Engaged', '豐富': None, 'Enrich': None},
+}
+
 # 視圖上會顯示的屬性
 ARCH_ATTRIBUTES = (
     'string', 'help', 'placeholder', 'title', 'confirm', 'confirm-title', 'confirm-label', 'cancel-label',
     'sum', 'avg', 'alt', 'aria-label', 'data-tooltip', 'data-string', 'add-label')
-# 系統設定與技術模型不換：那是管理系統用的，用語要和原廠文件一致
+# 技術模型不換：那是管理系統用的，用語要和原廠文件一致。系統設定頁要換，否則「專案」和選單上的「案件」對不起來
 EXCLUDED_MODELS = re.compile(
     r'^(ir\.|base\.|bus\.|website|web_editor\.|'
-    r'res\.(config|groups|lang|country|currency|users\.(apikeys|identitycheck|log|settings))|mail\.(template|alias))')
+    r'res\.(config$|config\.installer|groups|lang|country|currency|users\.(apikeys|identitycheck|log|settings))|mail\.(template|alias))')
 
 
 def _match_case(source, target):
@@ -184,6 +204,15 @@ class LandTerms(models.AbstractModel):
         return text if replaced == text or _is_frontend() or not self.env.user._is_internal() else replaced
 
     @api.model
+    def _replace_for(self, model, text):
+        """模型專用的整段替換優先，其餘用共同的對照。"""
+        special = MODEL_TERMS.get(model, {}).get(text.strip()) if isinstance(text, str) else None
+        if special and (self.env.lang or 'en_US').startswith(('zh_TW', 'zh_HK', 'en')) \
+                and not _is_frontend() and self.env.user._is_internal():
+            return special
+        return self._replace(text)
+
+    @api.model
     def _replace_keys(self, values, *keys):
         for key in keys:
             if values.get(key):
@@ -206,20 +235,21 @@ class IrUiView(models.Model):
     _inherit = 'ir.ui.view'
 
     def postprocess_and_fields(self, node, model=None, **options):
-        if not EXCLUDED_MODELS.match(model or self.model or ''):
+        model_name = model or self.model or ''
+        if not EXCLUDED_MODELS.match(model_name):
             terms = self.env['land.terms']
             for element in node.iter():
                 if not isinstance(element.tag, str):
                     continue
                 for name in ARCH_ATTRIBUTES:
                     if value := element.get(name):
-                        replaced = terms._replace(value)
+                        replaced = terms._replace_for(model_name, value)
                         if replaced != value:
                             element.set(name, replaced)
                 if element.text:
-                    element.text = terms._replace(element.text)
+                    element.text = terms._replace_for(model_name, element.text)
                 if element.tail:
-                    element.tail = terms._replace(element.tail)
+                    element.tail = terms._replace_for(model_name, element.tail)
         return super().postprocess_and_fields(node, model=model, **options)
 
 
@@ -238,7 +268,9 @@ class Base(models.AbstractModel):
             return result
         terms = self.env['land.terms']
         for description in result.values():
-            terms._replace_keys(description, 'string', 'help')
+            terms._replace_keys(description, 'help')
+            if description.get('string'):
+                description['string'] = terms._replace_for(self._name, description['string'])
             if description.get('selection'):
                 description['selection'] = [
                     (value, terms._replace(label)) for value, label in description['selection']]
@@ -289,9 +321,15 @@ class IrActions(models.Model):
     @api.model
     def get_bindings(self, model_name):
         terms = self.env['land.terms']
-        return {
-            binding: [terms._replace_keys(dict(action), 'name') for action in actions]
-            for binding, actions in super().get_bindings(model_name).items()}
+        special = BINDING_TERMS.get(model_name, {}) if self.env.user._is_internal() else {}
+        result = {}
+        for binding, actions in super().get_bindings(model_name).items():
+            result[binding] = []
+            for action in actions:
+                name = special.get(action.get('name'), action.get('name'))
+                if name:
+                    result[binding].append(terms._replace_keys(dict(action, name=name), 'name'))
+        return result
 
 
 class IrEmbeddedActions(models.Model):

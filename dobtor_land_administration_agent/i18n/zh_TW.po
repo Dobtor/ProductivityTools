@@ -465,6 +465,8 @@ msgid "Consultation Records"
 msgstr "諮詢紀錄"
 
 #. module: dobtor_land_administration_agent
+#. odoo-python
+#: code:addons/dobtor_land_administration_agent/models/land_environment.py:0
 #: model:ir.ui.menu,name:dobtor_land_administration_agent.menu_land_consult_stage
 msgid "Consultation Stages"
 msgstr "諮詢階段"
@@ -2058,3 +2060,15 @@ msgstr "設定"
 #: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.res_partner_view_form_land
 msgid "Related Cases"
 msgstr "相關案件"
+
+#. module: dobtor_land_administration_agent
+#. odoo-python
+#: code:addons/dobtor_land_administration_agent/models/land_environment.py:0
+msgid "Dashboards"
+msgstr "儀表板"
+
+#. module: dobtor_land_administration_agent
+#. odoo-python
+#: code:addons/dobtor_land_administration_agent/models/crm_lead.py:0
+msgid "Reason for Not Engaging"
+msgstr "未委任原因"

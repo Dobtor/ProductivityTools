@@ -29,6 +29,11 @@ class ProjectTask(models.Model):
         help='Create the to-dos of the template when the previous step is completed.')
 
     def write(self, vals):
+        if self._step_duration_follows(vals):
+            if len(self) > 1:
+                # 每個步驟的工期不同，分開寫
+                return all([task.write(dict(vals)) for task in self])
+            vals = dict(vals, **self._step_duration_values(vals))
         flow = self._step_flow_tasks() if {'stage_id', 'state'} & vals.keys() else self.browse()
         if flow and self.env.context.get('skip_auto_complete') and vals == {'state': '1_done'}:
             # 甘特圖在子任務全部完成時會自動完成上層；步驟要由人確認，而且不可略過待辦檢查
@@ -44,6 +49,25 @@ class ProjectTask(models.Model):
         steps._step_after_closing()
         (flow - steps)._step_after_reopening(vals)
         return result
+
+    def _step_duration_follows(self, vals):
+        """有甘特圖時，步驟被前一步推遲、或重新排程，都用「計劃工期」重算完成日。
+        所以人改了開始日或完成日，工期要一起改，否則下次被推遲就變回預設的一天。
+        甘特圖自己算好日期的寫入（拖曳、順延帶的兩個 context）會保留工期，明確指定工期的寫入也不處理。"""
+        return (
+            bool(self) and 'plan_duration' in self._fields and 'plan_duration' not in vals
+            and bool({'date_start', 'date_end'} & vals.keys()) 
+            and not self.env.context.get('skip_date_snap') and not self.env.context.get('skip_cascade_push')
+            and bool(self._step_flow_tasks()))
+
+    def _step_duration_values(self, vals):
+        self.ensure_one()
+        if self not in self._step_flow_tasks() or self.child_ids:
+            return {}
+        start, end = (
+            fields.Datetime.to_datetime(vals[name]) if name in vals else self[name] for name in ('date_start', 'date_end'))
+        hours = self.project_id._step_work_hours(start, end)
+        return {'plan_duration': hours} if hours else {}
 
     def _step_flow_tasks(self):
         """專案有在用步驟流程的步驟。沒設定步驟狀態也沒套範本的一般任務不算，行為不變。"""
@@ -219,6 +243,17 @@ class ProjectProject(models.Model):
         """使用者時區的日期與整點 → 存檔用的 UTC。"""
         tz = pytz.timezone(self.env.context.get('tz') or self.env.user.tz or 'UTC')
         return tz.localize(datetime.combine(day, time(hour))).astimezone(pytz.utc).replace(tzinfo=None)
+
+    def _step_work_hours(self, start, end):
+        """開始日到完成日（都含整天）在專案行事曆上有多少工作時數。"""
+        self.ensure_one()
+        calendar = 'resource_calendar_id' in self._fields and self.use_calendar and self.resource_calendar_id
+        if not calendar or not start or not end:
+            return 0.0
+        tz = pytz.timezone(self.tz or self.env.user.tz or 'UTC')
+        days = sorted(pytz.utc.localize(value).astimezone(tz).date() for value in (start, end))
+        return calendar.get_work_hours_count(
+            tz.localize(datetime.combine(days[0], time.min)), tz.localize(datetime.combine(days[1], time.max)))
 
     @api.model
     def _get_standard_step_stages(self):

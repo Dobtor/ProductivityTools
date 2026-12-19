@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'Advanced Activity Management',
-    'version': '18.0.3.1.0',
+    'version': '18.0.3.1.1',
     'category': 'Productivity',
     'summary': 'Advanced activity management: activities, weekly reports and efficiency analytics',
     'description': """

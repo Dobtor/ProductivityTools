@@ -8,3 +8,4 @@ from . import test_flow
 from . import test_scenarios
 from . import test_terms
 from . import test_environment
+from . import test_front_desk

@@ -1775,6 +1775,7 @@ msgstr "筆記"
 #: model:ir.model.fields,field_description:dobtor_meeting_minutes.field_note_recording__name
 #: model_terms:ir.ui.view,arch_db:dobtor_meeting_minutes.view_note_note_form_meeting
 #: model_terms:ir.ui.view,arch_db:dobtor_meeting_minutes.view_note_recording_list
+#: model:ir.model.fields,field_description:dobtor_meeting_minutes.field_note_template__name
 msgid "Name"
 msgstr "名稱"
 
@@ -2051,6 +2052,7 @@ msgstr "主辦人"
 #: model_terms:ir.ui.view,arch_db:dobtor_meeting_minutes.view_note_note_search
 #: model_terms:ir.ui.view,arch_db:dobtor_meeting_minutes.view_note_stage_form
 #: model_terms:ir.ui.view,arch_db:dobtor_meeting_minutes.view_note_stage_list
+#: model:ir.model.fields,field_description:dobtor_meeting_minutes.field_note_template__user_id
 msgid "Owner"
 msgstr "擁有者"
 
@@ -4139,7 +4141,6 @@ msgstr "例如：金喜, 金璽"
 msgid "Meeting minutes (notes) this to-do belongs to; several can be chosen."
 msgstr "這筆待辦所屬的會議記錄，可以選多份。"
 
-
 #. module: dobtor_meeting_minutes
 #: model:ir.model.fields,field_description:dobtor_meeting_minutes.field_mail_activity__note_hidden_count
 msgid "Hidden Meeting Minutes"
@@ -5556,3 +5557,13 @@ msgstr "還沒有使用量明細"
 #: model_terms:ir.actions.act_window,help:dobtor_meeting_minutes.action_note_transcribe_usage
 msgid "Every transcription attempt is kept here permanently, even after the recording is deleted."
 msgstr "每次語音轉文字都會永久保留在這裡，錄音刪除後也查得到。"
+
+#. module: dobtor_meeting_minutes
+#: model_terms:ir.ui.view,arch_db:dobtor_meeting_minutes.view_company_form_meeting_minutes
+msgid "Summary Settings"
+msgstr "摘要設定"
+
+#. module: dobtor_meeting_minutes
+#: model_terms:ir.ui.view,arch_db:dobtor_meeting_minutes.view_company_form_meeting_minutes
+msgid "API keys are managed in Settings &gt; To-Do."
+msgstr "API 金鑰在「設定 &gt; 待辦」管理。"

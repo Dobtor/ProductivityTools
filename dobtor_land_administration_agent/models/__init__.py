@@ -7,3 +7,5 @@ from . import mail_activity
 from . import confidential
 from . import land_terms
 from . import land_environment
+from . import res_partner
+from . import res_users

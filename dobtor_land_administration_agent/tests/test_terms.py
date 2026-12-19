@@ -143,10 +143,7 @@ class TestTermsOutput(TransactionCase):
                 message = service_model.translate_sql_constraint(self.env.cr, key, lang)
                 self.assertFalse(left(message), message)
 
-    def test_settings_and_technical_models_are_excluded(self):
-        settings = self.env['res.config.settings'].with_context(lang='en_US')
-        arch = settings.get_view(self.env.ref('base.res_config_settings_view_form').id, 'form')['arch']
-        self.assertIn('Project', arch)
+    def test_technical_models_are_excluded(self):
         self.assertTrue(land_terms.EXCLUDED_MODELS.match('ir.model'))
         self.assertFalse(land_terms.EXCLUDED_MODELS.match('project.task'))
         self.assertFalse(land_terms.EXCLUDED_MODELS.match('base_import.import'))

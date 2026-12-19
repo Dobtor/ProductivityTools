@@ -65,6 +65,10 @@ MENUS = {
     NATIVE + '.menu_activity_plan_step': {'name': _lt('To-do Templates'), 'sequence': 2},
     NATIVE + '.menu_dobtor_project_type': {'name': _lt('Case Types'), 'sequence': 3},
     NATIVE + '.menu_project_party_role': {'name': _lt('Party Roles'), 'sequence': 4},
+    # ---- 儀表板：原生沒有中文譯名
+    'spreadsheet_dashboard.spreadsheet_dashboard_menu_root': {'name': _lt('Dashboards')},
+    'spreadsheet_dashboard.spreadsheet_dashboard_menu_dashboard': {'name': _lt('Dashboards')},
+    'spreadsheet_dashboard.spreadsheet_dashboard_menu_configuration_dashboards': {'name': _lt('Dashboards')},
     # ---- 工時表
     'hr_timesheet.timesheet_menu_report_timesheet_by_project': {'name': _lt('By Case')},
     'hr_timesheet.timesheet_menu_report_timesheet_by_task': {'name': _lt('By Step')},
@@ -92,11 +96,14 @@ ACTIONS = {
 }
 # domain 也用地政的：內部專案不是案件，它的步驟不列在「所有步驟」，和案件清單一致
 LAND_DOMAIN = {'project.action_view_all_task'}
+# 原生沒有 domain 的動作補上：分析也不含內部專案
+ACTION_DOMAINS = {'project.action_project_task_user_tree': "[('project_id.is_internal_project', '=', False)]"}
 # 只換名稱：畫面本身沿用原生的
 ACTION_NAMES = {
     'crm.crm_opportunity_report_action': _lt('Consultation Analysis'),
     'project.action_project_task_user_tree': _lt('Step Analysis'),
     'project.project_project_stage_configure': _lt('Case Stages'),
+    'crm.crm_stage_action': _lt('Consultation Stages'),
     'crm.crm_lost_reason_action': _lt('Reasons for Not Engaging'),
     'crm.crm_lead_lost_action': _lt('Not Engaged'),
 }
@@ -269,7 +276,10 @@ class IrActionsActWindow(models.Model):
         if not is_land(self.env):
             return result
         if self.id in self._land_action_names():
-            result['name'] = result['display_name'] = self.env._(ACTION_NAMES[self._land_action_names()[self.id]])
+            xmlid = self._land_action_names()[self.id]
+            result['name'] = result['display_name'] = self.env._(ACTION_NAMES[xmlid])
+            if xmlid in ACTION_DOMAINS and not result['domain']:
+                result['domain'] = ACTION_DOMAINS[xmlid]
         replacement = self._land_actions().get(self.id)
         if not replacement:
             return result

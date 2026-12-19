@@ -14,6 +14,8 @@ from odoo.tests import Form
 from odoo.tests.common import TransactionCase, freeze_time, new_test_user, tagged
 from odoo.tools.safe_eval import safe_eval
 
+from .common import without_land_terms
+
 L = 'dobtor_land_administration_agent.'
 START = date(2026, 12, 21)  # 週一
 HOLIDAYS = (date(2026, 12, 25), date(2027, 1, 1))
@@ -317,12 +319,16 @@ class TestLandWording(TransactionCase):
         self.assertFalse(missing - {'Email', 'LINE'})
 
     def test_check_can_fail(self):
-        """反向：系統設定頁不套用地政用語，一定會被抓到。"""
+        """反向：關掉用語替換，同一個設定頁就會被抓到。"""
         for xmlid in ('project.res_config_settings_view_form', 'crm.res_config_settings_view_form'):
             view = self.env.ref(xmlid)
             # 系統設定只有系統管理員能讀，地政管理者不行
-            terms = self._terms(self.env(user=self.env.ref('base.user_admin')), [(view.id, view.type)], view.type)
-            self.assertTrue([term for _where, term in terms if FORBIDDEN.search(term)], xmlid)
+            env = self.env(user=self.env.ref('base.user_admin'), context={'lang': 'en_US'})
+            self.assertFalse(
+                [term for _where, term in self._terms(env, [(view.id, view.type)], view.type) if FORBIDDEN.search(term)], xmlid)
+            with without_land_terms(self.env):
+                terms = self._terms(env, [(view.id, view.type)], view.type)
+                self.assertTrue([term for _where, term in terms if FORBIDDEN.search(term)], xmlid)
         # 原生的專案、商機、任務表單已經換成地政的，查不到
         for xmlid in ('project.edit_project', 'crm.crm_lead_view_form', 'project.view_task_form2'):
             view = self.env.ref(xmlid)

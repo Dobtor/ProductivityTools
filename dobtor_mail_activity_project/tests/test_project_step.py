@@ -614,3 +614,50 @@ class TestProjectStep(TransactionCase):
                          steps.mapped(lambda t: self._local(t._step_due())))
         self.assertEqual(self._counts(result), [2, 0, 0, 0])
         self.assertEqual([t.user_id for t in self._todos(result[0])], [self.boss, self.helper])
+
+    # ===== 工期（有裝甘特圖） =====
+
+    def _days(self, task):
+        """步驟從開始日到完成日有幾個工作天。"""
+        start, end = (fields.Datetime.context_timestamp(
+            task.with_context(tz='Asia/Taipei'), task[name]).date() for name in ('date_start', 'date_end'))
+        return task.project_id._workday_diff(start, end) + 1
+
+    def test_postponed_steps_keep_their_days(self):
+        """前一步延期，後面的步驟往後推，但天數不變（以前會變成一天）。"""
+        if not self.has_gantt:
+            self.skipTest('dobtor_project is not installed')
+        steps = self._apply()
+        self.assertEqual([self._days(step) for step in steps], [1, 10, 2, 1])
+        starts = steps.mapped('date_start')
+        steps[0].write({'date_end': self.project._step_datetime(date(2027, 1, 15), 18)})
+        self.env.invalidate_all()
+        self.assertEqual([self._days(step) for step in steps][1:], [10, 2, 1])
+        self.assertTrue(all(step.date_start > start for step, start in zip(steps[1:], starts[1:])))
+        # 人改過的天數，下次被推遲也要保留
+        steps[2].write({'date_end': steps[2].date_end + timedelta(days=7)})
+        days = self._days(steps[2])
+        self.assertGreater(days, 2)
+        steps[0].write({'date_end': self.project._step_datetime(date(2027, 2, 12), 18)})
+        self.env.invalidate_all()
+        self.assertEqual([self._days(step) for step in steps][1:], [10, days, 1])
+
+    def test_dragging_does_not_change_the_days(self):
+        if not self.has_gantt:
+            self.skipTest('dobtor_project is not installed')
+        step = self._apply()[1]
+        for _index in range(3):
+            hours = step.plan_duration
+            step.action_move_and_cascade({
+                'date_start': fields.Datetime.to_string(step.date_start + timedelta(days=1, hours=3)),
+                'date_end': fields.Datetime.to_string(step.date_end + timedelta(days=1, hours=3))})
+            self.assertEqual(step.plan_duration, hours)
+
+    def test_plain_tasks_are_not_touched(self):
+        if not self.has_gantt:
+            self.skipTest('dobtor_project is not installed')
+        project = self.env['project.project'].create({'name': 'Plain', 'schedule_start': '2026-12-21 01:00:00'})
+        task = self.env['project.task'].create({'name': 'T', 'project_id': project.id, 'plan_duration': 8.0,
+                                                'date_start': '2026-12-21 01:00:00', 'date_end': '2026-12-21 09:00:00'})
+        task.date_end = '2026-12-24 09:00:00'
+        self.assertEqual(task.plan_duration, 8.0, '沒有使用步驟流程的任務維持原行為')

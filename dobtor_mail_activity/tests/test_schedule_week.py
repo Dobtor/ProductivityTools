@@ -1,6 +1,8 @@
 # -*- coding: utf-8 -*-
 
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
+
+from freezegun import freeze_time
 
 from odoo.tests.common import TransactionCase, tagged
 
@@ -134,3 +136,36 @@ class TestScheduleWeekDomain(TransactionCase):
         self.assertEqual(weeks[0]['count'], 2)
         self.assertEqual(weeks[1]['count'], 1)
         self.assertEqual(weeks['all']['count'], 4, '「全部」含 waiting 與無日期')
+
+
+@tagged('post_install', '-at_install')
+class TestWeeklyTransition(TransactionCase):
+    """預排到未來週次的待辦：輪到那一週就轉成正式排程，不管排程哪一天執行。"""
+
+    def _make(self, scheduled):
+        return self.env['mail.activity'].create({
+            'summary': 'Pre-scheduled', 'user_id': self.env.user.id, 'date_deadline': scheduled,
+            'activity_type_id': self.env.ref('mail.mail_activity_data_todo').id,
+            'res_model_id': self.env['ir.model']._get_id('res.partner'),
+            'res_id': self.env['res.partner'].create({'name': 'Target'}).id,
+            'planned_date': False, 'scheduled_date': scheduled})
+
+    def test_only_the_current_week_is_transferred(self):
+        self.env.user.tz = 'Asia/Taipei'
+        with freeze_time('2026-12-19 00:15:00'):  # 週六
+            monday, next_week = self._make(date(2026, 12, 21)), self._make(date(2026, 12, 29))
+            self.env['mail.activity']._cron_weekly_transition()
+            self.assertEqual((monday.planned_date, monday.scheduled_date), (False, date(2026, 12, 21)), '還沒輪到')
+        with freeze_time('2026-12-20 16:15:00'):  # 伺服器是週日，台灣已經是週一 00:15
+            self.env['mail.activity']._cron_weekly_transition()
+            self.assertEqual((monday.planned_date, monday.scheduled_date), (date(2026, 12, 21), False))
+            self.assertEqual(monday.schedule_status, 'monday')
+            self.assertFalse(next_week.planned_date)
+        with freeze_time('2026-12-30 16:15:00'):  # 漏跑幾天，下次執行會補上
+            self.env['mail.activity']._cron_weekly_transition()
+            self.assertEqual((next_week.planned_date, next_week.schedule_status), (date(2026, 12, 29), 'tuesday'))
+
+    def test_cron_runs_every_day(self):
+        cron = self.env.ref('dobtor_mail_activity.ir_cron_weekly_transition')
+        self.assertEqual((cron.interval_number, cron.interval_type), (1, 'days'))
+        self.assertIsInstance(cron.nextcall, datetime)

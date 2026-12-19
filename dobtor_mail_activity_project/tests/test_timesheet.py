@@ -3,7 +3,8 @@
 from datetime import date
 
 from odoo.exceptions import UserError
-from odoo.tests.common import TransactionCase, tagged
+from odoo.tests import Form
+from odoo.tests.common import TransactionCase, new_test_user, tagged
 
 
 @tagged('post_install', '-at_install')
@@ -117,3 +118,22 @@ class TestDoneWizardWithoutProject(TransactionCase):
         self.assertEqual(activity.timesheet_ids.project_id, self.project)
 
 
+@tagged('post_install', '-at_install')
+class TestFormWithoutTimesheetAccess(TransactionCase):
+
+    def test_form_opens(self):
+        """沒有工時權限的人也能打開待辦；有權限的人仍看得到工時頁籤。"""
+        self.env.company.dobtor_activity_timesheet_enabled = True
+        plain = new_test_user(self.env, login='no_timesheet', email='no_timesheet@example.com',
+                              groups='base.group_user,project.group_project_user')
+        worker = new_test_user(self.env, login='with_timesheet', email='with_timesheet@example.com',
+                               groups='base.group_user,hr_timesheet.group_hr_timesheet_user')
+        self.assertFalse(self.env['account.analytic.line'].with_user(plain).has_access('read'))
+        view = self.env.ref('dobtor_mail_activity.mail_activity_view_form_schedule')
+        for user, visible in ((plain, False), (worker, True)):
+            activity = self.env['mail.activity'].create({
+                'summary': 'Call', 'user_id': user.id, 'res_model_id': self.env['ir.model']._get_id('res.partner'),
+                'res_id': self.env['res.partner'].create({'name': 'P'}).id,
+                'activity_type_id': self.env.ref('mail.mail_activity_data_todo').id}).with_user(user)
+            self.assertEqual('name="timesheet_ids"' in activity.get_view(view.id, 'form')['arch'], visible)
+            self.assertEqual(Form(activity, view=view.id).summary, 'Call')

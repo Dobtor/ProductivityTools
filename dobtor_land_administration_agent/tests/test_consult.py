@@ -9,6 +9,8 @@ from odoo.tests import Form, TransactionCase, new_test_user, tagged
 
 from odoo.addons.mail.tools.discuss import Store
 
+from .common import without_land_terms
+
 L = 'dobtor_land_administration_agent.'
 FORBIDDEN = re.compile(r'opportunit|\blead|\btasks?\b|\bprojects?\b|next meeting|商機|任務|專案|潛在客戶|下次面試', re.I)
 
@@ -268,6 +270,8 @@ class TestConsult(TransactionCase):
         self.assertEqual(result['views']['list']['id'], self.env.ref(L + 'consult_view_list').id)
         self.assertEqual(result['models']['crm.lead']['fields']['name']['string'], 'Consultation')
         self.assertFalse([w for w in land_ui_words(self.env(user=self.user), native) if FORBIDDEN.search(w)])
-        # 反向：系統設定頁不套用地政用語，一定會被抓到，確認檢查真的有作用
+        # 反向：關掉用語替換，同一個設定頁就會被抓到，確認檢查真的有作用
         settings = self.env.ref('crm.res_config_settings_view_form')
-        self.assertTrue([w for w in land_ui_words(self.env, settings) if FORBIDDEN.search(w)])
+        self.assertFalse([w for w in land_ui_words(self.env, settings) if FORBIDDEN.search(w)])
+        with without_land_terms(self.env):
+            self.assertTrue([w for w in land_ui_words(self.env, settings) if FORBIDDEN.search(w)])

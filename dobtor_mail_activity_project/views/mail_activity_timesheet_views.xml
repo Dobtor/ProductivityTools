@@ -16,7 +16,8 @@
                 <field name="can_log_timesheet" invisible="1"/>
             </xpath>
             <xpath expr="//page[@name='note']" position="after">
-                <page string="Timesheet" name="timesheet"
+                <!-- 沒有工時權限的人讀不到工時明細，留著頁籤會讓整張表單打不開 -->
+                <page string="Timesheet" name="timesheet" groups="hr_timesheet.group_hr_timesheet_user"
                       invisible="not timesheet_feature_enabled">
                     <!-- 事後補登（含已完成待辦）：找得到工時專案才顯示 -->
                     <button name="action_log_timesheet" type="object"
