@@ -96,6 +96,7 @@ ACTION_NAMES = {
     'project.action_project_task_user_tree': _lt('Step Analysis'),
     'project.project_project_stage_configure': _lt('Case Stages'),
     'crm.crm_lost_reason_action': _lt('Reasons for Not Engaging'),
+    'crm.crm_lead_lost_action': _lt('Not Engaged'),
 }
 
 # {模型: {視圖類型: (地政視圖, 預設也用它嗎, [也要換掉的原生視圖])}}
@@ -106,6 +107,7 @@ VIEWS = {
         'kanban': ('consult_view_kanban', True, ['crm.crm_case_kanban_view_leads', 'crm.view_crm_lead_kanban']),
         'search': ('consult_view_search', True, []),
     },
+    'crm.lead.lost': {'form': ('consult_lost_view_form', True, ['crm.crm_lead_lost_view_form'])},
     'project.project': {
         'form': ('case_view_form', True, ['project.edit_project']),
         'list': ('case_view_list', True, [

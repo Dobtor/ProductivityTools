@@ -201,6 +201,22 @@ class TestActions(EnvironmentCase):
             {'default_user_ids': [(4, 7)], 'x': 9}, '變數要留著')
         self.assertEqual(merge('not a dict', "{'a': 1}", set()), "{'a': 1}")
 
+    def test_not_engaged_window(self):
+        """諮詢表單的「沒有委任」：視窗標題、欄位、按鈕都不是原生的「標記為已損失」，而且真的能用。"""
+        lead = self.env['crm.lead'].create({'name': 'L', 'type': 'opportunity', 'user_id': self.handler.id})
+        action = self._action('crm.crm_lead_lost_action')
+        self.assertEqual(action['name'], 'Not Engaged')
+        Wizard = self.env['crm.lead.lost'].with_user(self.handler).with_context(default_lead_ids=lead.ids)
+        views = Wizard.get_views([(view_id, view_type) for view_id, view_type in action['views']])
+        self.assertEqual(views['views']['form']['id'], self._view('consult_lost_view_form'))
+        self.assertNotIn('Lost', ' '.join(etree.fromstring(views['views']['form']['arch']).xpath('//@string')))
+        form = Form(Wizard, view=action['views'][0][0])
+        form.lost_reason_id = self.env['crm.lost.reason'].search([], limit=1)
+        form.save().action_lost_reason_apply()
+        self.assertFalse(lead.active)
+        self.assertEqual(self.env['crm.lead.lost'].with_user(self.portal).sudo().get_view(None, 'form')['id'],
+                         self.env.ref('crm.crm_lead_lost_view_form').id)
+
     def test_partner_button_keeps_its_filter(self):
         lead = self.env['crm.lead'].create({'name': 'Ours', 'type': 'opportunity', 'partner_id': self.client.id})
         self.env['crm.lead'].create({'name': 'Theirs', 'type': 'opportunity'})
