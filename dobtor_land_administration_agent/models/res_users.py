@@ -14,4 +14,6 @@ class ResUsers(models.Model):
         handler = self.env.ref('dobtor_land_administration_agent.group_land_user', raise_if_not_found=False)
         if not handler:
             return super()._default_groups()
-        return self.env.ref('base.group_user').sudo() | handler.sudo()
+        groups = self.env.ref('base.group_user').sudo() | handler.sudo()
+        # 連同包含的權限一起帶出，否則使用者表單會警告權限不一致，「專案」「銷售」也顯示空白
+        return groups | groups.trans_implied_ids

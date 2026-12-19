@@ -49,6 +49,8 @@ class TestFrontDesk(TransactionCase):
         for group in (L + 'group_land_manager', 'project.group_project_manager', 'sales_team.group_sale_manager',
                       'sales_team.group_sale_salesman_all_leads', 'base.group_allow_export', 'base.group_system'):
             self.assertFalse(user.has_group(group), group)
+        defaults = self.env['res.users']._default_groups()
+        self.assertEqual(defaults, defaults | defaults.trans_implied_ids, '包含的權限要一起帶出，否則表單會警告不一致')
         form = Form(self.env['res.users'], view='base.view_users_form')
         form.name, form.login = 'From form', 'desk_form'
         created = form.save()
