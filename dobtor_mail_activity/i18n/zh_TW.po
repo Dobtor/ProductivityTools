@@ -285,7 +285,7 @@ msgid ""
 "<i class=\"fa fa-info-circle me-1\" title=\"Info\"/>\n"
 "                                    Shows source message and 2 user comments before/after. Source message is marked with blue border"
 msgstr ""
-"<i class=\"fa fa-info-circle me-1\" title=\"Info\"/>\n"
+"<i class=\"fa fa-info-circle me-1\" title=\"說明\"/>\n"
 "                                    顯示來源訊息及前後各 2 則使用者評論。來源訊息以藍色邊框標示"
 
 #. module: dobtor_mail_activity
@@ -422,7 +422,7 @@ msgid ""
 "                                        </span>"
 msgstr ""
 "<span class=\"text-muted small\">\n"
-"                                            <i class=\"fa fa-info-circle me-1\" title=\"Info\"/>\n"
+"                                            <i class=\"fa fa-info-circle me-1\" title=\"說明\"/>\n"
 "                                            頻道訊息將開啟討論，文件訊息將開啟對應的表單\n"
 "                                        </span>"
 
