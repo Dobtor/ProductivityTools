@@ -133,7 +133,7 @@ class ProjectTask(models.Model):
                 # 排進到期當週的看板；排程不接受早於今天（UTC）的日期
                 planned_date=max(row['deadline'], today))
             vals_list.append(vals)
-        return self.env['mail.activity'].create(vals_list)
+        return self.env['mail.activity']._create_each(vals_list)
 
     def _step_apply_todos(self, start=None):
         """依交辦範本建立待辦，每個步驟只自動套用一次；已有同名待辦的不重複建立。不改變步驟狀態。"""

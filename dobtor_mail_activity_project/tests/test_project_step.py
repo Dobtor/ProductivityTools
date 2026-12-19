@@ -360,6 +360,19 @@ class TestProjectStep(TransactionCase):
         self.assertEqual(self._local(steps[0]._step_due()), date(2026, 12, 14))
         self.assertEqual(self._todos(steps[0]).mapped('date_deadline'), [START, START], '已經過去的用今天')
 
+    def test_several_todos_for_someone_not_following(self):
+        """步驟由負責人做，但有兩件以上待辦交給還沒追蹤專案的協辦。
+
+        舊版核心（正式站 20250428）批次建立會重複加入追蹤者而失敗；要用那個版本跑才抓得到。
+        """
+        self.plans[0].template_ids.responsible_type = 'project_assistant'
+        self._wizard(todo_mode='turn').action_apply()
+        step = self.project._step_tasks()[0]
+        self.assertEqual(step.user_ids, self.boss)
+        todos = self.env['mail.activity'].search([('res_model', '=', 'project.task'), ('res_id', '=', step.id)])
+        self.assertEqual((len(todos), todos.user_id), (2, self.helper))
+        self.assertEqual(len(step.message_follower_ids.filtered(lambda f: f.partner_id == self.helper.partner_id)), 1)
+
     def test_role_without_user_is_unassigned(self):
         steps = self._apply(assistant_id=False)
         self.assertFalse(self.project.assistant_id)
