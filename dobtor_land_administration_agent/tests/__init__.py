@@ -6,3 +6,5 @@ from . import test_permission
 from . import test_data
 from . import test_flow
 from . import test_scenarios
+from . import test_terms
+from . import test_environment

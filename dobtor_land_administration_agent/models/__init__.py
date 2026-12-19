@@ -5,3 +5,5 @@ from . import project_project
 from . import project_task
 from . import mail_activity
 from . import confidential
+from . import land_terms
+from . import land_environment
