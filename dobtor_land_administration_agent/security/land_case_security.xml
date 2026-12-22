@@ -39,29 +39,35 @@
     </record>
 
     <!-- 地政管理者可以改「編號規則」，但只限地政的兩組原生序號。群組規則彼此是 OR，
-         所以系統管理員另給一條全部可見，否則系統管理員同時是地政管理者時會被限縮 -->
+         所以系統管理員另給一條全部放行，否則系統管理員同時是地政管理者時會被限縮。
+         只管修改、不管讀取：原生取號（next_by_code）以使用者權限搜尋序號，限縮讀取會讓
+         地政管理者開的報價單等取不到號、單號變成「New」 -->
     <record id="ir_sequence_land_manager_rule" model="ir.rule">
         <field name="name">Sequence: land managers edit land numbering only</field>
         <field name="model_id" ref="base.model_ir_sequence"/>
         <field name="domain_force">[('code', 'in', ('dobtor_land.case_ref', 'dobtor_land.client_ref'))]</field>
         <field name="groups" eval="[(4, ref('group_land_manager'))]"/>
+        <field name="perm_read" eval="False"/>
     </record>
     <record id="ir_sequence_system_rule" model="ir.rule">
         <field name="name">Sequence: administrators see all</field>
         <field name="model_id" ref="base.model_ir_sequence"/>
         <field name="domain_force">[(1, '=', 1)]</field>
         <field name="groups" eval="[(4, ref('base.group_system'))]"/>
+        <field name="perm_read" eval="False"/>
     </record>
     <record id="ir_sequence_date_range_land_manager_rule" model="ir.rule">
         <field name="name">Sequence range: land managers edit land numbering only</field>
         <field name="model_id" ref="base.model_ir_sequence_date_range"/>
         <field name="domain_force">[('sequence_id.code', 'in', ('dobtor_land.case_ref', 'dobtor_land.client_ref'))]</field>
         <field name="groups" eval="[(4, ref('group_land_manager'))]"/>
+        <field name="perm_read" eval="False"/>
     </record>
     <record id="ir_sequence_date_range_system_rule" model="ir.rule">
         <field name="name">Sequence range: administrators see all</field>
         <field name="model_id" ref="base.model_ir_sequence_date_range"/>
         <field name="domain_force">[(1, '=', 1)]</field>
         <field name="groups" eval="[(4, ref('base.group_system'))]"/>
+        <field name="perm_read" eval="False"/>
     </record>
 </odoo>

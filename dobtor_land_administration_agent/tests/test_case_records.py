@@ -8,6 +8,7 @@ from odoo import Command
 from odoo.exceptions import AccessError
 from odoo.tests import Form
 from odoo.tests.common import TransactionCase, freeze_time, new_test_user, tagged
+from odoo.tools.safe_eval import safe_eval
 
 MODULE = 'dobtor_land_administration_agent.'
 
@@ -77,11 +78,18 @@ class TestCaseRecords(TransactionCase):
 
     def test_numbering_menu_only_land_sequences(self):
         Sequence = self.env['ir.sequence'].with_user(self.manager)
-        self.assertEqual(set(Sequence.search([]).mapped('code')), {'dobtor_land.case_ref', 'dobtor_land.client_ref'})
+        action = self.env.ref(MODULE + 'numbering_action')
+        self.assertEqual(set(Sequence.search(safe_eval(action.domain)).mapped('code')),
+                         {'dobtor_land.case_ref', 'dobtor_land.client_ref'})
         Sequence.browse(self.sequence.id).padding = 4
         self.env['ir.sequence'].with_user(self.manager).browse(self.sequence.id).date_range_ids[:1].number_next_actual = 5
         with self.assertRaises(AccessError):
             self.env['ir.sequence'].with_user(self.handler).browse(self.sequence.id).padding = 3
+        # 只限修改：原生取號照常（曾讓管理者開的報價單單號變成「New」）
+        self.assertTrue(self.env['ir.sequence'].with_user(self.manager).next_by_code('sale.order'))
+        other = self.env['ir.sequence'].search([('code', '=', 'sale.order')], limit=1)
+        with self.assertRaises(AccessError):
+            other.with_user(self.manager).padding = 9
 
     # ------------------------------------------------------------------ 案件欄位
     def test_closing_and_engagement(self):
@@ -194,6 +202,7 @@ class TestCaseMoney(TransactionCase):
         order = self.env['sale.order'].with_user(self.manager).create({
             'partner_id': self.client.id, 'opportunity_id': lead.id,
             'order_line': [Command.create({'product_id': service.id, 'product_uom_qty': 2})]})
+        self.assertNotEqual(order.name, 'New', '管理者開的報價單要取到原生單號')
         order.action_confirm()
         account = self.case.account_id
         self.assertTrue(account)
