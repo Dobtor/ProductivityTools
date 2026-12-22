@@ -81,6 +81,8 @@ class ResCompany(models.Model):
         journal = Journal.with_context(lang='en_US').create({
             'name': 'Petty Cash', 'code': code, 'type': 'cash', 'company_id': self.id})
         journal.with_context(lang='zh_TW').name = '零用金'
+        if journal.default_account_id:  # 建日記帳時原生一起建的現金科目，名稱也給中文
+            journal.default_account_id.with_context(lang='zh_TW').name = '零用金'
         self._land_remember(name, journal)
         return journal
 

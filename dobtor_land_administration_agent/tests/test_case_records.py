@@ -201,6 +201,8 @@ class TestCaseMoney(TransactionCase):
         account.name = self.case.name
         self.case._land_ensure_analytic_account()
         self.assertEqual(account.name, '%s %s' % (self.case.project_ref, self.case.name))
+        if 'zh_TW' in dict(self.env['res.lang'].get_installed()):
+            self.assertEqual(account.with_context(lang='zh_TW').name, account.name, '中文畫面也是新名稱')
         self.case.project_ref = 'L209901001'
         self.assertEqual(account.name, 'L209901001 %s' % self.case.name)
         account.name = '和泰抵押權（會計自訂）'

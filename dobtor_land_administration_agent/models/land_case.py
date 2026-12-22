@@ -177,7 +177,9 @@ class ProjectProject(models.Model):
             name = '%s %s' % (project.project_ref, project.name)
             known = (previous or set()) | project._land_analytic_names()  # 原生改案件名時會先把帳戶改成案件名
             if project.account_id.name != name and project.account_id.name in known:
-                project.account_id.sudo().name = name
+                # 名稱是可翻譯欄位：每個已安裝語言都寫，否則中文畫面仍是舊名
+                for lang, _label in self.env['res.lang'].get_installed():
+                    project.account_id.sudo().with_context(lang=lang).name = name
 
     def _land_ensure_analytic_account(self):
         """原生只在報價單「新建」專案時建分析帳戶；案件先成立的，在報價單確認時補上。"""
