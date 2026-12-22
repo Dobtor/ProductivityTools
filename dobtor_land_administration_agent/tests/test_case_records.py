@@ -135,6 +135,7 @@ class TestCaseRecords(TransactionCase):
     def test_documents_action(self):
         case = self._case()
         action = case.action_land_documents()
+        self.assertEqual(action['search_view_id'][0], self.env.ref(MODULE + 'land_document_view_search').id, '依文件類別分組要用這個搜尋畫面')
         self.env[action['res_model']].with_user(self.handler).with_context(action['context']).create({
             'name': 'deed.pdf', 'datas': base64.b64encode(b'x'),
             'land_category_id': self.env.ref(MODULE + 'document_category_deed').id})

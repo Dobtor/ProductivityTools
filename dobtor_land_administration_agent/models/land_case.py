@@ -246,6 +246,7 @@ class ProjectProject(models.Model):
             'view_mode': 'list,form',
             'views': [(self.env.ref('%s.land_document_view_list' % MODULE).id, 'list'),
                       (self.env.ref('%s.land_document_view_form' % MODULE).id, 'form')],
+            'search_view_id': [self.env.ref('%s.land_document_view_search' % MODULE).id],
             'domain': [('res_model', '=', 'project.project'), ('res_id', '=', self.id)],
             'context': {'default_res_model': 'project.project', 'default_res_id': self.id,
                         'search_default_group_category': 1},
