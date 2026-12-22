@@ -107,6 +107,7 @@ ACTION_NAMES = {
     'crm.crm_stage_action': _lt('Consultation Stages'),
     'crm.crm_lost_reason_action': _lt('Reasons for Not Engaging'),
     'crm.crm_lead_lost_action': _lt('Not Engaged'),
+    NATIVE + '.dobtor_project_type_category_action': _lt('Case Categories'),
 }
 
 # {模型: {視圖類型: (地政視圖, 預設也用它嗎, [也要換掉的原生視圖])}}
@@ -142,6 +143,9 @@ VIEWS = {
         'list': ('party_view_list', True, []),
         'kanban': ('party_view_kanban', True, []),
         'search': ('party_view_search', True, []),
+    },
+    'dobtor.project.type.category': {
+        'list': ('case_category_view_list', True, [NATIVE + '.dobtor_project_type_category_view_list']),
     },
     'dobtor.project.type': {
         'list': ('case_type_view_list', True, [NATIVE + '.dobtor_project_type_view_list']),

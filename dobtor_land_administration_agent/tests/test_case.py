@@ -427,6 +427,7 @@ class TestCase(TransactionCase):
             ('mail.activity.plan', 'todo_template_view_form', 'form'),
             ('mail.activity.plan', 'todo_template_view_list', 'list'),
             ('mail.activity.plan', 'todo_template_view_search', 'search'),
+            ('dobtor.project.type.category', 'case_category_view_list', 'list'),
             ('dobtor.project.type', 'case_type_view_list', 'list'),
             ('dobtor.project.type', 'case_type_view_search', 'search')]
         problems = [problem for view in views for problem in self._wording_problems(*view)]

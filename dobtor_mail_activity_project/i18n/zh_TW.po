@@ -980,6 +980,7 @@ msgstr "我的專案"
 
 #. module: dobtor_mail_activity_project
 #: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_dobtor_project_template__name
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_dobtor_project_type_category__name
 #: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_dobtor_project_type__name
 #: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_project_party_role__name
 #: model_terms:ir.ui.view,arch_db:dobtor_mail_activity_project.project_party_view_list
@@ -1430,6 +1431,7 @@ msgstr "請至少選一件待辦。"
 #: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_dobtor_project_type__sequence
 #: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_project_party__sequence
 #: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_project_party_role__sequence
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_dobtor_project_type_category__sequence
 msgid "Sequence"
 msgstr "順序"
 
@@ -2109,3 +2111,8 @@ msgstr "這個分類代碼已經有人使用。"
 #: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_dobtor_project_type_category__type_count
 msgid "Type Count"
 msgstr "類型數"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_dobtor_project_type_category__code
+msgid "Code"
+msgstr "代碼"

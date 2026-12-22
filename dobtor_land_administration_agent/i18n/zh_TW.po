@@ -95,6 +95,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:dobtor_land_administration_agent.field_land_document_category__active
 #: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.correspondence_type_view_list
 #: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.document_category_view_list
+#: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.case_category_view_list
 msgid "Active"
 msgstr "啟用"
 
@@ -341,6 +342,7 @@ msgstr "案由"
 #. odoo-python
 #: code:addons/dobtor_land_administration_agent/models/land_environment.py:0
 #: model:ir.actions.act_window,name:dobtor_land_administration_agent.case_type_action
+#: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.case_category_view_list
 msgid "Case Types"
 msgstr "案由"
 
@@ -2108,6 +2110,7 @@ msgstr "未委任原因"
 #: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.case_view_search
 #: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.case_type_view_list
 #: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.case_type_view_search
+#: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.case_category_view_list
 msgid "Case Category"
 msgstr "案由大類"
 
@@ -2585,3 +2588,8 @@ msgstr "委任人委託辦理的事項，逐項列出。"
 msgid ""
 "Who took the engagement. Comes from the consultation when there is one."
 msgstr "接受委任的人；由諮詢立案時帶入諮詢的收件人。"
+
+#. module: dobtor_land_administration_agent
+#: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.case_category_view_list
+msgid "Code"
+msgstr "代碼"

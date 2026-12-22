@@ -192,6 +192,20 @@
     </record>
 
     <!-- ==================== 案由 ==================== -->
+    <record id="case_category_view_list" model="ir.ui.view">
+        <field name="name">land.case.category.list</field>
+        <field name="model">dobtor.project.type.category</field>
+        <field name="priority">200</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="code" string="Code"/>
+                <field name="name" string="Case Category"/>
+                <field name="type_count" string="Case Types"/>
+                <field name="active" string="Active" widget="boolean_toggle" optional="hide"/>
+            </list>
+        </field>
+    </record>
     <record id="case_type_view_list" model="ir.ui.view">
         <field name="name">land.case.type.list</field>
         <field name="model">dobtor.project.type</field>
