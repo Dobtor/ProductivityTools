@@ -2389,7 +2389,7 @@ msgstr "實體卷宗的本數，歸檔時使用。"
 msgid ""
 "Numbered automatically when the case is saved (rule: Case › Configuration › "
 "Numbering). You can type an old number instead."
-msgstr "存檔時自動編號（規則在「案件 › 設定 › 編號規則」）。也可以直接輸入舊卷號。"
+msgstr "存檔時自動編號（規則在「案件 › 配置 › 編號規則」）。也可以直接輸入舊卷號。"
 
 #. module: dobtor_land_administration_agent
 #: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.case_view_form
