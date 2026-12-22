@@ -121,6 +121,8 @@ class ProjectProject(models.Model):
 
     def write(self, vals):
         before = {project.id: project.related_case_ids for project in self} if 'related_case_ids' in vals else {}
+        old_names = {project.id: project._land_analytic_names() for project in self} \
+            if ('project_ref' in vals or 'name' in vals) else {}
         res = super().write(vals)
         if vals.get('project_type_id'):
             for project in self.filtered(lambda p: not p.project_ref):
@@ -129,8 +131,9 @@ class ProjectProject(models.Model):
             self.partner_id._land_assign_client_ref()
         if 'stage_id' in vals:
             self._land_track_closing()
-        if vals.get('project_ref') or vals.get('name'):
-            self._land_name_analytic_accounts()
+        if old_names:
+            for project in self:
+                project._land_name_analytic_accounts(old_names[project.id])
         for project in self.filtered(lambda p: p.id in before):
             project._land_mirror_related(project.related_case_ids - before[project.id],
                                          before[project.id] - project.related_case_ids)
@@ -161,11 +164,19 @@ class ProjectProject(models.Model):
                 project.sudo().write({'land_date_closed': False, 'land_closed_user_id': False})
 
     # ------------------------------------------------------------------ 分析帳戶
-    def _land_name_analytic_accounts(self):
-        """分析帳戶名稱＝卷號＋案件名，找帳時一眼看出是哪一案。"""
+    def _land_analytic_names(self):
+        """系統給過的分析帳戶名稱：原生的「案件名」與我們的「卷號 案件名」。"""
+        self.ensure_one()
+        return {self.name, '%s %s' % (self.project_ref, self.name) if self.project_ref else self.name}
+
+    def _land_name_analytic_accounts(self, previous=None):
+        """分析帳戶名稱＝卷號＋案件名，找帳時一眼看出是哪一案。
+        只改還是系統給的名稱（案件名或舊的「卷號 案件名」），會計自己改過的不動；
+        但改案件名稱時原生一律把帳戶改成新案件名，這時照樣補上卷號。"""
         for project in self.filtered(lambda p: p.account_id and p.project_ref):
             name = '%s %s' % (project.project_ref, project.name)
-            if project.account_id.name != name:
+            known = (previous or set()) | project._land_analytic_names()  # 原生改案件名時會先把帳戶改成案件名
+            if project.account_id.name != name and project.account_id.name in known:
                 project.account_id.sudo().name = name
 
     def _land_ensure_analytic_account(self):
@@ -173,7 +184,7 @@ class ProjectProject(models.Model):
         missing = self.filtered(lambda p: not p.account_id)
         if missing:
             missing.sudo()._create_analytic_account()
-            missing._land_name_analytic_accounts()
+        self._land_name_analytic_accounts()
         return self.account_id
 
     # ------------------------------------------------------------------ 案件上的數字

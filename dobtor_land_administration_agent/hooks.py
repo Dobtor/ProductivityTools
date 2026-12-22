@@ -36,6 +36,8 @@ def setup_numbering_and_accounting(env):
     """卷號預建 24 個月的子序號；已有會計科目表的公司建收費與零用金的預設（只建一次）。"""
     env['ir.sequence']._land_cron_extend()
     env['res.company'].search([])._land_setup_accounting()
+    # 工時模組早就替案件建好的分析帳戶，名稱補上卷號
+    env['project.project'].search([('project_ref', '!=', False)])._land_name_analytic_accounts()
 
 
 def post_init_hook(env):

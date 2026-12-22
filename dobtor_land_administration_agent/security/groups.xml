@@ -16,7 +16,7 @@
             (4, ref('project.group_project_milestone')),
             (4, ref('project.group_project_task_dependencies'))]"/>
     </record>
-    <!-- 管理者含專案管理員：看得到全部案件，包括機密案件。含開帳單：酬金、收款、零用金用原生發票與付款 -->
+    <!-- 管理者含專案管理員：看得到全部案件，包括機密案件。含完整會計：酬金、收款用原生發票與付款，零用金支出用日記帳分錄（社群版要完整會計才看得到分錄明細，且這個群組在使用者畫面選不到） -->
     <record id="group_land_manager" model="res.groups">
         <field name="name">Manager</field>
         <field name="category_id" ref="module_category_land"/>
@@ -24,7 +24,7 @@
             (4, ref('group_land_user')),
             (4, ref('project.group_project_manager')),
             (4, ref('sales_team.group_sale_manager')),
-            (4, ref('account.group_account_invoice')),
+            (4, ref('account.group_account_user')),
             (4, ref('analytic.group_analytic_accounting'))]"/>
         <field name="users" eval="[(4, ref('base.user_admin'))]"/>
     </record>

@@ -193,6 +193,21 @@ class TestCaseMoney(TransactionCase):
         if bank:
             self.assertIn('支票', bank.inbound_payment_method_line_ids.mapped('name'))
         self.assertTrue(self.manager.has_group('analytic.group_analytic_accounting'), '管理者記零用金時要選案件')
+        self.assertTrue(self.manager.has_group('account.group_account_user'), '管理者要看得到日記帳分錄明細才能記零用金支出')
+
+    def test_analytic_account_name(self):
+        """既有的分析帳戶（工時模組建的、名稱＝案件名）補上卷號；改卷號跟著改；會計改過的名稱改卷號時不動。"""
+        account = self.case._land_ensure_analytic_account()
+        account.name = self.case.name
+        self.case._land_ensure_analytic_account()
+        self.assertEqual(account.name, '%s %s' % (self.case.project_ref, self.case.name))
+        self.case.project_ref = 'L209901001'
+        self.assertEqual(account.name, 'L209901001 %s' % self.case.name)
+        account.name = '和泰抵押權（會計自訂）'
+        self.case.project_ref = 'L209901002'
+        self.assertEqual(account.name, '和泰抵押權（會計自訂）')
+        self.case.name = '抵押權設定（二胎）'  # 原生改名一律同步帳戶名稱，補上卷號
+        self.assertEqual(account.name, 'L209901002 抵押權設定（二胎）')
 
     def test_quotation_confirm_links_case_account(self):
         """報價確認：案件沒有分析帳戶就建；明細帶案件的分析帳戶，發票原生跟著帶。"""
