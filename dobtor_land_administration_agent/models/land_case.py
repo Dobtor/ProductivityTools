@@ -98,7 +98,13 @@ class ProjectProject(models.Model):
             return False
         day = fields.Date.to_date(engaged) or fields.Date.context_today(self)
         sequence._land_ensure_months(day, months=1)
-        return sequence.sudo().with_context(ir_sequence_date=day).next_by_id()
+        # 同月已有手動輸入或匯入的舊卷號時跳過，不撞號
+        Project = self.sudo().with_context(active_test=False)
+        for _attempt in range(1000):
+            ref = sequence.sudo().with_context(ir_sequence_date=day).next_by_id()
+            if not Project.search_count([('project_ref', '=', ref)]):
+                return ref
+        return ref
 
     @api.model_create_multi
     def create(self, vals_list):

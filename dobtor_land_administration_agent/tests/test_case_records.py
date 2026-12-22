@@ -40,6 +40,8 @@ class TestCaseRecords(TransactionCase):
         nov2 = self._case('Nov 2', date_engaged=date(2031, 11, 28))
         dec = self._case('Dec 1', date_engaged=date(2031, 12, 1))
         self.assertEqual((nov.project_ref, nov2.project_ref, dec.project_ref), ('L203111001', 'L203111002', 'L203112001'))
+        self._case('Typed', project_ref='L203111003')
+        self.assertEqual(self._case('Nov 4', date_engaged=date(2031, 11, 5)).project_ref, 'L203111004', '跳過手動輸入的舊卷號')
         old = self._case('Old', project_ref='L202606001')
         self.assertEqual(old.project_ref, 'L202606001')
         ranges = self.sequence.date_range_ids.filtered(lambda r: r.date_from.year == 2031)
