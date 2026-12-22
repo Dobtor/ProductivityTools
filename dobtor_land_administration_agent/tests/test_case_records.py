@@ -254,6 +254,8 @@ class TestCaseMoney(TransactionCase):
         spend.action_post()
         self.case.invalidate_recordset()
         self.assertEqual(self.case.land_petty_cash_balance, -80, '預收 3,000、支出 3,080，事務所墊付 80')
+        list_view = self.case.action_land_petty_cash()['views'][0][0]
+        self.assertIn('amount', self.env['ir.ui.view'].browse(list_view).arch, '清單要看得到金額，不是工時')
         action = self.env['project.project']._land_action_petty_cash_by_client()
         lines = self.env['account.move.line'].search(action['domain'] + [('partner_id', '=', self.client.id)])
         self.assertEqual(sum(lines.mapped('balance')), 80)

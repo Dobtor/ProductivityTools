@@ -248,6 +248,10 @@ class ProjectProject(models.Model):
         return {
             'type': 'ir.actions.act_window', 'name': _('Petty Cash'), 'res_model': 'account.analytic.line',
             'view_mode': 'list,form',
+            # 指定原生分析明細畫面：裝了工時模組時，預設清單是工時（只顯示時數、看不到金額）
+            'views': [(self.env.ref('analytic.view_account_analytic_line_tree').id, 'list'),
+                      (self.env.ref('analytic.view_account_analytic_line_form').id, 'form')],
+            'search_view_id': [self.env.ref('analytic.view_account_analytic_line_filter').id],
             'domain': [('account_id', '=', self.account_id.id), ('general_account_id', 'in', accounts.ids)],
             'context': {'create': False},
         }
