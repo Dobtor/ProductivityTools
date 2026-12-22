@@ -63,6 +63,7 @@ MENUS = {
     'project.mail_activity_plan_menu_config_project': {'hide': True},  # 和交辦範本是同一份資料
     NATIVE + '.menu_project_template': {'name': _lt('Step Templates'), 'sequence': 1},
     NATIVE + '.menu_activity_plan_step': {'name': _lt('To-do Templates'), 'sequence': 2},
+    NATIVE + '.menu_dobtor_project_type_category': {'name': _lt('Case Categories'), 'sequence': 3},
     NATIVE + '.menu_dobtor_project_type': {'name': _lt('Case Types'), 'sequence': 3},
     NATIVE + '.menu_project_party_role': {'name': _lt('Party Roles'), 'sequence': 4},
     # ---- 儀表板：原生沒有中文譯名

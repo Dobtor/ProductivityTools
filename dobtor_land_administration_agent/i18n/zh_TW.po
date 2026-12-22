@@ -2072,3 +2072,16 @@ msgstr "儀表板"
 #: code:addons/dobtor_land_administration_agent/models/crm_lead.py:0
 msgid "Reason for Not Engaging"
 msgstr "未委任原因"
+
+#. module: dobtor_land_administration_agent
+#: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.case_view_search
+#: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.case_type_view_list
+#: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.case_type_view_search
+msgid "Case Category"
+msgstr "案由大類"
+
+#. module: dobtor_land_administration_agent
+#. odoo-python
+#: code:addons/dobtor_land_administration_agent/models/land_environment.py:0
+msgid "Case Categories"
+msgstr "案由大類"

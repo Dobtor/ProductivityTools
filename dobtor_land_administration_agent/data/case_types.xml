@@ -1,119 +1,510 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo noupdate="1">
-    <!-- 草稿：步驟、天數、文件與待辦待地政士確認，不是法律意見，也不是法定期限。
+    <!-- 案由依永然「代碼.pdf」（2026-12-23）：大類帶代碼，同一大類的案由可以互相套用步驟範本。
+         原本的 19 筆保留編號改名（升級程式見 migrations/18.0.2.2.0）；代碼表沒有的「交換」「剩餘財產分配」停用。
          noupdate＋forcecreate=0：升級不覆蓋客戶的修改，客戶刪除後不會再長回來。 -->
+    <!-- 案由大類：代碼、名稱、順序都可以在「案件 › 配置 › 案由大類」修改 -->
+    <record id="case_category_a" model="dobtor.project.type.category" forcecreate="0">
+        <field name="code">A</field>
+        <field name="name">買賣移轉</field>
+        <field name="sequence">10</field>
+    </record>
+    <record id="case_category_b" model="dobtor.project.type.category" forcecreate="0">
+        <field name="code">B</field>
+        <field name="name">贈與移轉</field>
+        <field name="sequence">20</field>
+    </record>
+    <record id="case_category_c" model="dobtor.project.type.category" forcecreate="0">
+        <field name="code">C</field>
+        <field name="name">繼承登記</field>
+        <field name="sequence">30</field>
+    </record>
+    <record id="case_category_d" model="dobtor.project.type.category" forcecreate="0">
+        <field name="code">D</field>
+        <field name="name">家族傳承</field>
+        <field name="sequence">40</field>
+    </record>
+    <record id="case_category_e" model="dobtor.project.type.category" forcecreate="0">
+        <field name="code">E</field>
+        <field name="name">信託登記</field>
+        <field name="sequence">50</field>
+    </record>
+    <record id="case_category_f" model="dobtor.project.type.category" forcecreate="0">
+        <field name="code">F</field>
+        <field name="name">抵押權登記</field>
+        <field name="sequence">60</field>
+    </record>
+    <record id="case_category_g" model="dobtor.project.type.category" forcecreate="0">
+        <field name="code">G</field>
+        <field name="name">產權整理</field>
+        <field name="sequence">70</field>
+    </record>
+    <record id="case_category_h" model="dobtor.project.type.category" forcecreate="0">
+        <field name="code">H</field>
+        <field name="name">不動產稅務</field>
+        <field name="sequence">80</field>
+    </record>
+    <record id="case_category_i" model="dobtor.project.type.category" forcecreate="0">
+        <field name="code">I</field>
+        <field name="name">都市更新及危老</field>
+        <field name="sequence">90</field>
+    </record>
+    <record id="case_category_j" model="dobtor.project.type.category" forcecreate="0">
+        <field name="code">J</field>
+        <field name="name">土地開發及測量</field>
+        <field name="sequence">100</field>
+    </record>
+    <record id="case_category_k" model="dobtor.project.type.category" forcecreate="0">
+        <field name="code">K</field>
+        <field name="name">建物登記</field>
+        <field name="sequence">110</field>
+    </record>
+    <record id="case_category_l" model="dobtor.project.type.category" forcecreate="0">
+        <field name="code">L</field>
+        <field name="name">特殊登記</field>
+        <field name="sequence">120</field>
+    </record>
+    <record id="case_category_m" model="dobtor.project.type.category" forcecreate="0">
+        <field name="code">M</field>
+        <field name="name">契約及法律文書</field>
+        <field name="sequence">130</field>
+    </record>
+    <record id="case_category_n" model="dobtor.project.type.category" forcecreate="0">
+        <field name="code">N</field>
+        <field name="name">專業諮詢及顧問</field>
+        <field name="sequence">140</field>
+    </record>
+    <record id="case_category_z" model="dobtor.project.type.category" forcecreate="0">
+        <field name="code">Z</field>
+        <field name="name">其他業務</field>
+        <field name="sequence">150</field>
+    </record>
     <record id="case_type_sale" model="dobtor.project.type" forcecreate="0">
-        <field name="name">買賣</field>
-        <field name="group_name">移轉</field>
+        <field name="name">一般買賣</field>
+        <field name="category_id" ref="case_category_a"/>
         <field name="sequence">10</field>
         <field name="role_ids" eval="[(6, 0, [ref('party_role_02'), ref('party_role_03'), ref('party_role_16'), ref('party_role_18'), ref('party_role_19'), ref('party_role_17')])]"/>
     </record>
+    <record id="case_type_a02" model="dobtor.project.type" forcecreate="0">
+        <field name="name">親屬買賣</field>
+        <field name="category_id" ref="case_category_a"/>
+        <field name="sequence">20</field>
+        <field name="role_ids" eval="[(6, 0, [ref('party_role_02'), ref('party_role_03'), ref('party_role_16'), ref('party_role_18'), ref('party_role_19'), ref('party_role_17')])]"/>
+    </record>
+    <record id="case_type_a03" model="dobtor.project.type" forcecreate="0">
+        <field name="name">法人買賣</field>
+        <field name="category_id" ref="case_category_a"/>
+        <field name="sequence">30</field>
+        <field name="role_ids" eval="[(6, 0, [ref('party_role_02'), ref('party_role_03'), ref('party_role_16'), ref('party_role_18'), ref('party_role_19'), ref('party_role_17')])]"/>
+    </record>
+    <record id="case_type_a04" model="dobtor.project.type" forcecreate="0">
+        <field name="name">土地買賣</field>
+        <field name="category_id" ref="case_category_a"/>
+        <field name="sequence">40</field>
+        <field name="role_ids" eval="[(6, 0, [ref('party_role_02'), ref('party_role_03'), ref('party_role_16'), ref('party_role_18'), ref('party_role_19'), ref('party_role_17')])]"/>
+    </record>
+    <record id="case_type_a05" model="dobtor.project.type" forcecreate="0">
+        <field name="name">預售屋交屋</field>
+        <field name="category_id" ref="case_category_a"/>
+        <field name="sequence">50</field>
+        <field name="role_ids" eval="[(6, 0, [ref('party_role_02'), ref('party_role_35'), ref('party_role_18'), ref('party_role_20')])]"/>
+    </record>
     <record id="case_type_gift" model="dobtor.project.type" forcecreate="0">
-        <field name="name">贈與</field>
-        <field name="group_name">移轉</field>
+        <field name="name">一般贈與</field>
+        <field name="category_id" ref="case_category_b"/>
+        <field name="sequence">10</field>
+        <field name="role_ids" eval="[(6, 0, [ref('party_role_04'), ref('party_role_05'), ref('party_role_20')])]"/>
+    </record>
+    <record id="case_type_b02" model="dobtor.project.type" forcecreate="0">
+        <field name="name">夫妻贈與</field>
+        <field name="category_id" ref="case_category_b"/>
         <field name="sequence">20</field>
         <field name="role_ids" eval="[(6, 0, [ref('party_role_04'), ref('party_role_05'), ref('party_role_20')])]"/>
     </record>
+    <record id="case_type_b03" model="dobtor.project.type" forcecreate="0">
+        <field name="name">親子贈與</field>
+        <field name="category_id" ref="case_category_b"/>
+        <field name="sequence">30</field>
+        <field name="role_ids" eval="[(6, 0, [ref('party_role_04'), ref('party_role_05'), ref('party_role_20')])]"/>
+    </record>
+    <record id="case_type_b04" model="dobtor.project.type" forcecreate="0">
+        <field name="name">公益贈與</field>
+        <field name="category_id" ref="case_category_b"/>
+        <field name="sequence">40</field>
+        <field name="role_ids" eval="[(6, 0, [ref('party_role_04'), ref('party_role_05'), ref('party_role_20')])]"/>
+    </record>
     <record id="case_type_inheritance" model="dobtor.project.type" forcecreate="0">
-        <field name="name">繼承</field>
-        <field name="group_name">移轉</field>
+        <field name="name">一般繼承</field>
+        <field name="category_id" ref="case_category_c"/>
+        <field name="sequence">10</field>
+        <field name="role_ids" eval="[(6, 0, [ref('party_role_06'), ref('party_role_07'), ref('party_role_23'), ref('party_role_20')])]"/>
+    </record>
+    <record id="case_type_c02" model="dobtor.project.type" forcecreate="0">
+        <field name="name">分割繼承</field>
+        <field name="category_id" ref="case_category_c"/>
+        <field name="sequence">20</field>
+        <field name="role_ids" eval="[(6, 0, [ref('party_role_06'), ref('party_role_07'), ref('party_role_20')])]"/>
+    </record>
+    <record id="case_type_c03" model="dobtor.project.type" forcecreate="0">
+        <field name="name">遺囑繼承</field>
+        <field name="category_id" ref="case_category_c"/>
         <field name="sequence">30</field>
         <field name="role_ids" eval="[(6, 0, [ref('party_role_06'), ref('party_role_07'), ref('party_role_23'), ref('party_role_20')])]"/>
     </record>
-    <record id="case_type_exchange" model="dobtor.project.type" forcecreate="0">
-        <field name="name">交換</field>
-        <field name="group_name">移轉</field>
+    <record id="case_type_c04" model="dobtor.project.type" forcecreate="0">
+        <field name="name">代位繼承</field>
+        <field name="category_id" ref="case_category_c"/>
         <field name="sequence">40</field>
-        <field name="role_ids" eval="[(6, 0, [ref('party_role_24'), ref('party_role_25'), ref('party_role_20')])]"/>
+        <field name="role_ids" eval="[(6, 0, [ref('party_role_06'), ref('party_role_07'), ref('party_role_20')])]"/>
+    </record>
+    <record id="case_type_c05" model="dobtor.project.type" forcecreate="0">
+        <field name="name">遺贈</field>
+        <field name="category_id" ref="case_category_c"/>
+        <field name="sequence">50</field>
+        <field name="role_ids" eval="[(6, 0, [ref('party_role_06'), ref('party_role_05'), ref('party_role_23'), ref('party_role_07')])]"/>
+    </record>
+    <record id="case_type_c06" model="dobtor.project.type" forcecreate="0">
+        <field name="name">遺產管理</field>
+        <field name="category_id" ref="case_category_c"/>
+        <field name="sequence">60</field>
+        <field name="role_ids" eval="[(6, 0, [ref('party_role_06'), ref('party_role_07'), ref('party_role_23'), ref('party_role_27')])]"/>
+    </record>
+    <record id="case_type_d01" model="dobtor.project.type" forcecreate="0">
+        <field name="name">遺囑規劃</field>
+        <field name="category_id" ref="case_category_d"/>
+        <field name="sequence">10</field>
+        <field name="role_ids" eval="[(6, 0, [ref('party_role_client'), ref('party_role_23'), ref('party_role_27')])]"/>
+    </record>
+    <record id="case_type_d02" model="dobtor.project.type" forcecreate="0">
+        <field name="name">生前財產分配</field>
+        <field name="category_id" ref="case_category_d"/>
+        <field name="sequence">20</field>
+        <field name="role_ids" eval="[(6, 0, [ref('party_role_client'), ref('party_role_04'), ref('party_role_05'), ref('party_role_20')])]"/>
+    </record>
+    <record id="case_type_d03" model="dobtor.project.type" forcecreate="0">
+        <field name="name">家族資產重整</field>
+        <field name="category_id" ref="case_category_d"/>
+        <field name="sequence">30</field>
+        <field name="role_ids" eval="[(6, 0, [ref('party_role_client'), ref('party_role_33'), ref('party_role_20')])]"/>
+    </record>
+    <record id="case_type_d04" model="dobtor.project.type" forcecreate="0">
+        <field name="name">投資公司傳承</field>
+        <field name="category_id" ref="case_category_d"/>
+        <field name="sequence">40</field>
+        <field name="role_ids" eval="[(6, 0, [ref('party_role_client'), ref('party_role_20'), ref('party_role_27')])]"/>
+    </record>
+    <record id="case_type_d05" model="dobtor.project.type" forcecreate="0">
+        <field name="name">夫妻財產規劃</field>
+        <field name="category_id" ref="case_category_d"/>
+        <field name="sequence">50</field>
+        <field name="role_ids" eval="[(6, 0, [ref('party_role_28'), ref('party_role_29'), ref('party_role_27')])]"/>
     </record>
     <record id="case_type_trust" model="dobtor.project.type" forcecreate="0">
-        <field name="name">信託</field>
-        <field name="group_name">移轉</field>
-        <field name="sequence">50</field>
+        <field name="name">自益信託</field>
+        <field name="category_id" ref="case_category_e"/>
+        <field name="sequence">10</field>
         <field name="role_ids" eval="[(6, 0, [ref('party_role_12'), ref('party_role_13'), ref('party_role_14'), ref('party_role_26')])]"/>
     </record>
-    <record id="case_type_mediation" model="dobtor.project.type" forcecreate="0">
-        <field name="name">調解移轉</field>
-        <field name="group_name">依法移轉</field>
-        <field name="sequence">60</field>
-        <field name="role_ids" eval="[(6, 0, [ref('party_role_08'), ref('party_role_09'), ref('party_role_27')])]"/>
+    <record id="case_type_e02" model="dobtor.project.type" forcecreate="0">
+        <field name="name">他益信託</field>
+        <field name="category_id" ref="case_category_e"/>
+        <field name="sequence">20</field>
+        <field name="role_ids" eval="[(6, 0, [ref('party_role_12'), ref('party_role_13'), ref('party_role_14'), ref('party_role_26')])]"/>
     </record>
-    <record id="case_type_judgment" model="dobtor.project.type" forcecreate="0">
-        <field name="name">判決移轉</field>
-        <field name="group_name">依法移轉</field>
-        <field name="sequence">70</field>
-        <field name="role_ids" eval="[(6, 0, [ref('party_role_08'), ref('party_role_09'), ref('party_role_27')])]"/>
+    <record id="case_type_e03" model="dobtor.project.type" forcecreate="0">
+        <field name="name">信託變更</field>
+        <field name="category_id" ref="case_category_e"/>
+        <field name="sequence">30</field>
+        <field name="role_ids" eval="[(6, 0, [ref('party_role_12'), ref('party_role_13'), ref('party_role_14')])]"/>
     </record>
-    <record id="case_type_matrimonial" model="dobtor.project.type" forcecreate="0">
-        <field name="name">剩餘財產分配</field>
-        <field name="group_name">依法移轉</field>
-        <field name="sequence">80</field>
-        <field name="role_ids" eval="[(6, 0, [ref('party_role_28'), ref('party_role_29'), ref('party_role_07')])]"/>
+    <record id="case_type_e04" model="dobtor.project.type" forcecreate="0">
+        <field name="name">信託塗銷</field>
+        <field name="category_id" ref="case_category_e"/>
+        <field name="sequence">40</field>
+        <field name="role_ids" eval="[(6, 0, [ref('party_role_12'), ref('party_role_13'), ref('party_role_14')])]"/>
+    </record>
+    <record id="case_type_e05" model="dobtor.project.type" forcecreate="0">
+        <field name="name">信託財產歸屬</field>
+        <field name="category_id" ref="case_category_e"/>
+        <field name="sequence">50</field>
+        <field name="role_ids" eval="[(6, 0, [ref('party_role_13'), ref('party_role_14'), ref('party_role_08')])]"/>
     </record>
     <record id="case_type_mortgage_create" model="dobtor.project.type" forcecreate="0">
         <field name="name">抵押權設定</field>
-        <field name="group_name">他項權利</field>
-        <field name="sequence">90</field>
+        <field name="category_id" ref="case_category_f"/>
+        <field name="sequence">10</field>
         <field name="role_ids" eval="[(6, 0, [ref('party_role_08'), ref('party_role_09'), ref('party_role_10'), ref('party_role_30')])]"/>
     </record>
     <record id="case_type_mortgage_cancel" model="dobtor.project.type" forcecreate="0">
         <field name="name">抵押權塗銷</field>
-        <field name="group_name">他項權利</field>
-        <field name="sequence">100</field>
+        <field name="category_id" ref="case_category_f"/>
+        <field name="sequence">20</field>
         <field name="role_ids" eval="[(6, 0, [ref('party_role_08'), ref('party_role_09'), ref('party_role_10')])]"/>
     </record>
-    <record id="case_type_caution" model="dobtor.project.type" forcecreate="0">
-        <field name="name">預告登記</field>
-        <field name="group_name">他項權利</field>
-        <field name="sequence">110</field>
-        <field name="role_ids" eval="[(6, 0, [ref('party_role_31'), ref('party_role_32')])]"/>
+    <record id="case_type_f03" model="dobtor.project.type" forcecreate="0">
+        <field name="name">抵押權內容變更</field>
+        <field name="category_id" ref="case_category_f"/>
+        <field name="sequence">30</field>
+        <field name="role_ids" eval="[(6, 0, [ref('party_role_08'), ref('party_role_09'), ref('party_role_10')])]"/>
+    </record>
+    <record id="case_type_f04" model="dobtor.project.type" forcecreate="0">
+        <field name="name">抵押權移轉</field>
+        <field name="category_id" ref="case_category_f"/>
+        <field name="sequence">40</field>
+        <field name="role_ids" eval="[(6, 0, [ref('party_role_08'), ref('party_role_09'), ref('party_role_10')])]"/>
     </record>
     <record id="case_type_partition" model="dobtor.project.type" forcecreate="0">
         <field name="name">共有物分割</field>
-        <field name="group_name">標示與測量</field>
-        <field name="sequence">120</field>
+        <field name="category_id" ref="case_category_g"/>
+        <field name="sequence">10</field>
         <field name="role_ids" eval="[(6, 0, [ref('party_role_11'), ref('party_role_20')])]"/>
     </record>
+    <record id="case_type_g02" model="dobtor.project.type" forcecreate="0">
+        <field name="name">借名登記返還</field>
+        <field name="category_id" ref="case_category_g"/>
+        <field name="sequence">20</field>
+        <field name="role_ids" eval="[(6, 0, [ref('party_role_32'), ref('party_role_31'), ref('party_role_27')])]"/>
+    </record>
+    <record id="case_type_g03" model="dobtor.project.type" forcecreate="0">
+        <field name="name">持分整合</field>
+        <field name="category_id" ref="case_category_g"/>
+        <field name="sequence">30</field>
+        <field name="role_ids" eval="[(6, 0, [ref('party_role_11'), ref('party_role_20')])]"/>
+    </record>
+    <record id="case_type_judgment" model="dobtor.project.type" forcecreate="0">
+        <field name="name">判決移轉</field>
+        <field name="category_id" ref="case_category_g"/>
+        <field name="sequence">40</field>
+        <field name="role_ids" eval="[(6, 0, [ref('party_role_08'), ref('party_role_09'), ref('party_role_27')])]"/>
+    </record>
+    <record id="case_type_mediation" model="dobtor.project.type" forcecreate="0">
+        <field name="name">和解移轉</field>
+        <field name="category_id" ref="case_category_g"/>
+        <field name="sequence">50</field>
+        <field name="role_ids" eval="[(6, 0, [ref('party_role_08'), ref('party_role_09'), ref('party_role_27')])]"/>
+    </record>
+    <record id="case_type_h01" model="dobtor.project.type" forcecreate="0">
+        <field name="name">遺產稅</field>
+        <field name="category_id" ref="case_category_h"/>
+        <field name="sequence">10</field>
+        <field name="role_ids" eval="[(6, 0, [ref('party_role_36'), ref('party_role_07'), ref('party_role_20')])]"/>
+    </record>
+    <record id="case_type_h02" model="dobtor.project.type" forcecreate="0">
+        <field name="name">贈與稅</field>
+        <field name="category_id" ref="case_category_h"/>
+        <field name="sequence">20</field>
+        <field name="role_ids" eval="[(6, 0, [ref('party_role_36'), ref('party_role_04'), ref('party_role_20')])]"/>
+    </record>
+    <record id="case_type_tax_report" model="dobtor.project.type" forcecreate="0">
+        <field name="name">房地合一稅</field>
+        <field name="category_id" ref="case_category_h"/>
+        <field name="sequence">30</field>
+        <field name="role_ids" eval="[(6, 0, [ref('party_role_36'), ref('party_role_20'), ref('party_role_37')])]"/>
+    </record>
+    <record id="case_type_h04" model="dobtor.project.type" forcecreate="0">
+        <field name="name">土地增值稅</field>
+        <field name="category_id" ref="case_category_h"/>
+        <field name="sequence">40</field>
+        <field name="role_ids" eval="[(6, 0, [ref('party_role_36'), ref('party_role_20')])]"/>
+    </record>
+    <record id="case_type_h05" model="dobtor.project.type" forcecreate="0">
+        <field name="name">重購退稅</field>
+        <field name="category_id" ref="case_category_h"/>
+        <field name="sequence">50</field>
+        <field name="role_ids" eval="[(6, 0, [ref('party_role_36'), ref('party_role_20')])]"/>
+    </record>
+    <record id="case_type_h06" model="dobtor.project.type" forcecreate="0">
+        <field name="name">自用住宅優惠稅率</field>
+        <field name="category_id" ref="case_category_h"/>
+        <field name="sequence">60</field>
+        <field name="role_ids" eval="[(6, 0, [ref('party_role_36'), ref('party_role_20')])]"/>
+    </record>
+    <record id="case_type_i01" model="dobtor.project.type" forcecreate="0">
+        <field name="name">都更整合</field>
+        <field name="category_id" ref="case_category_i"/>
+        <field name="sequence">10</field>
+        <field name="role_ids" eval="[(6, 0, [ref('party_role_33'), ref('party_role_35'), ref('party_role_20')])]"/>
+    </record>
+    <record id="case_type_i02" model="dobtor.project.type" forcecreate="0">
+        <field name="name">權利變換</field>
+        <field name="category_id" ref="case_category_i"/>
+        <field name="sequence">20</field>
+        <field name="role_ids" eval="[(6, 0, [ref('party_role_33'), ref('party_role_35'), ref('party_role_20')])]"/>
+    </record>
+    <record id="case_type_i03" model="dobtor.project.type" forcecreate="0">
+        <field name="name">合建契約</field>
+        <field name="category_id" ref="case_category_i"/>
+        <field name="sequence">30</field>
+        <field name="role_ids" eval="[(6, 0, [ref('party_role_24'), ref('party_role_25'), ref('party_role_27')])]"/>
+    </record>
+    <record id="case_type_i04" model="dobtor.project.type" forcecreate="0">
+        <field name="name">危老重建</field>
+        <field name="category_id" ref="case_category_i"/>
+        <field name="sequence">40</field>
+        <field name="role_ids" eval="[(6, 0, [ref('party_role_33'), ref('party_role_35'), ref('party_role_20')])]"/>
+    </record>
+    <record id="case_type_i05" model="dobtor.project.type" forcecreate="0">
+        <field name="name">更新相關登記</field>
+        <field name="category_id" ref="case_category_i"/>
+        <field name="sequence">50</field>
+        <field name="role_ids" eval="[(6, 0, [ref('party_role_33'), ref('party_role_35'), ref('party_role_20')])]"/>
+    </record>
     <record id="case_type_merge_split" model="dobtor.project.type" forcecreate="0">
-        <field name="name">土地建物合併分割</field>
-        <field name="group_name">標示與測量</field>
-        <field name="sequence">130</field>
+        <field name="name">土地分割</field>
+        <field name="category_id" ref="case_category_j"/>
+        <field name="sequence">10</field>
+        <field name="role_ids" eval="[(6, 0, [ref('party_role_33'), ref('party_role_11')])]"/>
+    </record>
+    <record id="case_type_j02" model="dobtor.project.type" forcecreate="0">
+        <field name="name">土地合併</field>
+        <field name="category_id" ref="case_category_j"/>
+        <field name="sequence">20</field>
         <field name="role_ids" eval="[(6, 0, [ref('party_role_33'), ref('party_role_11')])]"/>
     </record>
     <record id="case_type_survey" model="dobtor.project.type" forcecreate="0">
         <field name="name">鑑界</field>
-        <field name="group_name">標示與測量</field>
-        <field name="sequence">140</field>
+        <field name="category_id" ref="case_category_j"/>
+        <field name="sequence">30</field>
         <field name="role_ids" eval="[(6, 0, [ref('party_role_15'), ref('party_role_34')])]"/>
     </record>
+    <record id="case_type_j04" model="dobtor.project.type" forcecreate="0">
+        <field name="name">建物測量</field>
+        <field name="category_id" ref="case_category_j"/>
+        <field name="sequence">40</field>
+        <field name="role_ids" eval="[(6, 0, [ref('party_role_33'), ref('party_role_15')])]"/>
+    </record>
+    <record id="case_type_j05" model="dobtor.project.type" forcecreate="0">
+        <field name="name">市地重劃</field>
+        <field name="category_id" ref="case_category_j"/>
+        <field name="sequence">50</field>
+        <field name="role_ids" eval="[(6, 0, [ref('party_role_33'), ref('party_role_15')])]"/>
+    </record>
+    <record id="case_type_j06" model="dobtor.project.type" forcecreate="0">
+        <field name="name">國有地承購</field>
+        <field name="category_id" ref="case_category_j"/>
+        <field name="sequence">60</field>
+        <field name="role_ids" eval="[(6, 0, [ref('party_role_15'), ref('party_role_20')])]"/>
+    </record>
     <record id="case_type_first_registration" model="dobtor.project.type" forcecreate="0">
-        <field name="name">建物保存登記</field>
-        <field name="group_name">標示與測量</field>
-        <field name="sequence">150</field>
+        <field name="name">建物第一次登記</field>
+        <field name="category_id" ref="case_category_k"/>
+        <field name="sequence">10</field>
         <field name="role_ids" eval="[(6, 0, [ref('party_role_35'), ref('party_role_33')])]"/>
     </record>
+    <record id="case_type_k02" model="dobtor.project.type" forcecreate="0">
+        <field name="name">建物滅失</field>
+        <field name="category_id" ref="case_category_k"/>
+        <field name="sequence">20</field>
+        <field name="role_ids" eval="[(6, 0, [ref('party_role_33'), ref('party_role_15')])]"/>
+    </record>
+    <record id="case_type_k03" model="dobtor.project.type" forcecreate="0">
+        <field name="name">建物標示變更</field>
+        <field name="category_id" ref="case_category_k"/>
+        <field name="sequence">30</field>
+        <field name="role_ids" eval="[(6, 0, [ref('party_role_33'), ref('party_role_15')])]"/>
+    </record>
+    <record id="case_type_caution" model="dobtor.project.type" forcecreate="0">
+        <field name="name">預告登記</field>
+        <field name="category_id" ref="case_category_l"/>
+        <field name="sequence">10</field>
+        <field name="role_ids" eval="[(6, 0, [ref('party_role_31'), ref('party_role_32')])]"/>
+    </record>
+    <record id="case_type_l02" model="dobtor.project.type" forcecreate="0">
+        <field name="name">限制登記塗銷</field>
+        <field name="category_id" ref="case_category_l"/>
+        <field name="sequence">20</field>
+        <field name="role_ids" eval="[(6, 0, [ref('party_role_15'), ref('party_role_33')])]"/>
+    </record>
+    <record id="case_type_l03" model="dobtor.project.type" forcecreate="0">
+        <field name="name">更正登記</field>
+        <field name="category_id" ref="case_category_l"/>
+        <field name="sequence">30</field>
+        <field name="role_ids" eval="[(6, 0, [ref('party_role_15'), ref('party_role_32')])]"/>
+    </record>
     <record id="case_type_deed_reissue" model="dobtor.project.type" forcecreate="0">
-        <field name="name">書狀補發換發</field>
-        <field name="group_name">變更與書狀</field>
-        <field name="sequence">160</field>
+        <field name="name">書狀補給</field>
+        <field name="category_id" ref="case_category_l"/>
+        <field name="sequence">40</field>
         <field name="role_ids" eval="[(6, 0, [ref('party_role_33'), ref('party_role_20')])]"/>
     </record>
     <record id="case_type_name_address" model="dobtor.project.type" forcecreate="0">
-        <field name="name">姓名住所變更</field>
-        <field name="group_name">變更與書狀</field>
-        <field name="sequence">170</field>
+        <field name="name">姓名變更</field>
+        <field name="category_id" ref="case_category_l"/>
+        <field name="sequence">50</field>
         <field name="role_ids" eval="[(6, 0, [ref('party_role_32')])]"/>
     </record>
-    <record id="case_type_tax_report" model="dobtor.project.type" forcecreate="0">
-        <field name="name">稅務與實價申報</field>
-        <field name="group_name">申報</field>
-        <field name="sequence">180</field>
-        <field name="role_ids" eval="[(6, 0, [ref('party_role_36'), ref('party_role_20'), ref('party_role_37')])]"/>
+    <record id="case_type_m01" model="dobtor.project.type" forcecreate="0">
+        <field name="name">買賣契約</field>
+        <field name="category_id" ref="case_category_m"/>
+        <field name="sequence">10</field>
+        <field name="role_ids" eval="[(6, 0, [ref('party_role_24'), ref('party_role_25'), ref('party_role_20')])]"/>
+    </record>
+    <record id="case_type_m02" model="dobtor.project.type" forcecreate="0">
+        <field name="name">租賃契約</field>
+        <field name="category_id" ref="case_category_m"/>
+        <field name="sequence">20</field>
+        <field name="role_ids" eval="[(6, 0, [ref('party_role_24'), ref('party_role_25'), ref('party_role_20')])]"/>
+    </record>
+    <record id="case_type_m03" model="dobtor.project.type" forcecreate="0">
+        <field name="name">分管契約</field>
+        <field name="category_id" ref="case_category_m"/>
+        <field name="sequence">30</field>
+        <field name="role_ids" eval="[(6, 0, [ref('party_role_11'), ref('party_role_20')])]"/>
+    </record>
+    <record id="case_type_m04" model="dobtor.project.type" forcecreate="0">
+        <field name="name">協議書</field>
+        <field name="category_id" ref="case_category_m"/>
+        <field name="sequence">40</field>
+        <field name="role_ids" eval="[(6, 0, [ref('party_role_24'), ref('party_role_25'), ref('party_role_20')])]"/>
+    </record>
+    <record id="case_type_m05" model="dobtor.project.type" forcecreate="0">
+        <field name="name">存證信函</field>
+        <field name="category_id" ref="case_category_m"/>
+        <field name="sequence">50</field>
+        <field name="role_ids" eval="[(6, 0, [ref('party_role_client'), ref('party_role_21')])]"/>
+    </record>
+    <record id="case_type_n01" model="dobtor.project.type" forcecreate="0">
+        <field name="name">不動產諮詢</field>
+        <field name="category_id" ref="case_category_n"/>
+        <field name="sequence">10</field>
+        <field name="role_ids" eval="[(6, 0, [ref('party_role_client')])]"/>
+    </record>
+    <record id="case_type_n02" model="dobtor.project.type" forcecreate="0">
+        <field name="name">稅務諮詢</field>
+        <field name="category_id" ref="case_category_n"/>
+        <field name="sequence">20</field>
+        <field name="role_ids" eval="[(6, 0, [ref('party_role_client'), ref('party_role_36')])]"/>
+    </record>
+    <record id="case_type_n03" model="dobtor.project.type" forcecreate="0">
+        <field name="name">產權調查</field>
+        <field name="category_id" ref="case_category_n"/>
+        <field name="sequence">30</field>
+        <field name="role_ids" eval="[(6, 0, [ref('party_role_client'), ref('party_role_33')])]"/>
+    </record>
+    <record id="case_type_n04" model="dobtor.project.type" forcecreate="0">
+        <field name="name">專案顧問</field>
+        <field name="category_id" ref="case_category_n"/>
+        <field name="sequence">40</field>
+        <field name="role_ids" eval="[(6, 0, [ref('party_role_client')])]"/>
     </record>
     <record id="case_type_other" model="dobtor.project.type" forcecreate="0">
-        <field name="name">陪同簽約與其他</field>
-        <field name="group_name">申報</field>
-        <field name="sequence">190</field>
+        <field name="name">其他業務</field>
+        <field name="category_id" ref="case_category_z"/>
+        <field name="sequence">10</field>
         <field name="role_ids" eval="[(6, 0, [ref('party_role_client'), ref('party_role_38'), ref('party_role_21')])]"/>
+    </record>
+    <record id="case_type_exchange" model="dobtor.project.type" forcecreate="0">
+        <field name="name">交換</field>
+        <field name="category_id" ref="case_category_z"/>
+        <field name="sequence">110</field>
+        <field name="role_ids" eval="[(6, 0, [ref('party_role_24'), ref('party_role_25'), ref('party_role_20')])]"/>
+        <field name="active" eval="False"/>
+    </record>
+    <record id="case_type_matrimonial" model="dobtor.project.type" forcecreate="0">
+        <field name="name">剩餘財產分配</field>
+        <field name="category_id" ref="case_category_z"/>
+        <field name="sequence">120</field>
+        <field name="role_ids" eval="[(6, 0, [ref('party_role_28'), ref('party_role_29'), ref('party_role_07')])]"/>
+        <field name="active" eval="False"/>
     </record>
 </odoo>

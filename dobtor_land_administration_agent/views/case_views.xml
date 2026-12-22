@@ -219,6 +219,7 @@
                 <group expand="0" string="Group By">
                     <filter name="group_attention" string="Needs Attention" context="{'group_by': 'attention'}"/>
                     <filter name="group_user" string="Handler" context="{'group_by': 'user_id'}"/>
+                    <filter name="group_type_category" string="Case Category" context="{'group_by': 'project_type_category_id'}"/>
                     <filter name="group_type" string="Case Type" context="{'group_by': 'project_type_id'}"/>
                     <filter name="group_stage" string="Stage" groups="project.group_project_stages" context="{'group_by': 'stage_id'}"/>
                     <filter name="group_waiting" string="Waiting For" context="{'group_by': 'waiting_for'}"/>

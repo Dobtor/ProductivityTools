@@ -159,6 +159,40 @@ class TestProjectTemplate(TransactionCase):
         self.assertTrue(project.step_template_available)
 
 
+    def test_templates_shared_within_a_category(self):
+        """細分的類型沒有自己的範本時，用同分類的；沒有分類的類型不會互相看到。"""
+        Category = self.env['dobtor.project.type.category'].with_user(self.manager)
+        sale = Category.create({'code': 'A', 'name': 'Sale', 'sequence': 1})
+        general = self._template(name='General', project_type_id=False)
+        own = self._template(name='Own', is_default=True)
+        (self.type_a | self.type_b).category_id = sale
+        type_c = self.env['dobtor.project.type'].create({'name': 'Type C', 'category_id': sale.id})
+        lonely = self.env['dobtor.project.type'].create({'name': 'Lonely'})
+        self.assertEqual(type_c._available_templates(), own | general)
+        self.assertEqual(type_c._available_templates()[:1], own, '同分類的預設排最前面')
+        self.assertEqual(lonely._available_templates(), general, '沒有分類只看自己與通用的')
+        b_own = self._template(name='B own', project_type_id=self.type_b.id)
+        self.assertEqual(self.type_b._available_templates()[:1], b_own, '自己的優先於同分類的')
+        project = self.env['project.project'].create({'name': 'P', 'project_type_id': type_c.id})
+        self.assertTrue(project.step_template_available)
+        wizard = self.env['dobtor.project.template.apply'].browse(project.action_apply_project_template()['res_id'])
+        self.assertEqual(wizard.template_id, own)
+        self.assertEqual(set(wizard.available_template_ids.ids), set((own | general | b_own).ids))
+        # 分類在畫面上維護：改代碼、名稱，類型與專案跟著變
+        self.assertEqual((sale.display_name, type_c.group_name), ('A Sale', 'A Sale'))
+        self.assertIn(type_c.id, [row[0] for row in self.env['dobtor.project.type'].name_search('A Sale', limit=10)])
+        self.assertEqual(self.env['project.project'].search([('project_type_category_id', '=', sale.id)]), project)
+        sale.write({'code': 'S', 'name': 'Sales'})
+        self.assertEqual(type_c.group_name, 'S Sales')
+        self.assertEqual(sale.type_count, 3)
+        moved = Category.create({'code': 'B', 'name': 'Other', 'sequence': 0})
+        type_c.category_id = moved
+        self.assertEqual(project.project_type_category_id, moved)
+        self.assertEqual(type_c._available_templates()[:1], general, '換到沒有範本的分類只剩通用的')
+        with self.assertRaises(Exception), self.env.cr.savepoint():
+            Category.create({'code': 'S', 'name': 'Duplicate'})
+
+
 @tagged('post_install', '-at_install')
 class TestWizardAccess(TransactionCase):
     """套用視窗不可讀出看不到的專案；同一個視窗執行兩次不重複建立。"""

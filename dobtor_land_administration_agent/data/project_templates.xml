@@ -59,6 +59,7 @@
     </record>
     <record id="project_template_exchange" model="dobtor.project.template" forcecreate="0">
         <field name="name">交換（標準）</field>
+        <field name="active" eval="False"/>
         <field name="project_type_id" ref="case_type_exchange"/>
         <field name="is_default" eval="True"/>
         <field name="note">草稿，待地政士確認。起算事件（供確認）：確認雙方標的與差額：委任日；製作交換契約、用印：上一步完成；申報稅捐：契約日；送件：交換登記：完稅日；領件：送件日</field>
@@ -82,7 +83,7 @@
             (0, 0, {'sequence': 50, 'plan_id': ref('step_plan_exchange_5'), 'milestone_name': '領件', 'basis': 'prev', 'offset_days': 1})]"/>
     </record>
     <record id="project_template_mediation" model="dobtor.project.template" forcecreate="0">
-        <field name="name">調解移轉（標準）</field>
+        <field name="name">和解移轉（標準）</field>
         <field name="project_type_id" ref="case_type_mediation"/>
         <field name="is_default" eval="True"/>
         <field name="note">草稿，待地政士確認。起算事件（供確認）：核對調解筆錄內容：委任日；確認能否單方申請：上一步完成；申報稅捐：上一步完成；送件：移轉登記：完稅日；領件：送件日</field>
@@ -107,6 +108,7 @@
     </record>
     <record id="project_template_matrimonial" model="dobtor.project.template" forcecreate="0">
         <field name="name">剩餘財產分配（標準）</field>
+        <field name="active" eval="False"/>
         <field name="project_type_id" ref="case_type_matrimonial"/>
         <field name="is_default" eval="True"/>
         <field name="note">草稿，待地政士確認。起算事件（供確認）：確認財產與分配內容：委任日；製作協議書、用印：上一步完成；申報稅捐：協議日；送件：移轉登記：完稅日；領件：送件日</field>
@@ -163,7 +165,7 @@
             (0, 0, {'sequence': 60, 'plan_id': ref('step_plan_partition_6'), 'milestone_name': '結案', 'basis': 'prev', 'offset_days': 1})]"/>
     </record>
     <record id="project_template_merge_split" model="dobtor.project.template" forcecreate="0">
-        <field name="name">土地建物合併分割（標準）</field>
+        <field name="name">土地分割、合併（標準）</field>
         <field name="project_type_id" ref="case_type_merge_split"/>
         <field name="is_default" eval="True"/>
         <field name="note">草稿，待地政士確認。起算事件（供確認）：確認使用分區與條件：委任日；申請複丈或測量：上一步完成；到場指界：通知排定日；送件：標示變更登記：成果核發日；領件：送件日</field>
@@ -186,7 +188,7 @@
             (0, 0, {'sequence': 40, 'plan_id': ref('step_plan_survey_4'), 'milestone_name': '結案', 'basis': 'prev', 'offset_days': 1})]"/>
     </record>
     <record id="project_template_first_registration" model="dobtor.project.template" forcecreate="0">
-        <field name="name">建物保存登記（標準）</field>
+        <field name="name">建物第一次登記（標準）</field>
         <field name="project_type_id" ref="case_type_first_registration"/>
         <field name="is_default" eval="True"/>
         <field name="note">草稿，待地政士確認。起算事件（供確認）：核對使用執照：委任日；申請建物測量：上一步完成；送件：第一次登記：成果核發日；公告期滿、領狀：公告期滿日</field>
@@ -197,7 +199,7 @@
             (0, 0, {'sequence': 40, 'plan_id': ref('step_plan_first_registration_4'), 'milestone_name': '結案', 'basis': 'prev', 'offset_days': 1})]"/>
     </record>
     <record id="project_template_deed_reissue" model="dobtor.project.template" forcecreate="0">
-        <field name="name">書狀補發換發（標準）</field>
+        <field name="name">書狀補給（標準）</field>
         <field name="project_type_id" ref="case_type_deed_reissue"/>
         <field name="is_default" eval="True"/>
         <field name="note">草稿，待地政士確認。起算事件（供確認）：確認遺失或破損情形：委任日；送件：書狀申請：上一步完成；追蹤公告：送件日；領狀交付：公告期滿日</field>
@@ -208,7 +210,7 @@
             (0, 0, {'sequence': 40, 'plan_id': ref('step_plan_deed_reissue_4'), 'milestone_name': '結案', 'basis': 'prev', 'offset_days': 1})]"/>
     </record>
     <record id="project_template_name_address" model="dobtor.project.template" forcecreate="0">
-        <field name="name">姓名住所變更（標準）</field>
+        <field name="name">姓名變更（標準）</field>
         <field name="project_type_id" ref="case_type_name_address"/>
         <field name="is_default" eval="True"/>
         <field name="note">草稿，待地政士確認。起算事件（供確認）：核對戶籍或法人資料：委任日；送件：變更登記：上一步完成；領件：送件日</field>
@@ -218,7 +220,7 @@
             (0, 0, {'sequence': 30, 'plan_id': ref('step_plan_name_address_3'), 'milestone_name': '結案', 'basis': 'prev', 'offset_days': 1})]"/>
     </record>
     <record id="project_template_tax_report" model="dobtor.project.template" forcecreate="0">
-        <field name="name">稅務與實價申報（標準）</field>
+        <field name="name">不動產稅務申報（標準）</field>
         <field name="project_type_id" ref="case_type_tax_report"/>
         <field name="is_default" eval="True"/>
         <field name="note">草稿，待地政士確認。起算事件（供確認）：確認稅目與起算日：委任日；彙整憑證、試算：上一步完成；送出申報：上一步完成；登錄稅單、通知繳納：稅單核發日；完稅證明交付：完稅日</field>
@@ -230,8 +232,9 @@
             (0, 0, {'sequence': 50, 'plan_id': ref('step_plan_tax_report_5'), 'milestone_name': '結案', 'basis': 'prev', 'offset_days': 1})]"/>
     </record>
     <record id="project_template_other" model="dobtor.project.template" forcecreate="0">
-        <field name="name">陪同簽約與其他（標準）</field>
-        <field name="project_type_id" ref="case_type_other"/>
+        <field name="name">通用（確認、辦理、回報）</field>
+        <!-- 不分案由：家族傳承、契約文書、顧問等沒有登記流程的案由都能套用 -->
+        <field name="project_type_id" eval="False"/>
         <field name="is_default" eval="True"/>
         <field name="note">草稿，待地政士確認。起算事件（供確認）：確認服務內容：委任日；到場或辦理：約定日；回報結果：上一步完成</field>
         <field name="line_ids" eval="[

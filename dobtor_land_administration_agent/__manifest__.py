@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'Land Administration Agent Office Management',
-    'version': '18.0.2.1.1',
+    'version': '18.0.2.2.0',
     'category': 'Services/Project',
     'summary': 'Consultations, cases, parties, steps and weekly to-dos for land administration agents',
     'description': """

@@ -17,10 +17,11 @@ HOLIDAYS = {date(2026, 12, 25), date(2027, 1, 1)}
 
 
 def read_spec():
-    """→ {'groups': {案由: 分類}, 'cases': {案由: {'roles', 'steps'}}, 'tables': {對象: [名稱]}, 'services': {名稱: 金額}}"""
+    """→ {'groups': {案由: 大類}, 'roles': {案由: [角色]}, 'cases': {範本的案由: {'steps'}}, 'tables': {對象: [名稱]},
+    'services': {名稱: 金額}}。範本標題：「（通用）」＝不分案由，「（停用）」＝停用的案由。"""
     with file_open(MODULE + '/tests/spec_09.txt') as spec_file:
         lines = [line.strip() for line in spec_file]
-    groups, cases, tables, services = {}, {}, {}, {}
+    groups, roles, cases, tables, services = {}, {}, {}, {}, {}
     section = case = None
     for line in lines:
         cells = [cell.strip() for cell in line.split('|')]
@@ -28,8 +29,6 @@ def read_spec():
             section, case = line[3:], None
         elif line.startswith('### '):
             case = cases.setdefault(line[4:], {'steps': []})
-        elif line.startswith('常用角色'):
-            case['roles'] = line.split('：', 1)[1].split('、')
         elif case is not None and cells[0].isdigit():
             todos = []
             for text in cells[7].split('；'):
@@ -39,13 +38,14 @@ def read_spec():
             case['steps'].append({
                 'name': cells[1], 'milestone': cells[2], 'role': cells[3], 'days': int(cells[5]),
                 'docs': cells[6], 'todos': todos})
-        elif section and section.startswith('案由') and len(cells) == 2 and cells[0] != '分類':
-            groups.update(dict.fromkeys(cells[1].split('、'), cells[0]))
+        elif section and section.startswith('案由') and len(cells) == 3 and cells[0] not in ('大類', '停用'):
+            groups[cells[1]] = cells[0]
+            roles[cells[1]] = cells[2].split('、')
         elif section and section.startswith('諮詢階段') and len(cells) == 2:
             tables[cells[0]] = cells[1].split('、')
         elif section and section.startswith('服務項目') and len(cells) == 4 and cells[1] != '元':
             services[cells[0]], services[cells[2]] = (int(cells[i].replace(',', '')) for i in (1, 3))
-    return {'groups': groups, 'cases': cases, 'tables': tables, 'services': services}
+    return {'groups': groups, 'roles': roles, 'cases': cases, 'tables': tables, 'services': services}
 
 
 def workday_add(day, count):
@@ -81,8 +81,11 @@ class LandData(TransactionCase):
         return self.env[model].with_context(active_test=False).browse(data.mapped('res_id')).exists()
 
     def _template(self, case, default=True):
-        return self.Template.search([('project_type_id.name', '=', case), ('is_default', '=', default),
-                                     ('id', 'in', self._ours('dobtor.project.template').ids)])
+        """case 是 spec 的範本標題。"""
+        type_domain = [('project_type_id', '=', False)] if case == '（通用）' else [
+            ('project_type_id.name', '=', case.removesuffix('（停用）'))]
+        return self.Template.with_context(active_test=False).search(type_domain + [
+            ('is_default', '=', default), ('id', 'in', self._ours('dobtor.project.template').ids)])
 
 
 @tagged('post_install', '-at_install')
@@ -90,27 +93,29 @@ class TestLandData(LandData):
 
     def test_spec_is_complete(self):
         """預期值本身要讀得完整，否則後面的比對會空轉。"""
-        self.assertEqual(len(self.spec['groups']), 19)
-        self.assertEqual(list(self.spec['cases']), list(self.spec['groups']))
+        self.assertEqual(len(self.spec['groups']), 69)
+        self.assertEqual(len(set(self.spec['groups'].values())), 15)
+        self.assertEqual(len(self.spec['cases']), 19)
         self.assertEqual(len(self.spec['services']), 20)
         self.assertEqual(sum(len(case['steps']) for case in self.spec['cases'].values()), 90)
-        self.assertEqual(len(self.spec['cases']['買賣']['steps']), 7)
-        self.assertEqual(self.spec['cases']['買賣']['steps'][0]['todos'][0], ('核對雙方身分與權狀', '地政士', 0, True))
+        self.assertEqual(len(self.spec['cases']['一般買賣']['steps']), 7)
+        self.assertEqual(self.spec['cases']['一般買賣']['steps'][0]['todos'][0], ('核對雙方身分與權狀', '地政士', 0, True))
 
     def test_case_types_and_roles(self):
-        types = self._ours('dobtor.project.type').sorted('sequence')
-        self.assertEqual(types.mapped('name'), list(self.spec['cases']))
-        for case_type in types:
+        types = self._ours('dobtor.project.type').sorted(lambda t: (t.group_name, t.sequence))
+        self.assertEqual(types.filtered('active').mapped('name'), list(self.spec['groups']), '依代碼表的順序')
+        self.assertEqual(sorted(types.filtered(lambda t: not t.active).mapped('name')), ['交換', '剩餘財產分配'])
+        for case_type in types.filtered('active'):
             self.assertEqual(case_type.group_name, self.spec['groups'][case_type.name])
             self.assertEqual(set(case_type.role_ids.mapped('name')),
-                             set(self.spec['cases'][case_type.name]['roles']), case_type.name)
+                             set(self.spec['roles'][case_type.name]), case_type.name)
         roles = self._ours('project.party.role').sorted('sequence')
         self.assertEqual(roles.mapped('name')[:len(ROLES)], ROLES)
         self.assertEqual(len(roles), len(set(roles.mapped('name'))))
         self.assertEqual(roles.filtered('code').mapped(lambda r: (r.name, r.code)), [('委任人', 'client')])
 
     def test_templates(self):
-        self.assertEqual(len(self._ours('dobtor.project.template')), 20, '19 案由加買賣無貸款')
+        self.assertEqual(len(self._ours('dobtor.project.template')), 20, '19 份加買賣無貸款')
         for case, expected in self.spec['cases'].items():
             template = self._template(case)
             self.assertEqual(len(template), 1, case)
@@ -118,16 +123,16 @@ class TestLandData(LandData):
             self._check_lines(template, expected['steps'], case)
 
     def test_sale_without_loan(self):
-        steps = [dict(step) for step in self.spec['cases']['買賣']['steps']]
+        steps = [dict(step) for step in self.spec['cases']['一般買賣']['steps']]
         steps[4].update(name='送件：所有權移轉', docs='完稅證明')
-        template = self._template('買賣', default=False)
-        self._check_lines(template, steps, '買賣')
+        template = self._template('一般買賣', default=False)
+        self._check_lines(template, steps, '一般買賣')
         self.assertIn('登錄稅單、通知繳稅', template.line_ids.plan_id.mapped('name'), '沒有貸款仍要繳稅')
         plans = template.line_ids.plan_id
         text = ' '.join(plans.mapped('name') + plans.template_ids.mapped('summary')
                         + [html2plaintext(note) for note in plans.mapped('step_note')])
         self.assertNotRegex(text, '抵押|貸款')
-        self.assertIn('抵押', ' '.join(self._template('買賣').line_ids.plan_id.mapped('name')))
+        self.assertIn('抵押', ' '.join(self._template('一般買賣').line_ids.plan_id.mapped('name')))
 
     def _check_lines(self, template, steps, case):
         lines = template.line_ids.sorted('sequence')
@@ -135,7 +140,8 @@ class TestLandData(LandData):
         for index, (line, step) in enumerate(zip(lines, steps)):
             plan, label = line.plan_id, '%s / %s' % (case, step['name'])
             # 同名但人、天數或文件不同的步驟另立一份，名稱後面加案由
-            self.assertIn(plan.name, (step['name'], '%s（%s）' % (step['name'], case)), label)
+            # 同名但人、天數或文件不同的另立一份，名稱後面加上當時的案由
+            self.assertRegex(plan.name, '^%s(（.+）)?$' % re.escape(step['name']), label)
             self.assertEqual(plan.res_model, 'project.task')
             self.assertFalse(plan.company_id)
             self.assertEqual(line.milestone_name, step['milestone'], label)
@@ -203,10 +209,12 @@ class TestLandApply(LandData):
         } for day in HOLIDAYS])
 
     def _apply(self, case, mode=None, template=None):
+        # 通用範本用一個沒有自己範本、同大類也沒有的案由來套
+        type_name = '其他業務' if case == '（通用）' else case
         project = self.env['project.project'].with_user(self.handler).create({
             'name': case, 'user_id': self.agent.id, 'assistant_id': self.handler.id,
             'project_type_id': self.env['dobtor.project.type'].search([
-                ('name', '=', case), ('id', 'in', self._ours('dobtor.project.type').ids)]).id})
+                ('name', '=', type_name), ('id', 'in', self._ours('dobtor.project.type').ids)]).id})
         action = project.action_apply_project_template()
         wizard = self.env[action['res_model']].with_user(self.handler).browse(action['res_id'])
         self.assertEqual(wizard.template_id, self._template(case), '預設帶立案時預設的那份')
@@ -253,26 +261,49 @@ class TestLandApply(LandData):
 
     def test_example_in_the_spec(self):
         """規格 04 的例子：備證 12/22 到 01/06，跳過 12/25 與 01/01。"""
-        self.assertEqual(schedule(self.spec['cases']['買賣']['steps'])[1], (date(2026, 12, 22), date(2027, 1, 6)))
-        project = self._apply('買賣')
+        self.assertEqual(schedule(self.spec['cases']['一般買賣']['steps'])[1], (date(2026, 12, 22), date(2027, 1, 6)))
+        project = self._apply('一般買賣')
         self.assertEqual(self._local(project._step_tasks()[1]._step_due()), date(2027, 1, 6))
         self.assertEqual(project.milestone_ids.sorted('deadline').mapped('name'),
                          ['第一期 簽約款', '第二期 備證用印款', '第三期 完稅款', '第四期 尾款與點交'])
 
     def test_all_case_types(self):
         for case, expected in self.spec['cases'].items():
+            if case.endswith('（停用）'):
+                continue
             with self.subTest(case=case):
                 self._check(self._apply(case), expected['steps'], 'turn', case)
 
     def test_todo_modes(self):
-        for case in ('買賣', '繼承'):
+        for case in ('一般買賣', '一般繼承'):
             for mode in ('all', 'none'):
                 with self.subTest(case=case, mode=mode):
                     self._check(self._apply(case, mode), self.spec['cases'][case]['steps'], mode, case)
 
     def test_sale_without_loan(self):
-        project = self._apply('買賣', 'all', self._template('買賣', default=False))
-        steps = [dict(step) for step in self.spec['cases']['買賣']['steps']]
+        project = self._apply('一般買賣', 'all', self._template('一般買賣', default=False))
+        steps = [dict(step) for step in self.spec['cases']['一般買賣']['steps']]
         steps[4]['name'] = '送件：所有權移轉'
         self._check(project, steps, 'all', '買賣（無貸款）')
         self.assertNotRegex(' '.join(project.task_ids.mapped('name')), '抵押|貸款')
+
+    def test_same_category_shares_templates(self):
+        """代碼表的細部案由不必各自有範本：同大類的範本都能套用，沒有的用通用範本。"""
+        Type = self.env['dobtor.project.type']
+
+        def offered(name):
+            project_type = Type.search([('name', '=', name), ('id', 'in', self._ours('dobtor.project.type').ids)])
+            self.assertEqual(len(project_type), 1, name)
+            return project_type.with_user(self.handler)._available_templates()
+        sale = offered('親屬買賣')
+        self.assertEqual(sale[:1], self._template('一般買賣'), '同大類的預設排最前面')
+        self.assertIn(self._template('一般買賣', default=False), sale)
+        self.assertEqual(sale[-1:], self._template('（通用）'), '通用的排最後')
+        self.assertEqual(offered('遺囑規劃'), self._template('（通用）'), '家族傳承沒有登記流程')
+        self.assertEqual(offered('遺產稅')[:1], self._template('房地合一稅'))
+        self.assertLessEqual(self._template('抵押權設定') | self._template('抵押權塗銷'), offered('抵押權內容變更'))
+        self.assertNotIn(self._template('交換（停用）'), offered('其他業務'), '停用的範本不提供')
+        # 代碼或大類名稱都找得到案由
+        self.assertIn('親屬買賣', [name for _id, name in Type.with_user(self.handler).name_search('A 買賣')])
+        self.assertIn('遺產稅', [name for _id, name in Type.with_user(self.handler).name_search('不動產稅務')])
+

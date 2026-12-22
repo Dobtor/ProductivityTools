@@ -97,7 +97,7 @@ class TestMenus(EnvironmentCase):
         self.assertEqual([child[0] for child in children], ['Needs Attention', 'Cases', 'Steps', 'Parties', 'Reporting'])
         self.assertEqual([child[0] for child in dict(children)['Steps']], ['My Steps', 'All Steps'])
         config = [child[0] for child in dict(self._tree(self.manager, 'project.menu_main_pm')[1])['Configuration']]
-        self.assertEqual(config[:6], ['Step Templates', 'To-do Templates', 'Case Types', 'Party Roles', 'Case Stages', 'Step Stages'])
+        self.assertEqual(config[:7], ['Step Templates', 'To-do Templates', 'Case Categories', 'Case Types', 'Party Roles', 'Case Stages', 'Step Stages'])
 
     def test_one_entry_per_function(self):
         """同一份資料只有一個入口，承辦、管理者、系統管理員都一樣。"""

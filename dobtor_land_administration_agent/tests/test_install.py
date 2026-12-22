@@ -150,3 +150,47 @@ class TestInstall(TransactionCase):
             self.assertGreater(checked, 10, module)
             self.assertFalse(self.env['ir.model.data'].search_count(
                 [('module', '=', module), ('name', '=like', 'land%')]))
+
+    def test_upgrade_to_the_office_codes(self):
+        """2.2.0：案由改用永然代碼表。從舊的 19 種升級：沒改過的改名、補建新的，客戶改過的不動。"""
+        import importlib.util
+        from odoo.modules.module import get_module_path
+        path = os.path.join(get_module_path(MODULE), 'migrations', '18.0.2.2.0', 'post-migrate.py')
+        spec = importlib.util.spec_from_file_location('land_migrate_2_2', path)
+        migration = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(migration)
+        Type = self.env['dobtor.project.type'].with_context(active_test=False)
+        # 回到 2.1 的樣子：分類是共用模組升級時由文字建出的（沒有 xmlid）
+        old_category = self.env['dobtor.project.type.category'].create({'name': '舊分類'})
+        unused_category = self.env['dobtor.project.type.category'].create({'name': '標示與測量'})
+        for xmlid, (old, _new, _group, _sequence, _active) in migration.TYPES.items():
+            self._ref(xmlid).write({'name': old, 'category_id': old_category.id, 'active': True})
+        self._ref('case_type_survey').name = '土地鑑界'  # 客戶改過
+        for xmlid, (old, _new) in migration.TEMPLATES.items():
+            self._ref(xmlid).name = old
+        self._ref('project_template_other').project_type_id = self._ref('case_type_other')
+        category_m = self._ref('case_category_m')
+        new_types = self._ref('case_type_a02') | Type.search([('category_id', '=', category_m.id)])
+        self.env['project.project'].create({'name': 'Old case', 'project_type_id': self._ref('case_type_sale').id})
+        new_types.unlink()
+        category_m.unlink()
+        self.env.flush_all()
+        migration.migrate(self.env.cr, '18.0.2.1.1')
+        self.env.invalidate_all()
+        sale = self._ref('case_type_sale')
+        self.assertEqual((sale.name, sale.group_name, sale.with_context(lang='zh_TW').name), ('一般買賣', 'A 買賣移轉', '一般買賣'))
+        self.assertEqual(self.env['project.project'].search([('name', '=', 'Old case')]).project_type_id, sale)
+        self.assertEqual((self._ref('case_type_survey').name, self._ref('case_type_survey').group_name), ('土地鑑界', '舊分類'))
+        self.assertEqual(self._ref('case_type_a02').name, '親屬買賣', '新的案由補建')
+        self.assertEqual(self._ref('case_type_m01').group_name, 'M 契約及法律文書', '大類與案由一起補建')
+        self.assertTrue(old_category.exists(), '客戶改過名稱的案由還在用舊分類')
+        self.assertFalse(unused_category.exists(), '沒有案由使用的舊分類刪除')
+        self.assertEqual(self.env['dobtor.project.type.category'].search_count([('code', '!=', False)]), 15)
+        self.assertFalse(self._ref('case_type_exchange').active)
+        self.assertFalse(self._ref('project_template_exchange').active)
+        other = self._ref('project_template_other')
+        self.assertEqual((other.name, other.project_type_id), ('通用（確認、辦理、回報）', self.env['dobtor.project.type']))
+        self.assertEqual(self._ref('project_template_mediation').name, '和解移轉（標準）')
+        self.assertEqual(Type.search_count([('id', 'in', self.env['ir.model.data'].search(
+            [('module', '=', MODULE), ('model', '=', 'dobtor.project.type')]).mapped('res_id'))]), 71)
+

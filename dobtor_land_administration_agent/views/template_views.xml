@@ -197,10 +197,10 @@
         <field name="model">dobtor.project.type</field>
         <field name="priority">200</field>
         <field name="arch" type="xml">
-            <list editable="bottom" default_group_by="group_name" expand="1">
+            <list editable="bottom" default_group_by="category_id" expand="1">
                 <field name="sequence" widget="handle"/>
                 <field name="name" string="Case Type"/>
-                <field name="group_name" string="Category" optional="hide"/>
+                <field name="category_id" string="Case Category" optional="hide" options="{'no_create': True}"/>
                 <field name="role_ids" string="Common Roles" widget="many2many_tags" options="{'no_create': True}"/>
                 <field name="template_ids" string="Step Templates" widget="many2many_tags" readonly="1"/>
                 <field name="project_count" string="Cases"/>
@@ -215,10 +215,10 @@
         <field name="arch" type="xml">
             <search>
                 <field name="name" string="Case Type"/>
-                <field name="group_name" string="Category"/>
+                <field name="category_id" string="Case Category"/>
                 <filter name="archived" string="Archived" domain="[('active', '=', False)]"/>
                 <group expand="0" string="Group By">
-                    <filter name="group_category" string="Category" context="{'group_by': 'group_name'}"/>
+                    <filter name="group_category" string="Case Category" context="{'group_by': 'category_id'}"/>
                 </group>
             </search>
         </field>

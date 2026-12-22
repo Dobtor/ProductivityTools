@@ -2064,3 +2064,48 @@ msgstr "例如：標準流程"
 #: model:ir.model.fields.selection,name:dobtor_mail_activity_project.selection__mail_activity_plan_template__delay_unit__workdays
 msgid "working days"
 msgstr "工作天"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_project_project__project_type_category_id
+msgid "Project Category"
+msgstr "專案分類"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,help:dobtor_mail_activity_project.field_dobtor_project_type__category_id
+msgid "Types in the same category can use each other's step templates."
+msgstr "同一分類的類型可以互相套用步驟範本。"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_dobtor_project_type__group_name
+msgid "Category Name"
+msgstr "分類名稱"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_dobtor_project_type__category_sequence
+msgid "Category Sequence"
+msgstr "分類順序"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model,name:dobtor_mail_activity_project.model_dobtor_project_type_category
+msgid "Project Type Category"
+msgstr "專案類型分類"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.actions.act_window,name:dobtor_mail_activity_project.dobtor_project_type_category_action
+msgid "Project Type Categories"
+msgstr "專案類型分類"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,help:dobtor_mail_activity_project.field_dobtor_project_type_category__code
+msgid "Short code shown before the name, for example A."
+msgstr "顯示在名稱前面的代碼，例如 A。"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.constraint,message:dobtor_mail_activity_project.constraint_dobtor_project_type_category_code_uniq
+msgid "This category code is already used."
+msgstr "這個分類代碼已經有人使用。"
+
+#. module: dobtor_mail_activity_project
+#: model:ir.model.fields,field_description:dobtor_mail_activity_project.field_dobtor_project_type_category__type_count
+msgid "Type Count"
+msgstr "類型數"

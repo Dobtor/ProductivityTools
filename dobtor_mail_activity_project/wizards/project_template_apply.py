@@ -93,9 +93,10 @@ class ProjectTemplateApply(SourceAccessMixin, models.TransientModel):
 
     project_id = fields.Many2one('project.project', required=True, readonly=True, ondelete='cascade')
     project_type_id = fields.Many2one(related='project_id.project_type_id', related_sudo=False)
+    available_template_ids = fields.Many2many('dobtor.project.template', compute='_compute_available_template_ids')
     template_id = fields.Many2one(
         'dobtor.project.template', string='Step Template', compute='_compute_template_id', compute_sudo=False, store=True, readonly=False,
-        domain="['|', ('project_type_id', '=', False), ('project_type_id', '=', project_type_id)]")
+        domain="[('id', 'in', available_template_ids)]")
     date_start = fields.Date(
         string='Start Date', required=True, compute='_compute_project_values', compute_sudo=False, store=True, readonly=False,
         precompute=True)
@@ -122,14 +123,16 @@ class ProjectTemplateApply(SourceAccessMixin, models.TransientModel):
             wizard.user_id = project.user_id
             wizard.assistant_id = project.assistant_id
 
+    @api.depends('project_type_id')
+    def _compute_available_template_ids(self):
+        for wizard in self:
+            wizard.available_template_ids = wizard.project_type_id._available_templates()
+
     @api.depends('project_id')
     def _compute_template_id(self):
-        """預設帶同類型「預設」的那份；沒有的話同類型的優先於通用的。"""
+        """預設帶同類型的「預設」範本；沒有的話依序找同類型、同分類、通用的。"""
         for wizard in self:
-            templates = self.env['dobtor.project.template'].search(
-                [('project_type_id', 'in', [False, wizard.project_type_id.id])])
-            wizard.template_id = templates.sorted(
-                lambda t: (t.project_type_id != wizard.project_type_id, not t.is_default))[:1]
+            wizard.template_id = wizard.project_type_id._available_templates()[:1]
 
     @api.depends('template_id', 'project_id')
     def _compute_line_ids(self):

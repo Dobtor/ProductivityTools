@@ -4,6 +4,7 @@ from collections import defaultdict
 
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
+from odoo.osv import expression
 
 
 class ProjectTemplate(models.Model):
@@ -112,20 +113,40 @@ class ProjectType(models.Model):
 
     template_ids = fields.One2many('dobtor.project.template', 'project_type_id', string='Step Templates')
 
+    def _available_templates(self):
+        """這個類型可以套用的步驟範本，依建議順序：本類型的預設、本類型、同分類的預設、同分類、通用（不分類型）的。
+
+        細分的類型（例如「親屬買賣」）不必各自有範本，同分類（「買賣移轉」）的範本都能用。
+        """
+        Template = self.env['dobtor.project.template']
+        domain = [('project_type_id', '=', False)]
+        if self:
+            self.ensure_one()
+            domain = expression.OR([domain, [('project_type_id', '=', self.id)]])
+            if self.category_id:
+                domain = expression.OR([domain, [('project_type_id.category_id', '=', self.category_id.id)]])
+        rank = {'own': 0, 'group': 1, 'general': 2}
+
+        def key(template):
+            kind = 'general' if not template.project_type_id else 'own' if template.project_type_id == self else 'group'
+            return (rank[kind], not template.is_default, template.project_type_id.sequence, template.name)
+        return Template.search(domain).sorted(key)
+
 
 class ProjectProject(models.Model):
     _inherit = 'project.project'
 
     step_template_available = fields.Boolean(compute='_compute_step_template_available')
 
-    @api.depends('project_type_id')
+    @api.depends('project_type_id', 'project_type_id.category_id')
     def _compute_step_template_available(self):
         """有可用的步驟範本才顯示相關按鈕，沒用到的公司畫面不變。"""
-        types = self.env['dobtor.project.template']._read_group(
-            [('project_type_id', 'in', [False, *self.project_type_id.ids])], ['project_type_id'])
-        type_ids = {project_type.id for project_type, in types}
+        available = {}
         for project in self:
-            project.step_template_available = False in type_ids or project.project_type_id.id in type_ids
+            project_type = project.project_type_id
+            if project_type not in available:
+                available[project_type] = bool(project_type._available_templates())
+            project.step_template_available = available[project_type]
 
     # ===== 存成範本 =====
 

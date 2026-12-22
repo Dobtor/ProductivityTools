@@ -9,6 +9,7 @@
                     <group>
                         <field name="project_id" invisible="1"/>
                         <field name="project_type_id" invisible="1"/>
+                        <field name="available_template_ids" invisible="1"/>
                         <field name="template_id" required="1" options="{'no_create': True, 'no_open': True}"/>
                         <field name="date_start"/>
                     </group>

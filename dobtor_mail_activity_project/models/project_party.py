@@ -4,13 +4,59 @@ from odoo.exceptions import UserError, ValidationError
 from odoo.osv import expression
 
 
+class DobtorProjectTypeCategory(models.Model):
+    """專案類型的分類，例如「A 買賣」。代碼、名稱、順序都在畫面上維護。"""
+    _name = 'dobtor.project.type.category'
+    _description = 'Project Type Category'
+    _order = 'sequence, code, id'
+    _rec_names_search = ['code', 'name']
+
+    code = fields.Char(help='Short code shown before the name, for example A.')
+    name = fields.Char(required=True, translate=True)
+    sequence = fields.Integer(default=10)
+    active = fields.Boolean(default=True)
+    type_ids = fields.One2many('dobtor.project.type', 'category_id', string='Types')
+    type_count = fields.Integer(string='Type Count', compute='_compute_type_count')
+
+    _sql_constraints = [
+        ('code_uniq', 'unique(code)', 'This category code is already used.'),
+    ]
+
+    @api.model
+    def _search_display_name(self, operator, value):
+        """顯示名稱是「代碼 名稱」：整串輸入（例如「A 買賣」）也找得到。"""
+        domain = super()._search_display_name(operator, value)
+        if operator in ('ilike', '=ilike', '=') and isinstance(value, str) and ' ' in value.strip():
+            code, name = value.strip().split(' ', 1)
+            domain = expression.OR([domain, [('code', '=ilike', code), ('name', operator, name.strip())]])
+        return domain
+
+    @api.depends('code', 'name')
+    def _compute_display_name(self):
+        for category in self:
+            category.display_name = ' '.join(part for part in (category.code, category.name) if part)
+
+    def _compute_type_count(self):
+        counts = dict(self.env['dobtor.project.type']._read_group(
+            [('category_id', 'in', self.ids)], ['category_id'], ['__count']))
+        for category in self:
+            category.type_count = counts.get(category._origin, 0)
+
+
 class DobtorProjectType(models.Model):
     _name = 'dobtor.project.type'
     _description = 'Project Type'
-    _order = 'group_name, sequence, id'
+    _order = 'category_sequence, sequence, id'
+    # 輸入分類的代碼或名稱也找得到，例如「A」或「買賣移轉」
+    _rec_names_search = ['name', 'category_id']
 
     name = fields.Char(required=True, translate=True)
-    group_name = fields.Char(string='Category')
+    category_id = fields.Many2one(
+        'dobtor.project.type.category', string='Category', index=True, ondelete='restrict',
+        help="Types in the same category can use each other's step templates.")
+    category_sequence = fields.Integer(related='category_id.sequence', store=True, string='Category Sequence')
+    # 分類的顯示名稱（代碼＋名稱），給清單分組與既有讀取用
+    group_name = fields.Char(string='Category Name', related='category_id.display_name')
     sequence = fields.Integer(default=10)
     active = fields.Boolean(default=True)
     role_ids = fields.Many2many(
@@ -240,6 +286,9 @@ class ProjectProject(models.Model):
     project_ref = fields.Char(string='Project Number', copy=False, index=True, tracking=True)
     project_type_id = fields.Many2one(
         'dobtor.project.type', string='Project Type', ondelete='restrict', index=True, tracking=True)
+    # 依分類分組、統計用；分類改名時跟著更新
+    project_type_category_id = fields.Many2one(
+        related='project_type_id.category_id', string='Project Category', store=True, index=True)
     assistant_id = fields.Many2one('res.users', string='Assistant', domain=[('share', '=', False)])
     party_ids = fields.One2many('project.party', 'project_id', string='Related Parties')
     show_party_fields = fields.Boolean(compute='_compute_show_party_fields')
