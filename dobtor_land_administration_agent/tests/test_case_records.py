@@ -259,4 +259,6 @@ class TestCaseMoney(TransactionCase):
         action = self.env['project.project']._land_action_petty_cash_by_client()
         lines = self.env['account.move.line'].search(action['domain'] + [('partner_id', '=', self.client.id)])
         self.assertEqual(sum(lines.mapped('balance')), 80)
-        self.assertTrue(self.env['account.move'].search(self.env['project.project']._land_action_unpaid_fees()['domain']))
+        unpaid = self.env['project.project']._land_action_unpaid_fees()
+        self.assertTrue(self.env['account.move'].search(unpaid['domain']))
+        self.assertEqual(unpaid['display_name'], 'Unpaid Fees')

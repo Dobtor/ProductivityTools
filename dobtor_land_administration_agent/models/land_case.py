@@ -294,6 +294,7 @@ class ProjectProject(models.Model):
         action = self.env['ir.actions.actions']._for_xml_id('account.action_move_out_invoice_type')
         action.update({
             'name': _('Unpaid Fees'),
+            'display_name': _('Unpaid Fees'),  # 網頁用 display_name 當標題，只改 name 會顯示「發票」
             'domain': [('move_type', '=', 'out_invoice'), ('state', '=', 'posted'),
                        ('payment_state', 'in', ('not_paid', 'partial'))],
             'context': {'group_by': ['partner_id'], 'create': False},
