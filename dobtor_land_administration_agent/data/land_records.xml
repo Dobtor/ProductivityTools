@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 舊系統差異分析第 1、2 階段的預設資料。noupdate：之後由事務所自行維護，升級不覆蓋。
+     沒有 forcecreate="0"：既有資料庫升級時，還沒有的會補建。 -->
+<odoo noupdate="1">
+    <!-- 卷號：原生序號。L＋年＋月＋3 碼，每月從 001 起算（每月一個子序號，由排程預建 24 個月） -->
+    <record id="sequence_case_ref" model="ir.sequence">
+        <field name="name">卷號</field>
+        <field name="code">dobtor_land.case_ref</field>
+        <field name="prefix">L%(range_year)s%(range_month)s</field>
+        <field name="padding">3</field>
+        <field name="use_date_range" eval="True"/>
+        <field name="company_id" eval="False"/>
+    </record>
+    <!-- 當事人編號：原生序號，寫入聯絡人的「參考」欄。上線前把「下一個號碼」改成舊系統最大號＋1 -->
+    <record id="sequence_client_ref" model="ir.sequence">
+        <field name="name">當事人編號</field>
+        <field name="code">dobtor_land.client_ref</field>
+        <field name="padding">5</field>
+        <field name="company_id" eval="False"/>
+    </record>
+    <record id="cron_extend_case_sequence" model="ir.cron">
+        <field name="name">Land cases: keep 24 months of case number ranges</field>
+        <field name="model_id" ref="base.model_ir_sequence"/>
+        <field name="state">code</field>
+        <field name="code">model._land_cron_extend()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">months</field>
+    </record>
+
+    <!-- 舊系統「案件管制」的執行事項 -->
+    <record id="activity_type_errand" model="mail.activity.type">
+        <field name="name">洽公</field>
+        <field name="icon">fa-building-o</field>
+        <field name="sequence">30</field>
+    </record>
+    <record id="activity_type_visitor" model="mail.activity.type">
+        <field name="name">會客</field>
+        <field name="icon">fa-users</field>
+        <field name="sequence">31</field>
+    </record>
+    <record id="activity_type_seal" model="mail.activity.type">
+        <field name="name">用印</field>
+        <field name="icon">fa-pencil-square-o</field>
+        <field name="sequence">32</field>
+    </record>
+    <record id="activity_type_handover" model="mail.activity.type">
+        <field name="name">點交</field>
+        <field name="icon">fa-key</field>
+        <field name="sequence">33</field>
+    </record>
+
+    <record id="party_role_39" model="project.party.role">
+        <field name="name">合辦單位</field>
+        <field name="sequence">390</field>
+    </record>
+
+    <record id="correspondence_type_submit" model="land.correspondence.type">
+        <field name="name">送件</field>
+        <field name="sequence">10</field>
+    </record>
+    <record id="correspondence_type_correction" model="land.correspondence.type">
+        <field name="name">補正通知</field>
+        <field name="sequence">20</field>
+    </record>
+    <record id="correspondence_type_rejection" model="land.correspondence.type">
+        <field name="name">駁回</field>
+        <field name="sequence">30</field>
+    </record>
+    <record id="correspondence_type_done" model="land.correspondence.type">
+        <field name="name">登記完畢</field>
+        <field name="sequence">40</field>
+    </record>
+    <record id="correspondence_type_tax" model="land.correspondence.type">
+        <field name="name">稅單</field>
+        <field name="sequence">50</field>
+    </record>
+    <record id="correspondence_type_other" model="land.correspondence.type">
+        <field name="name">其他</field>
+        <field name="sequence">90</field>
+    </record>
+
+    <record id="document_category_deed" model="land.document.category">
+        <field name="name">權狀</field>
+        <field name="sequence">10</field>
+    </record>
+    <record id="document_category_contract" model="land.document.category">
+        <field name="name">契約</field>
+        <field name="sequence">20</field>
+    </record>
+    <record id="document_category_transcript" model="land.document.category">
+        <field name="name">謄本</field>
+        <field name="sequence">30</field>
+    </record>
+    <record id="document_category_identity" model="land.document.category">
+        <field name="name">身分證明</field>
+        <field name="sequence">40</field>
+    </record>
+    <record id="document_category_tax" model="land.document.category">
+        <field name="name">稅單</field>
+        <field name="sequence">50</field>
+    </record>
+    <record id="document_category_other" model="land.document.category">
+        <field name="name">其他</field>
+        <field name="sequence">90</field>
+    </record>
+</odoo>

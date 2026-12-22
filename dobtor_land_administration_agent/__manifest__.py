@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'Land Administration Agent Office Management',
-    'version': '18.0.2.2.0',
+    'version': '18.0.3.0.0',
     'category': 'Services/Project',
     'summary': 'Consultations, cases, parties, steps and weekly to-dos for land administration agents',
     'description': """
@@ -24,6 +24,7 @@ Advanced Activity Management modules; this module only adds the land office laye
     'data': [
         'security/groups.xml',
         'security/ir.model.access.csv',
+        'security/land_case_security.xml',
         'data/stages.xml',
         'data/roles.xml',
         'data/case_types.xml',
@@ -33,6 +34,7 @@ Advanced Activity Management modules; this module only adds the land office laye
         'data/sources.xml',
         'data/lost_reasons.xml',
         'data/services.xml',
+        'data/land_records.xml',
         'views/menus.xml',
         'views/consult_views.xml',
         'views/case_views.xml',
@@ -40,6 +42,7 @@ Advanced Activity Management modules; this module only adds the land office laye
         'views/todo_views.xml',
         'views/party_views.xml',
         'views/template_views.xml',
+        'views/land_case_record_views.xml',
     ],
     'assets': {
         'web.assets_backend': [

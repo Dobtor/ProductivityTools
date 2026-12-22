@@ -32,8 +32,15 @@ def archive_native_lost_reasons(env):
             reason.active = False
 
 
+def setup_numbering_and_accounting(env):
+    """卷號預建 24 個月的子序號；已有會計科目表的公司建收費與零用金的預設（只建一次）。"""
+    env['ir.sequence']._land_cron_extend()
+    env['res.company'].search([])._land_setup_accounting()
+
+
 def post_init_hook(env):
     archive_native_lost_reasons(env)
+    setup_numbering_and_accounting(env)
     for stage in _unused_stages(env, 'crm.lead', NATIVE_LEAD_STAGES):
         stage.unlink()
     # 專案階段用封存，不可刪除：原生資料檔沒有 forcecreate="0"，刪掉的話專案模組一升級就會再建回來

@@ -91,6 +91,10 @@ msgstr ""
 
 #. module: dobtor_land_administration_agent
 #: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.case_type_view_list
+#: model:ir.model.fields,field_description:dobtor_land_administration_agent.field_land_correspondence_type__active
+#: model:ir.model.fields,field_description:dobtor_land_administration_agent.field_land_document_category__active
+#: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.correspondence_type_view_list
+#: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.document_category_view_list
 msgid "Active"
 msgstr "啟用"
 
@@ -192,6 +196,8 @@ msgstr "協辦助理"
 #. module: dobtor_land_administration_agent
 #. odoo-python
 #: code:addons/dobtor_land_administration_agent/models/project_project.py:0
+#: model:ir.model.fields,field_description:dobtor_land_administration_agent.field_land_case_correspondence__agency
+#: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.case_view_form
 msgid "Authority"
 msgstr "機關"
 
@@ -219,6 +225,7 @@ msgstr "依步驟"
 
 #. module: dobtor_land_administration_agent
 #: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.consult_lost_view_form
+#: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.handover_wizard_view_form
 msgid "Cancel"
 msgstr "取消"
 
@@ -245,6 +252,11 @@ msgstr "已取消"
 #: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.step_view_kanban_all
 #: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.step_view_list_all
 #: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.step_view_search
+#: model:ir.model.fields,field_description:dobtor_land_administration_agent.field_land_case_correspondence__project_id
+#: model:ir.model.fields,field_description:dobtor_land_administration_agent.field_land_case_handover__project_id
+#: model:ir.model.fields,field_description:dobtor_land_administration_agent.field_land_case_handover_wizard__project_id
+#: model:ir.model.fields,field_description:dobtor_land_administration_agent.field_land_case_property__project_id
+#: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.handover_wizard_view_form
 msgid "Case"
 msgstr "案件"
 
@@ -557,6 +569,9 @@ msgstr "客戶"
 
 #. module: dobtor_land_administration_agent
 #: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.step_view_form
+#: model:ir.model.fields,field_description:dobtor_land_administration_agent.field_land_case_correspondence__date
+#: model:ir.model.fields,field_description:dobtor_land_administration_agent.field_land_case_handover__date
+#: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.case_view_form
 msgid "Date"
 msgstr "日期"
 
@@ -878,6 +893,13 @@ msgstr "我的待辦"
 #: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.party_view_kanban
 #: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.party_view_list
 #: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.party_view_search
+#: model:ir.model.fields,field_description:dobtor_land_administration_agent.field_land_correspondence_type__name
+#: model:ir.model.fields,field_description:dobtor_land_administration_agent.field_land_document_category__name
+#: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.correspondence_type_view_list
+#: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.document_category_view_list
+#: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.land_document_view_form
+#: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.land_document_view_list
+#: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.land_document_view_search
 msgid "Name"
 msgstr "姓名"
 
@@ -1118,6 +1140,8 @@ msgstr ""
 
 #. module: dobtor_land_administration_agent
 #: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.consult_view_form
+#: model:ir.model.fields,field_description:dobtor_land_administration_agent.field_project_project__land_sale_order_count
+#: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.case_view_form
 msgid "Quotations"
 msgstr "報價單"
 
@@ -1168,6 +1192,11 @@ msgstr "登錄第一筆諮詢"
 #: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.party_rows_view_list
 #: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.party_view_kanban
 #: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.party_view_list
+#: model:ir.model.fields,field_description:dobtor_land_administration_agent.field_land_case_handover__note
+#: model:ir.model.fields,field_description:dobtor_land_administration_agent.field_land_case_handover_wizard__note
+#: model:ir.model.fields,field_description:dobtor_land_administration_agent.field_land_case_property__note
+#: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.case_view_form
+#: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.handover_wizard_view_form
 msgid "Remarks"
 msgstr "說明"
 
@@ -2058,6 +2087,8 @@ msgstr "設定"
 
 #. module: dobtor_land_administration_agent
 #: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.res_partner_view_form_land
+#: model:ir.model.fields,field_description:dobtor_land_administration_agent.field_project_project__related_case_ids
+#: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.case_view_form
 msgid "Related Cases"
 msgstr "相關案件"
 
@@ -2085,3 +2116,472 @@ msgstr "案由大類"
 #: code:addons/dobtor_land_administration_agent/models/land_environment.py:0
 msgid "Case Categories"
 msgstr "案由大類"
+
+#. module: dobtor_land_administration_agent
+#: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.case_view_form
+msgid "<span class=\"o_stat_text\">Petty Cash</span>"
+msgstr "<span class=\"o_stat_text\">零用金</span>"
+
+#. module: dobtor_land_administration_agent
+#: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.case_view_form
+msgid "<span class=\"o_stat_text\">Unpaid Fees</span>"
+msgstr "<span class=\"o_stat_text\">未收酬金</span>"
+
+#. module: dobtor_land_administration_agent
+#: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.case_view_form
+msgid "Analytic Account"
+msgstr "分析帳戶"
+
+#. module: dobtor_land_administration_agent
+#: model:ir.model.fields,field_description:dobtor_land_administration_agent.field_project_project__archive_ref
+#: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.case_view_form
+msgid "Archive No."
+msgstr "歸檔編號"
+
+#. module: dobtor_land_administration_agent
+#: model:ir.model.fields,field_description:dobtor_land_administration_agent.field_land_case_property__area
+#: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.case_view_form
+msgid "Area (m²)"
+msgstr "面積（平方公尺）"
+
+#. module: dobtor_land_administration_agent
+#: model:ir.model.fields,field_description:dobtor_land_administration_agent.field_land_case_handover__to_assistant_id
+#: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.case_view_form
+msgid "Assistant After"
+msgstr "移交後助理"
+
+#. module: dobtor_land_administration_agent
+#: model:ir.model.fields,field_description:dobtor_land_administration_agent.field_land_case_handover__from_assistant_id
+msgid "Assistant Before"
+msgstr "移交前助理"
+
+#. module: dobtor_land_administration_agent
+#: model:ir.model.fields.selection,name:dobtor_land_administration_agent.selection__land_case_property__kind__building
+msgid "Building"
+msgstr "建物"
+
+#. module: dobtor_land_administration_agent
+#: model:ir.model,name:dobtor_land_administration_agent.model_land_case_correspondence
+msgid "Case Correspondence"
+msgstr "案件收發文"
+
+#. module: dobtor_land_administration_agent
+#: model:ir.model,name:dobtor_land_administration_agent.model_land_case_handover
+msgid "Case Handover"
+msgstr "案件移交"
+
+#. module: dobtor_land_administration_agent
+#: model:ir.model,name:dobtor_land_administration_agent.model_land_case_property
+msgid "Case Property"
+msgstr "案件標的"
+
+#. module: dobtor_land_administration_agent
+#: model:ir.model.fields,field_description:dobtor_land_administration_agent.field_land_case_property__city
+#: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.case_view_form
+msgid "City"
+msgstr "縣市"
+
+#. module: dobtor_land_administration_agent
+#: model:ir.model.fields,field_description:dobtor_land_administration_agent.field_project_project__land_closed_user_id
+#: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.case_view_form
+msgid "Closed By"
+msgstr "結案人"
+
+#. module: dobtor_land_administration_agent
+#: model:ir.model.fields,field_description:dobtor_land_administration_agent.field_project_project__land_date_closed
+#: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.case_view_form
+msgid "Closing Date"
+msgstr "結案日期"
+
+#. module: dobtor_land_administration_agent
+#: model:ir.model.fields,field_description:dobtor_land_administration_agent.field_project_project__correspondence_ids
+#: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.case_view_form
+msgid "Correspondence"
+msgstr "收發文"
+
+#. module: dobtor_land_administration_agent
+#: model:ir.model,name:dobtor_land_administration_agent.model_land_correspondence_type
+msgid "Correspondence Type"
+msgstr "收發文類型"
+
+#. module: dobtor_land_administration_agent
+#: model:ir.actions.act_window,name:dobtor_land_administration_agent.correspondence_type_action
+#: model:ir.ui.menu,name:dobtor_land_administration_agent.menu_land_correspondence_type
+msgid "Correspondence Types"
+msgstr "收發文類型"
+
+#. module: dobtor_land_administration_agent
+#: model:ir.model.fields,field_description:dobtor_land_administration_agent.field_land_case_correspondence__direction
+#: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.case_view_form
+msgid "Direction"
+msgstr "收發"
+
+#. module: dobtor_land_administration_agent
+#: model:ir.model.fields,field_description:dobtor_land_administration_agent.field_land_case_property__district
+#: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.case_view_form
+msgid "District"
+msgstr "鄉鎮市區"
+
+#. module: dobtor_land_administration_agent
+#: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.land_document_view_form
+msgid "Document"
+msgstr "文件"
+
+#. module: dobtor_land_administration_agent
+#: model:ir.actions.act_window,name:dobtor_land_administration_agent.document_category_action
+#: model:ir.ui.menu,name:dobtor_land_administration_agent.menu_land_document_category
+msgid "Document Categories"
+msgstr "文件類別"
+
+#. module: dobtor_land_administration_agent
+#: model:ir.model,name:dobtor_land_administration_agent.model_land_document_category
+#: model:ir.model.fields,field_description:dobtor_land_administration_agent.field_ir_attachment__land_category_id
+#: model:ir.model.fields,field_description:dobtor_land_administration_agent.field_product_document__land_category_id
+#: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.land_document_view_form
+#: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.land_document_view_list
+#: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.land_document_view_search
+msgid "Document Category"
+msgstr "文件類別"
+
+#. module: dobtor_land_administration_agent
+#. odoo-python
+#: code:addons/dobtor_land_administration_agent/models/land_case.py:0
+#: model:ir.model.fields,field_description:dobtor_land_administration_agent.field_project_project__land_document_count
+#: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.case_view_form
+msgid "Documents"
+msgstr "文件"
+
+#. module: dobtor_land_administration_agent
+#: model:ir.model.fields,field_description:dobtor_land_administration_agent.field_project_project__date_engaged
+#: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.case_view_form
+msgid "Engagement Date"
+msgstr "委任日期"
+
+#. module: dobtor_land_administration_agent
+#: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.land_document_view_form
+msgid "File"
+msgstr "檔案"
+
+#. module: dobtor_land_administration_agent
+#: model:ir.model.fields,field_description:dobtor_land_administration_agent.field_land_case_correspondence__attachment_ids
+#: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.case_view_form
+msgid "Files"
+msgstr "附檔"
+
+#. module: dobtor_land_administration_agent
+#: model:ir.model.fields,help:dobtor_land_administration_agent.field_project_project__land_date_closed
+msgid "Filled in when the case moves to Closed or Archived."
+msgstr "案件進入「結案」或「歸檔」時自動填入。"
+
+#. module: dobtor_land_administration_agent
+#: model:ir.model.fields,field_description:dobtor_land_administration_agent.field_project_project__folder_count
+#: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.case_view_form
+msgid "Folders"
+msgstr "卷宗數"
+
+#. module: dobtor_land_administration_agent
+#: model:ir.model.fields,help:dobtor_land_administration_agent.field_land_case_correspondence__reference
+msgid "For example the land office receipt number."
+msgstr "例如地政事務所的收件字號。"
+
+#. module: dobtor_land_administration_agent
+#: model:ir.model.fields,field_description:dobtor_land_administration_agent.field_land_case_handover__from_user_id
+#: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.case_view_form
+msgid "From"
+msgstr "原承辦"
+
+#. module: dobtor_land_administration_agent
+#. odoo-python
+#: code:addons/dobtor_land_administration_agent/models/land_case.py:0
+#: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.case_view_form
+#: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.handover_wizard_view_form
+msgid "Hand Over"
+msgstr "移交"
+
+#. module: dobtor_land_administration_agent
+#: model:ir.model,name:dobtor_land_administration_agent.model_land_case_handover_wizard
+msgid "Hand Over a Case"
+msgstr "移交案件"
+
+#. module: dobtor_land_administration_agent
+#: model:ir.model.fields,field_description:dobtor_land_administration_agent.field_land_case_correspondence__user_id
+#: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.case_view_form
+msgid "Handled By"
+msgstr "經辦人"
+
+#. module: dobtor_land_administration_agent
+#: model:ir.model.fields,field_description:dobtor_land_administration_agent.field_project_project__handover_ids
+msgid "Handovers"
+msgstr "移交紀錄"
+
+#. module: dobtor_land_administration_agent
+#: model:ir.model.fields,field_description:dobtor_land_administration_agent.field_project_project__intake_user_id
+#: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.case_view_form
+msgid "Intake By"
+msgstr "接案人"
+
+#. module: dobtor_land_administration_agent
+#: model:ir.model.fields,field_description:dobtor_land_administration_agent.field_project_project__land_invoice_count
+msgid "Invoices"
+msgstr "發票"
+
+#. module: dobtor_land_administration_agent
+#: model:ir.model.fields,field_description:dobtor_land_administration_agent.field_land_case_property__kind
+#: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.case_view_form
+msgid "Kind"
+msgstr "種類"
+
+#. module: dobtor_land_administration_agent
+#: model:ir.model.fields.selection,name:dobtor_land_administration_agent.selection__land_case_property__kind__land
+msgid "Land"
+msgstr "土地"
+
+#. module: dobtor_land_administration_agent
+#: model:ir.model.fields,field_description:dobtor_land_administration_agent.field_project_project__land_currency_id
+msgid "Land Currency"
+msgstr "幣別"
+
+#. module: dobtor_land_administration_agent
+#: model:ir.actions.server,name:dobtor_land_administration_agent.cron_extend_case_sequence_ir_actions_server
+msgid "Land cases: keep 24 months of case number ranges"
+msgstr "地政案件：卷號序號預建 24 個月"
+
+#. module: dobtor_land_administration_agent
+#: model:ir.model.fields,field_description:dobtor_land_administration_agent.field_land_case_property__number
+#: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.case_view_form
+msgid "Lot / Building No."
+msgstr "地號／建號"
+
+#. module: dobtor_land_administration_agent
+#: model:ir.model.fields,field_description:dobtor_land_administration_agent.field_project_project__mandate
+#: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.case_view_form
+msgid "Mandate"
+msgstr "委辦內容"
+
+#. module: dobtor_land_administration_agent
+#: model:ir.model.fields,field_description:dobtor_land_administration_agent.field_land_case_handover_wizard__move_todos
+#: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.handover_wizard_view_form
+msgid "Move Open To-dos"
+msgstr "一併移交未完成待辦"
+
+#. module: dobtor_land_administration_agent
+#: model:ir.model.fields,field_description:dobtor_land_administration_agent.field_land_case_handover_wizard__to_assistant_id
+#: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.handover_wizard_view_form
+msgid "New Assistant"
+msgstr "新助理"
+
+#. module: dobtor_land_administration_agent
+#: model:ir.model.fields,field_description:dobtor_land_administration_agent.field_land_case_handover_wizard__to_user_id
+#: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.handover_wizard_view_form
+msgid "New Land Agent in Charge"
+msgstr "新承辦地政士"
+
+#. module: dobtor_land_administration_agent
+#: model:ir.model.fields,help:dobtor_land_administration_agent.field_project_project__folder_count
+msgid "Number of paper folders, used when archiving."
+msgstr "實體卷宗的本數，歸檔時使用。"
+
+#. module: dobtor_land_administration_agent
+#: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.case_view_form
+msgid ""
+"Numbered automatically when the case is saved (rule: Case › Configuration › "
+"Numbering). You can type an old number instead."
+msgstr "存檔時自動編號（規則在「案件 › 設定 › 編號規則」）。也可以直接輸入舊卷號。"
+
+#. module: dobtor_land_administration_agent
+#: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.case_view_form
+msgid "Numbered on save"
+msgstr "存檔時自動編號"
+
+#. module: dobtor_land_administration_agent
+#: model:ir.actions.act_window,name:dobtor_land_administration_agent.numbering_action
+#: model:ir.ui.menu,name:dobtor_land_administration_agent.menu_land_numbering
+msgid "Numbering"
+msgstr "編號規則"
+
+#. module: dobtor_land_administration_agent
+#: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.case_view_form
+msgid "Outcome and advice, filled in when closing or terminating"
+msgstr "處理結果與建議事項，結案或終止時填寫"
+
+#. module: dobtor_land_administration_agent
+#: model:ir.model.fields,help:dobtor_land_administration_agent.field_project_project__case_result
+msgid "Outcome and advice, filled in when closing or terminating."
+msgstr "處理結果與建議事項，結案或終止時填寫。"
+
+#. module: dobtor_land_administration_agent
+#: model:ir.model.fields,field_description:dobtor_land_administration_agent.field_land_case_property__owner_party_id
+#: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.case_view_form
+msgid "Owner"
+msgstr "所有權人"
+
+#. module: dobtor_land_administration_agent
+#. odoo-python
+#: code:addons/dobtor_land_administration_agent/models/land_case.py:0
+msgid "Petty Cash"
+msgstr "零用金"
+
+#. module: dobtor_land_administration_agent
+#: model:ir.model.fields,field_description:dobtor_land_administration_agent.field_project_project__land_petty_cash_balance
+msgid "Petty Cash Balance"
+msgstr "零用金餘額"
+
+#. module: dobtor_land_administration_agent
+#. odoo-python
+#: code:addons/dobtor_land_administration_agent/models/land_case.py:0
+#: model:ir.actions.server,name:dobtor_land_administration_agent.action_petty_cash_by_client
+#: model:ir.ui.menu,name:dobtor_land_administration_agent.menu_land_petty_cash
+msgid "Petty Cash by Client"
+msgstr "當事人零用金"
+
+#. module: dobtor_land_administration_agent
+#: model:ir.model.fields,help:dobtor_land_administration_agent.field_project_project__land_petty_cash_balance
+msgid ""
+"Prepaid by the client minus fees paid on their behalf. Negative means the "
+"office has advanced money."
+msgstr "當事人預付減去代墊的規費等支出。負數表示事務所先墊付。"
+
+#. module: dobtor_land_administration_agent
+#: model:ir.model.fields,field_description:dobtor_land_administration_agent.field_project_project__property_ids
+#: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.case_view_form
+msgid "Properties"
+msgstr "標的"
+
+#. module: dobtor_land_administration_agent
+#: model:ir.model.fields.selection,name:dobtor_land_administration_agent.selection__land_case_correspondence__direction__in
+msgid "Received"
+msgstr "收文"
+
+#. module: dobtor_land_administration_agent
+#: model:ir.model.fields,field_description:dobtor_land_administration_agent.field_land_case_correspondence__reference
+#: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.case_view_form
+msgid "Reference No."
+msgstr "收件字號"
+
+#. module: dobtor_land_administration_agent
+#: model:ir.model.fields,field_description:dobtor_land_administration_agent.field_project_project__case_result
+#: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.case_view_form
+msgid "Result"
+msgstr "處理結果"
+
+#. module: dobtor_land_administration_agent
+#: model:ir.model.fields,help:dobtor_land_administration_agent.field_land_case_property__share
+msgid "Right scope, for example 1/4."
+msgstr "權利範圍，例如四分之一寫 1/4。"
+
+#. module: dobtor_land_administration_agent
+#. odoo-python
+#: code:addons/dobtor_land_administration_agent/models/land_case.py:0
+#: model:ir.model.fields,field_description:dobtor_land_administration_agent.field_land_case_property__section
+#: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.case_view_form
+msgid "Section"
+msgstr "段"
+
+#. module: dobtor_land_administration_agent
+#: model:ir.model.fields.selection,name:dobtor_land_administration_agent.selection__land_case_correspondence__direction__out
+msgid "Sent"
+msgstr "發文"
+
+#. module: dobtor_land_administration_agent
+#: model:ir.model,name:dobtor_land_administration_agent.model_ir_sequence
+#: model:ir.model.fields,field_description:dobtor_land_administration_agent.field_land_case_property__sequence
+#: model:ir.model.fields,field_description:dobtor_land_administration_agent.field_land_correspondence_type__sequence
+#: model:ir.model.fields,field_description:dobtor_land_administration_agent.field_land_document_category__sequence
+msgid "Sequence"
+msgstr "順序"
+
+#. module: dobtor_land_administration_agent
+#: model:ir.model.fields,field_description:dobtor_land_administration_agent.field_land_case_property__share
+#: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.case_view_form
+msgid "Share"
+msgstr "權利範圍"
+
+#. module: dobtor_land_administration_agent
+#: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.land_document_view_list
+msgid "Size"
+msgstr "大小"
+
+#. module: dobtor_land_administration_agent
+#. odoo-python
+#: code:addons/dobtor_land_administration_agent/models/land_case.py:0
+#: model:ir.model.fields,field_description:dobtor_land_administration_agent.field_land_case_property__subsection
+#: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.case_view_form
+msgid "Subsection"
+msgstr "小段"
+
+#. module: dobtor_land_administration_agent
+#: model:ir.model.fields,field_description:dobtor_land_administration_agent.field_land_case_correspondence__summary
+#: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.case_view_form
+msgid "Summary"
+msgstr "摘要"
+
+#. module: dobtor_land_administration_agent
+#: model:ir.model.fields,field_description:dobtor_land_administration_agent.field_project_project__date_terminated
+#: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.case_view_form
+msgid "Termination Date"
+msgstr "終止日期"
+
+#. module: dobtor_land_administration_agent
+#: model:ir.model.fields,help:dobtor_land_administration_agent.field_project_project__date_terminated
+msgid "The client ended the engagement. Explain why under Result."
+msgstr "委任人終止委任的日期，原因寫在「處理結果」。"
+
+#. module: dobtor_land_administration_agent
+#: model:ir.model.fields,help:dobtor_land_administration_agent.field_land_case_handover_wizard__move_todos
+msgid ""
+"The previous people's open to-dos on this case and its steps go to the new "
+"people."
+msgstr "原承辦與原助理在本案及其步驟上未完成的待辦，轉給新的人。"
+
+#. module: dobtor_land_administration_agent
+#: model:ir.model.fields,field_description:dobtor_land_administration_agent.field_land_case_handover__to_user_id
+#: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.case_view_form
+msgid "To"
+msgstr "接手承辦"
+
+#. module: dobtor_land_administration_agent
+#: model:ir.model.fields,field_description:dobtor_land_administration_agent.field_land_case_handover__todo_count
+#: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.case_view_form
+msgid "To-dos Moved"
+msgstr "移交待辦數"
+
+#. module: dobtor_land_administration_agent
+#: model:ir.model.fields,field_description:dobtor_land_administration_agent.field_land_case_correspondence__type_id
+#: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.case_view_form
+msgid "Type"
+msgstr "類型"
+
+#. module: dobtor_land_administration_agent
+#. odoo-python
+#: code:addons/dobtor_land_administration_agent/models/land_case.py:0
+#: model:ir.actions.server,name:dobtor_land_administration_agent.action_unpaid_fees
+#: model:ir.model.fields,field_description:dobtor_land_administration_agent.field_project_project__land_unpaid_amount
+#: model:ir.ui.menu,name:dobtor_land_administration_agent.menu_land_unpaid_fees
+msgid "Unpaid Fees"
+msgstr "未收酬金"
+
+#. module: dobtor_land_administration_agent
+#: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.land_document_view_list
+msgid "Uploaded By"
+msgstr "上傳者"
+
+#. module: dobtor_land_administration_agent
+#: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.land_document_view_list
+msgid "Uploaded On"
+msgstr "上傳時間"
+
+#. module: dobtor_land_administration_agent
+#: model_terms:ir.ui.view,arch_db:dobtor_land_administration_agent.case_view_form
+msgid "What the client asked us to do, item by item"
+msgstr "委任人委託辦理的事項，逐項列出"
+
+#. module: dobtor_land_administration_agent
+#: model:ir.model.fields,help:dobtor_land_administration_agent.field_project_project__mandate
+msgid "What the client asked us to do, item by item."
+msgstr "委任人委託辦理的事項，逐項列出。"
+
+#. module: dobtor_land_administration_agent
+#: model:ir.model.fields,help:dobtor_land_administration_agent.field_project_project__intake_user_id
+msgid ""
+"Who took the engagement. Comes from the consultation when there is one."
+msgstr "接受委任的人；由諮詢立案時帶入諮詢的收件人。"

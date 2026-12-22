@@ -84,14 +84,13 @@ class TestCase(TransactionCase):
         form.partner_id = self.client
         case = form.save()
         self.assertFalse(case.user_id, '承辦留空，等主管派案')
-        self.assertFalse(case.project_ref, '立案時卷號可空白')
+        self.assertRegex(case.project_ref, r'^L\d{9}$', '存檔時自動取卷號（原生序號）')
         self.assertEqual(case.party_ids.partner_id, self.client, '主要委託人自動成為關係人')
         form = self._form(case, self.manager)
         form.user_id = self.manager
-        with self.assertRaises(AssertionError, msg='派承辦前必填卷號'):
-            form.save()
         form.project_ref = 'L202612011'
         form.save()
+        self.assertEqual(case.project_ref, 'L202612011', '可以改成舊內網的卷號')
         self.assertEqual(case.user_id, self.manager)
         self.assertNotIn('default_user_id', action['context'], '會傳進套用、交辦視窗')
 

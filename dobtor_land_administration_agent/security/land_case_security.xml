@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- 標的、收發文、移交紀錄跟著案件的可見範圍：機密案件只有受邀的人看得到（條件同關係人規則） -->
+    <record id="land_case_property_visibility_rule" model="ir.rule">
+        <field name="name">Case Property: follow the case's visibility</field>
+        <field name="model_id" ref="model_land_case_property"/>
+        <field name="domain_force">['|', ('project_id.privacy_visibility', '!=', 'followers'), ('project_id.message_partner_ids', 'in', [user.partner_id.id])]</field>
+        <field name="groups" eval="[(4, ref('group_land_user'))]"/>
+    </record>
+    <record id="land_case_property_manager_rule" model="ir.rule">
+        <field name="name">Case Property: managers see all</field>
+        <field name="model_id" ref="model_land_case_property"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('project.group_project_manager'))]"/>
+    </record>
+    <record id="land_case_correspondence_visibility_rule" model="ir.rule">
+        <field name="name">Case Correspondence: follow the case's visibility</field>
+        <field name="model_id" ref="model_land_case_correspondence"/>
+        <field name="domain_force">['|', ('project_id.privacy_visibility', '!=', 'followers'), ('project_id.message_partner_ids', 'in', [user.partner_id.id])]</field>
+        <field name="groups" eval="[(4, ref('group_land_user'))]"/>
+    </record>
+    <record id="land_case_correspondence_manager_rule" model="ir.rule">
+        <field name="name">Case Correspondence: managers see all</field>
+        <field name="model_id" ref="model_land_case_correspondence"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('project.group_project_manager'))]"/>
+    </record>
+    <record id="land_case_handover_visibility_rule" model="ir.rule">
+        <field name="name">Case Handover: follow the case's visibility</field>
+        <field name="model_id" ref="model_land_case_handover"/>
+        <field name="domain_force">['|', ('project_id.privacy_visibility', '!=', 'followers'), ('project_id.message_partner_ids', 'in', [user.partner_id.id])]</field>
+        <field name="groups" eval="[(4, ref('group_land_user'))]"/>
+    </record>
+    <record id="land_case_handover_manager_rule" model="ir.rule">
+        <field name="name">Case Handover: managers see all</field>
+        <field name="model_id" ref="model_land_case_handover"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('project.group_project_manager'))]"/>
+    </record>
+
+    <!-- 地政管理者可以改「編號規則」，但只限地政的兩組原生序號。群組規則彼此是 OR，
+         所以系統管理員另給一條全部可見，否則系統管理員同時是地政管理者時會被限縮 -->
+    <record id="ir_sequence_land_manager_rule" model="ir.rule">
+        <field name="name">Sequence: land managers edit land numbering only</field>
+        <field name="model_id" ref="base.model_ir_sequence"/>
+        <field name="domain_force">[('code', 'in', ('dobtor_land.case_ref', 'dobtor_land.client_ref'))]</field>
+        <field name="groups" eval="[(4, ref('group_land_manager'))]"/>
+    </record>
+    <record id="ir_sequence_system_rule" model="ir.rule">
+        <field name="name">Sequence: administrators see all</field>
+        <field name="model_id" ref="base.model_ir_sequence"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('base.group_system'))]"/>
+    </record>
+    <record id="ir_sequence_date_range_land_manager_rule" model="ir.rule">
+        <field name="name">Sequence range: land managers edit land numbering only</field>
+        <field name="model_id" ref="base.model_ir_sequence_date_range"/>
+        <field name="domain_force">[('sequence_id.code', 'in', ('dobtor_land.case_ref', 'dobtor_land.client_ref'))]</field>
+        <field name="groups" eval="[(4, ref('group_land_manager'))]"/>
+    </record>
+    <record id="ir_sequence_date_range_system_rule" model="ir.rule">
+        <field name="name">Sequence range: administrators see all</field>
+        <field name="model_id" ref="base.model_ir_sequence_date_range"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('base.group_system'))]"/>
+    </record>
+</odoo>

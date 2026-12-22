@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- 移交 -->
+    <record id="handover_wizard_view_form" model="ir.ui.view">
+        <field name="name">land.case.handover.wizard.form</field>
+        <field name="model">land.case.handover.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Hand Over">
+                <group>
+                    <field name="project_id" string="Case" readonly="1"/>
+                    <field name="to_user_id" string="New Land Agent in Charge" options="{'no_create': True}"/>
+                    <field name="to_assistant_id" string="New Assistant" options="{'no_create': True}"/>
+                    <field name="move_todos" string="Move Open To-dos"/>
+                    <field name="note" string="Remarks"/>
+                </group>
+                <footer>
+                    <button name="action_hand_over" type="object" string="Hand Over" class="btn-primary"/>
+                    <button special="cancel" string="Cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- 文件：案件的附件，依類別分組 -->
+    <record id="land_document_view_list" model="ir.ui.view">
+        <field name="name">land.document.list</field>
+        <field name="model">ir.attachment</field>
+        <field name="priority">200</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="name" string="Name"/>
+                <field name="land_category_id" string="Document Category" options="{'no_create': True}"/>
+                <field name="create_uid" string="Uploaded By" readonly="1" widget="many2one_avatar_user"/>
+                <field name="create_date" string="Uploaded On" readonly="1"/>
+                <field name="file_size" string="Size" readonly="1" optional="hide"/>
+            </list>
+        </field>
+    </record>
+    <record id="land_document_view_form" model="ir.ui.view">
+        <field name="name">land.document.form</field>
+        <field name="model">ir.attachment</field>
+        <field name="priority">200</field>
+        <field name="arch" type="xml">
+            <form string="Document">
+                <sheet>
+                    <group>
+                        <field name="datas" string="File" filename="name"/>
+                        <field name="name" string="Name"/>
+                        <field name="land_category_id" string="Document Category" options="{'no_create': True}"/>
+                        <field name="res_model" invisible="1"/>
+                        <field name="res_id" invisible="1"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="land_document_view_search" model="ir.ui.view">
+        <field name="name">land.document.search</field>
+        <field name="model">ir.attachment</field>
+        <field name="priority">200</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" string="Name"/>
+                <field name="land_category_id" string="Document Category"/>
+                <filter name="group_category" string="Document Category" context="{'group_by': 'land_category_id'}"/>
+            </search>
+        </field>
+    </record>
+
+    <!-- 設定：編號規則（原生序號，只列地政的兩組）、收發文類型、文件類別 -->
+    <record id="numbering_action" model="ir.actions.act_window">
+        <field name="name">Numbering</field>
+        <field name="res_model">ir.sequence</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('code', 'in', ('dobtor_land.case_ref', 'dobtor_land.client_ref'))]</field>
+        <field name="context">{'create': False, 'delete': False}</field>
+    </record>
+    <record id="correspondence_type_view_list" model="ir.ui.view">
+        <field name="name">land.correspondence.type.list</field>
+        <field name="model">land.correspondence.type</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="name" string="Name"/>
+                <field name="active" string="Active" widget="boolean_toggle" optional="hide"/>
+            </list>
+        </field>
+    </record>
+    <record id="correspondence_type_action" model="ir.actions.act_window">
+        <field name="name">Correspondence Types</field>
+        <field name="res_model">land.correspondence.type</field>
+        <field name="view_mode">list</field>
+    </record>
+    <record id="document_category_view_list" model="ir.ui.view">
+        <field name="name">land.document.category.list</field>
+        <field name="model">land.document.category</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="name" string="Name"/>
+                <field name="active" string="Active" widget="boolean_toggle" optional="hide"/>
+            </list>
+        </field>
+    </record>
+    <record id="document_category_action" model="ir.actions.act_window">
+        <field name="name">Document Categories</field>
+        <field name="res_model">land.document.category</field>
+        <field name="view_mode">list</field>
+    </record>
+    <menuitem id="menu_land_numbering" name="Numbering" parent="project.menu_project_config"
+              action="numbering_action" sequence="7" groups="group_land_manager"/>
+    <menuitem id="menu_land_correspondence_type" name="Correspondence Types" parent="project.menu_project_config"
+              action="correspondence_type_action" sequence="8" groups="group_land_manager"/>
+    <menuitem id="menu_land_document_category" name="Document Categories" parent="project.menu_project_config"
+              action="document_category_action" sequence="9" groups="group_land_manager"/>
+
+    <!-- 報表：原生會計分錄、發票清單，預先篩好 -->
+    <record id="action_petty_cash_by_client" model="ir.actions.server">
+        <field name="name">Petty Cash by Client</field>
+        <field name="model_id" ref="project.model_project_project"/>
+        <field name="state">code</field>
+        <field name="code">action = model._land_action_petty_cash_by_client()</field>
+    </record>
+    <record id="action_unpaid_fees" model="ir.actions.server">
+        <field name="name">Unpaid Fees</field>
+        <field name="model_id" ref="project.model_project_project"/>
+        <field name="state">code</field>
+        <field name="code">action = model._land_action_unpaid_fees()</field>
+    </record>
+    <menuitem id="menu_land_unpaid_fees" name="Unpaid Fees" parent="project.menu_project_report"
+              action="action_unpaid_fees" sequence="20" groups="account.group_account_invoice"/>
+    <menuitem id="menu_land_petty_cash" name="Petty Cash by Client" parent="project.menu_project_report"
+              action="action_petty_cash_by_client" sequence="21" groups="account.group_account_invoice"/>
+</odoo>

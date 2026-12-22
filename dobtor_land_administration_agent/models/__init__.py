@@ -9,3 +9,5 @@ from . import land_terms
 from . import land_environment
 from . import res_partner
 from . import res_users
+from . import land_case
+from . import land_accounting

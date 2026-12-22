@@ -23,6 +23,7 @@
                     <button name="action_view_leads" type="object" string="Consultation Records" invisible="not lead_count"/>
                     <button name="action_save_as_template" type="object" string="Save as Template"
                             invisible="not step_progress" groups="dobtor_land_administration_agent.group_land_manager"/>
+                    <button name="action_land_handover" type="object" string="Hand Over" invisible="not id"/>
                     <field name="stage_id" widget="statusbar" options="{'clickable': '1'}" groups="project.group_project_stages"
                            domain="[('id', 'in', case_stage_ids)]"/>
                 </header>
@@ -31,6 +32,32 @@
                     <field name="company_id" invisible="1"/>
                     <field name="case_stage_ids" invisible="1"/>
                     <field name="is_internal_project" invisible="1"/>
+                    <field name="land_currency_id" invisible="1"/>
+                    <!-- 收費與零用金用原生報價單、發票、分析帳戶；這裡只顯示數字並連過去 -->
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_land_quotations" type="object" class="oe_stat_button" icon="fa-file-text-o"
+                                invisible="not land_sale_order_count">
+                            <field name="land_sale_order_count" widget="statinfo" string="Quotations"/>
+                        </button>
+                        <button name="action_land_invoices" type="object" class="oe_stat_button" icon="fa-money"
+                                invisible="not land_invoice_count" groups="account.group_account_invoice">
+                            <div class="o_stat_info">
+                                <span class="o_stat_value"><field name="land_unpaid_amount" widget="monetary"/></span>
+                                <span class="o_stat_text">Unpaid Fees</span>
+                            </div>
+                        </button>
+                        <button name="action_land_petty_cash" type="object" class="oe_stat_button" icon="fa-briefcase"
+                                invisible="not account_id" groups="account.group_account_invoice">
+                            <div class="o_stat_info">
+                                <span class="o_stat_value"><field name="land_petty_cash_balance" widget="monetary"/></span>
+                                <span class="o_stat_text">Petty Cash</span>
+                            </div>
+                        </button>
+                        <button name="action_land_documents" type="object" class="oe_stat_button" icon="fa-folder-open-o"
+                                invisible="not id">
+                            <field name="land_document_count" widget="statinfo" string="Documents"/>
+                        </button>
+                    </div>
                     <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
                     <!-- 由銷售訂單等其他地方建立的沒有案由：照樣能存檔，只提醒補上 -->
                     <div class="alert alert-warning" role="status" invisible="not id or project_type_id or is_internal_project">
@@ -39,8 +66,8 @@
                     <div class="oe_title mw-100">
                         <div class="d-flex flex-wrap gap-3">
                             <!-- 立案時可空白，派承辦前必填 -->
-                            <field name="project_ref" string="Case No." placeholder="Case No." class="fw-bold w-auto"
-                                   required="user_id and project_type_id" help="Number from the office's own register. Required before a land agent is assigned."/>
+                            <field name="project_ref" string="Case No." placeholder="Numbered on save" class="fw-bold w-auto"
+                                   help="Numbered automatically when the case is saved (rule: Case › Configuration › Numbering). You can type an old number instead."/>
                             <field name="project_type_id" string="Case Type" placeholder="Case Type" class="w-auto" required="not id"
                                    options="{'no_create': True, 'no_open': True}" help="Decides which step templates are offered."/>
                         </div>
@@ -74,18 +101,40 @@
                             <field name="user_id" string="Land Agent in Charge" widget="many2one_avatar_user"
                                    domain="[('share', '=', False)]" options="{'no_create': True}"/>
                             <field name="assistant_id" string="Assistant" widget="many2one_avatar_user" options="{'no_create': True}"/>
+                            <field name="intake_user_id" string="Intake By" widget="many2one_avatar_user" options="{'no_create': True}"/>
                         </group>
                         <group>
                             <field name="date_start" string="Planned Period" widget="daterange"
                                    options="{'end_date_field': 'date', 'always_range': '1'}" required="date_start or date"/>
                             <field name="date" string="Planned End" invisible="1" required="date_start"/>
                             <field name="step_progress" string="Steps Completed" help="Completed steps / all steps."/>
+                            <field name="date_engaged" string="Engagement Date"/>
+                            <field name="land_date_closed" string="Closing Date" invisible="not land_date_closed"/>
+                            <field name="land_closed_user_id" string="Closed By" invisible="not land_date_closed"/>
                         </group>
                     </group>
                     <notebook>
                         <page name="parties" string="Parties">
                             <field name="party_ids"
                                    context="{'land_ui': True, 'list_view_ref': 'dobtor_land_administration_agent.party_rows_view_list', 'kanban_view_ref': 'dobtor_land_administration_agent.party_rows_view_kanban', 'form_view_ref': 'dobtor_land_administration_agent.party_rows_view_form'}"/>
+                        </page>
+                        <page name="properties" string="Properties">
+                            <field name="mandate" string="Mandate" placeholder="What the client asked us to do, item by item"/>
+                            <field name="property_ids" context="{'default_project_id': id}">
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="kind" string="Kind"/>
+                                    <field name="city" string="City"/>
+                                    <field name="district" string="District"/>
+                                    <field name="section" string="Section"/>
+                                    <field name="subsection" string="Subsection" optional="show"/>
+                                    <field name="number" string="Lot / Building No."/>
+                                    <field name="area" string="Area (m²)" optional="show"/>
+                                    <field name="share" string="Share"/>
+                                    <field name="owner_party_id" string="Owner" options="{'no_create': True}" optional="show"/>
+                                    <field name="note" string="Remarks" optional="hide"/>
+                                </list>
+                            </field>
                         </page>
                         <page name="steps" string="Steps">
                             <field name="case_step_ids"
@@ -102,12 +151,50 @@
                                 </list>
                             </field>
                         </page>
+                        <page name="correspondence" string="Correspondence">
+                            <field name="correspondence_ids" context="{'default_project_id': id}">
+                                <list editable="bottom">
+                                    <field name="date" string="Date"/>
+                                    <field name="direction" string="Direction"/>
+                                    <field name="type_id" string="Type" options="{'no_create': True}"/>
+                                    <field name="agency" string="Authority"/>
+                                    <field name="reference" string="Reference No."/>
+                                    <field name="summary" string="Summary"/>
+                                    <field name="user_id" string="Handled By" widget="many2one_avatar_user" optional="show"/>
+                                    <field name="attachment_ids" string="Files" widget="many2many_binary" optional="show"/>
+                                </list>
+                            </field>
+                        </page>
                         <page name="notes" string="Notes">
                             <field name="description" string="Description" placeholder="Anything worth remembering about this case"/>
+                            <group>
+                                <group>
+                                    <field name="related_case_ids" string="Related Cases" widget="many2many_tags"
+                                           options="{'no_create': True}"/>
+                                    <field name="date_terminated" string="Termination Date"/>
+                                </group>
+                                <group>
+                                    <field name="archive_ref" string="Archive No."/>
+                                    <field name="folder_count" string="Folders"/>
+                                </group>
+                            </group>
+                            <field name="case_result" string="Result" placeholder="Outcome and advice, filled in when closing or terminating"/>
+                            <field name="handover_ids" readonly="1" invisible="not handover_ids">
+                                <list>
+                                    <field name="date" string="Date"/>
+                                    <field name="from_user_id" string="From" widget="many2one_avatar_user"/>
+                                    <field name="to_user_id" string="To" widget="many2one_avatar_user"/>
+                                    <field name="to_assistant_id" string="Assistant After" widget="many2one_avatar_user" optional="show"/>
+                                    <field name="todo_count" string="To-dos Moved"/>
+                                    <field name="note" string="Remarks"/>
+                                </list>
+                            </field>
                             <button name="action_open_all_settings" type="object" string="All Settings" class="btn-link px-0"
                                     icon="fa-cog" invisible="not id" groups="project.group_project_manager"/>
                             <group>
-                                <field name="privacy_visibility" string="Visible To" widget="radio"
+                                <field name="account_id" string="Analytic Account" readonly="1" invisible="not account_id"
+                                   groups="account.group_account_invoice"/>
+                            <field name="privacy_visibility" string="Visible To" widget="radio"
                                        help="Confidential case: choose invited internal users, then add them as followers."/>
                             </group>
                         </page>

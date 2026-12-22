@@ -9,3 +9,4 @@ from . import test_scenarios
 from . import test_terms
 from . import test_environment
 from . import test_front_desk
+from . import test_case_records
